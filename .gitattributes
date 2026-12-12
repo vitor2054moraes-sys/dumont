@@ -1,0 +1,4 @@
+# fins de linha consistentes (LF) em qualquer sistema: o montar.py compara o index.html byte a byte
+* text=auto eol=lf
+*.png binary
+*.ico binary
