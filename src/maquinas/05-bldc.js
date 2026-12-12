@@ -1,0 +1,72 @@
+// ---------------------------------------------------------------------------
+MACHINES.push({
+  id: "bldc",
+  grupo: "Motores",
+  nome: "Motor CC sem escovas (BLDC)",
+  sub: "inrunner de 24 V e ≈100 W, 8 polos, sensores Hall, flange de 57 mm",
+  tipo: "bldc",
+  ideia: "As escovas viraram eletrônica: três sensores Hall dizem onde estão os ímãs do rotor, e o controlador liga duas das três fases por vez, em seis passos por volta elétrica, sempre empurrando o rotor para a frente.",
+  resumo: "É o motor de esteiras de automação, robôs, bombas, ventiladores e eletrodomésticos inverter. Os ímãs giram e as bobinas ficam paradas na carcaça, então nada se gasta além dos rolamentos. Por fora parece um motor de corrente contínua; por dentro, é um motor síncrono de ímãs com comutação eletrônica.",
+  fluxo: ["Fonte 24 V", "Controlador (6 MOSFETs)", "Fases U V W", "Bobinas do estator", "Ímãs do rotor", "Torque no eixo"],
+  parts: [
+    { id: "fonte", nome: "Fonte de energia", camada: "ele", qtd: 1, dg: [0, 1], func: "Tensão contínua para o controlador. Junto com o Kv do motor, define a rotação máxima.",
+      opts: [
+        { n: "Fonte chaveada 24 V 10 A", m: 650, v: { V: 24, Rint: 0.02 }, s: { Tensão: "24 V regulados", Corrente: "10 A" } },
+        { n: "Bateria Li-ion 36 V (10S)", m: 1800, v: { V: 36, Rint: 0.12 }, s: { Tensão: "36 V nominal (42 V cheia)", Capacidade: "10 Ah" }, nota: "Acima da tensão do enrolamento: gira 50% mais rápido; confira o limite dos rolamentos e do controlador." },
+        { n: "Bateria de chumbo 12 V", m: 2600, v: { V: 12.6, Rint: 0.03 }, s: { Tensão: "12,6 V", Capacidade: "7 Ah" }, nota: "Metade da rotação; o torque máximo continua igual se o controlador aguentar a corrente." },
+      ] },
+    { id: "ctrl", nome: "Controlador", camada: "eln", qtd: 1, dg: [1, 1], func: "Ponte trifásica de 6 MOSFETs e um microcontrolador. Lê os sensores Hall, decide quais fases ligar e limita a corrente.",
+      opts: [
+        { n: "Seis passos com Hall (trapezoidal)", m: 120, v: { modo: "6passos", Ilim: 12, Rds: 0.008, mmax: 0.97, ripple: 14 }, s: { Comutação: "6 passos por volta elétrica", PWM: "20 kHz", "Limite de corrente": "12 A" } },
+        { n: "FOC senoidal com Hall", m: 130, v: { modo: "foc", Ilim: 12, Rds: 0.008, mmax: 0.95, ripple: 3 }, s: { Comutação: "corrente senoidal (FOC)", Posição: "Hall + interpolação", "Limite de corrente": "12 A" }, nota: "Corrente senoidal: menos ruído e menos ondulação de torque (≈3% contra ≈14%)." },
+        { n: "Seis passos sem sensor (força contraeletromotriz)", m: 110, v: { modo: "sensorless", Ilim: 12, Rds: 0.008, mmax: 0.97, ripple: 14 }, s: { Posição: "lê a fase desligada", Partida: "rampa em malha aberta" }, nota: "Dispensa os Hall, mas parte mal com carga: só enxerga o rotor acima de ≈10% da rotação." },
+      ] },
+    { id: "hall", nome: "Sensores Hall", camada: "eln", qtd: 3, dg: [2, 2], func: "Três sensores a 120° elétricos numa plaquinha na traseira, de frente para os ímãs. Juntos formam 6 códigos por volta elétrica, um para cada passo.",
+      opts: [{ n: "Hall digital de coletor aberto", m: 1, v: {}, s: { Saída: "digital, coletor aberto", Alimentação: "5 V", Posição: "120° elétricos" } }] },
+    { id: "estator", nome: "Bobinas do estator", camada: "ele", qtd: 3, dg: [3, 1], func: "12 dentes com bobinas concentradas, ligadas em estrela. O número de voltas decide o Kv: mais voltas, menos rotação por volt e mais torque por ampère.",
+      opts: [
+        { n: "Kv 160 rpm/V (enrolado para 24 V)", m: 90, v: { Kv: 160, R: 0.70 }, s: { Dentes: "12", Ligação: "estrela", "Resistência entre fases": "≈0,70 Ω", Kv: "160 rpm/V" } },
+        { n: "Kv 105 rpm/V (enrolado para 36 V)", m: 92, v: { Kv: 105, R: 1.55 }, s: { Kv: "105 rpm/V", "Resistência entre fases": "≈1,55 Ω" }, nota: "Mais voltas de fio mais fino: mesma potência a 36 V com menos corrente." },
+        { n: "Kv 320 rpm/V (alta rotação)", m: 86, v: { Kv: 320, R: 0.18 }, s: { Kv: "320 rpm/V", "Resistência entre fases": "≈0,18 Ω" }, nota: "Gira o dobro e puxa o dobro de corrente para o mesmo torque: o limite do controlador aparece cedo." },
+      ] },
+    { id: "rotor", nome: "Rotor de ímãs", camada: "mec", qtd: 1, func: "Eixo com um anel de 8 ímãs colados, polos norte e sul alternados. É a parte que gira.",
+      opts: [
+        { n: "NdFeB colado na superfície", m: 190, v: { flux: 1.0, J: 7.5e-6 }, s: { Ímãs: "8 arcos de NdFeB N38", Inércia: "≈75 g·cm²" } },
+        { n: "Ferrite", m: 200, v: { flux: 0.55, J: 8.0e-6 }, s: { Ímãs: "8 arcos de ferrite", Remanência: "≈0,4 T" }, nota: "Mais barato: com metade do fluxo, gira quase o dobro com a mesma tensão e dá metade do torque por ampère." },
+      ] },
+    { id: "rol", nome: "Rolamentos", camada: "mec", qtd: 2, func: "Dois rolamentos de esferas pequenos. São a única peça que se gasta.",
+      opts: [
+        { n: "608ZZ (8 × 22 × 7 mm)", m: 12, v: { I0: 0.25 }, s: { Tipo: "esferas, blindado", Vida: ">20 000 h" } },
+        { n: "Bucha de bronze sinterizado", m: 6, v: { I0: 0.45 }, s: { Tipo: "bucha autolubrificante" }, nota: "Mais barata e silenciosa; mais atrito e menos vida em alta rotação." },
+      ] },
+    { id: "eixo", nome: "Eixo", camada: "mec", qtd: 1, func: "Aço inoxidável de 8 mm com rebaixo plano para o acoplamento.",
+      opts: [{ n: "Inox 8 mm com rebaixo", m: 30, v: {}, s: { Diâmetro: "8 mm", Comprimento: "21 mm para fora" } }] },
+    { id: "carc", nome: "Carcaça e flange", camada: "mec", qtd: 1, shell: true, func: "Tubo de alumínio com o estator prensado dentro e flange quadrado de 57 mm com 4 furos.",
+      opts: [{ n: "Alumínio anodizado, flange 57 mm", m: 380, v: {}, s: { Flange: "57 × 57 mm, furos a 47,1 mm", Comprimento: "≈78 mm" } }] },
+  ],
+  ligacoes: [
+    ["fonte", "+24 V", "ctrl", "V+", "potencia", "cabo 18 AWG"],
+    ["fonte", "0 V", "ctrl", "GND", "gnd", "cabo 18 AWG"],
+    ["ctrl", "U V W", "estator", "fases", "fase", "3 fios 18 AWG"],
+    ["hall", "Ha Hb Hc", "ctrl", "entradas Hall", "sinal", "cabo de 5 vias 26 AWG"],
+    ["ctrl", "+5 V / GND", "hall", "alimentação", "potencia", "cabo de 5 vias 26 AWG"],
+  ],
+  especialista: [
+    ["Equações", "Visto pelo controlador de seis passos, o BLDC se comporta como um motor de corrente contínua: V = I·R_ff + ω/Kv, com R_ff a resistência entre duas fases. Torque = Kt·(I − I₀), Kt = 60/(2π·Kv). Rotação em vazio = Kv·V; corrente de partida limitada pelo controlador, não pela bobina."],
+    ["Seis passos", "A cada 60° elétricos os Hall mudam de código e o controlador troca o par de fases ligado: AB, AC, BC, BA, CA, CB. Com 8 polos, uma volta mecânica tem 4 voltas elétricas, ou seja, 24 trocas por volta."],
+    ["Trapezoidal × senoidal", "Seis passos é simples e barato, mas o torque ondula ≈10–15% em cada troca e faz um zumbido. O FOC injeta corrente senoidal na posição exata do rotor: torque liso e silencioso, ao custo de mais processamento e de um sensor de posição melhor ou de um estimador."],
+    ["Inrunner × outrunner", "Aqui os ímãs ficam num rotor interno (inrunner): pouca inércia, rotação alta. Nos drones deste atlas o sino de ímãs gira por fora (outrunner): mais torque por tamanho e hélice direto no motor, sem redução."],
+    ["Falhas típicas", "Hall queimado (o motor tranca numa posição ou gira aos trancos), fase aberta (vibra e não parte), MOSFET em curto (o controlador desarma ao ligar), rolamento gasto (ruído), ímã descolado por calor."],
+  ],
+  passos: [
+    "Fixe o motor pelo flange com 4 parafusos M5.",
+    "Ligue as três fases (U, V, W) ao controlador e o cabo dos Hall (+5 V, GND, Ha, Hb, Hc).",
+    "Confira a sequência: girando o eixo à mão, os Hall devem passar pelos 6 códigos válidos (nunca 000 nem 111).",
+    "Ajuste o limite de corrente do controlador abaixo do que os fios e o motor aguentam.",
+    "Ligue com pouca tensão; se o motor tremer sem girar, troque duas fases ou corrija a ordem dos Hall.",
+  ],
+  refs: [
+    ["Wikipedia: Brushless DC electric motor", "https://en.wikipedia.org/wiki/Brushless_DC_electric_motor"],
+    ["Wikipédia: Motor de corrente contínua", "https://pt.wikipedia.org/wiki/Motor_de_corrente_cont%C3%ADnua"],
+  ],
+});

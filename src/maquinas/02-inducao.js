@@ -1,0 +1,66 @@
+// ---------------------------------------------------------------------------
+MACHINES.push({
+  id: "inducao",
+  grupo: "Motores",
+  nome: "Motor de indução (assíncrono)",
+  sub: "trifásico de gaiola, 1,5 kW (2 cv), 4 polos, carcaça IEC 90L",
+  tipo: "inducao",
+  ideia: "As três fases do estator criam um campo que gira sozinho. Ele induz corrente nas barras do rotor e o arrasta, sempre um pouco mais devagar que o campo: esse atraso, o escorregamento, é o que produz torque.",
+  resumo: "É o motor da indústria: bombas, ventiladores, compressores, esteiras. Não tem escovas nem ímãs. O rotor é um cilindro de chapas com barras de alumínio curto-circuitadas por dois anéis, a gaiola de esquilo. Liga direto na rede trifásica e, com 4 polos em 60 Hz, gira perto de 1750 rpm.",
+  fluxo: ["Rede trifásica", "Contator ou inversor", "Placa de bornes", "Bobinas do estator", "Campo girante", "Corrente induzida na gaiola", "Torque no eixo"],
+  parts: [
+    { id: "rede", nome: "Rede trifásica", camada: "ele", qtd: 1, dg: [0, 1], func: "Três fases defasadas de 120°. A ligação das bobinas (estrela ou triângulo) decide quanta tensão cada bobina recebe.",
+      opts: [
+        { n: "380 V 60 Hz, bobinas em estrela", m: 0, v: { VL: 380, Vf: 220, f: 60, lig: "Y" }, s: { "Tensão entre fases": "380 V", Frequência: "60 Hz", Ligação: "estrela (Y)", "Tensão em cada bobina": "220 V" } },
+        { n: "220 V 60 Hz, bobinas em triângulo", m: 0, v: { VL: 220, Vf: 220, f: 60, lig: "D" }, s: { "Tensão entre fases": "220 V", Ligação: "triângulo (Δ)", "Tensão em cada bobina": "220 V" }, nota: "O mesmo motor, os mesmos números: em triângulo cada bobina recebe os mesmos 220 V. A corrente de linha é √3 maior." },
+        { n: "380 V 60 Hz, bobinas em triângulo (errado)", m: 0, v: { VL: 380, Vf: 380, f: 60, lig: "D" }, s: { "Tensão em cada bobina": "380 V (73% acima)" }, nota: "Erro clássico de instalação: veja o aviso." },
+        { n: "380 V 50 Hz, bobinas em estrela", m: 0, v: { VL: 380, Vf: 220, f: 50, lig: "Y" }, s: { Frequência: "50 Hz", "Rotação síncrona": "1500 rpm (4 polos)" }, nota: "Rede de 50 Hz (Europa, Paraguai): o motor gira 1/6 mais devagar e o ferro trabalha com 20% mais fluxo." },
+      ] },
+    { id: "acion", nome: "Acionamento", camada: "ele", qtd: 1, dg: [1, 1], func: "Liga, desliga e protege o motor. A forma de partir muda a corrente que o motor puxa da rede nos primeiros segundos.",
+      opts: [
+        { n: "Partida direta (contator + relé térmico)", m: 700, v: { modo: "direta" }, s: { Contator: "AC-3, 9 A, bobina 220 V", "Relé térmico": "faixa 2,5–4 A", "Corrente de partida": "≈6–8 × a nominal" } },
+        { n: "Estrela-triângulo (3 contatores + temporizador)", m: 1800, v: { modo: "yd" }, s: { Componentes: "3 contatores, relé térmico, temporizador", Efeito: "1/3 da corrente e do torque na partida" }, nota: "Parte em estrela e passa para triângulo: só serve quando a tensão de triângulo do motor é a tensão da rede." },
+        { n: "Soft-starter (rampa de tensão)", m: 900, v: { modo: "soft" }, s: { Rampa: "40% → 100% da tensão em 6 s", Componentes: "tiristores + contator de by-pass" }, nota: "Partida suave para bomba e esteira; não muda a rotação depois de partir." },
+        { n: "Inversor de frequência (V/f)", m: 1400, v: { modo: "vfd" }, s: { Potência: "2,2 kW", Controle: "V/f com reforço de partida", "Faixa": "1–90 Hz" }, nota: "Parte com corrente perto da nominal e deixa escolher a rotação; a rede de 50 ou 60 Hz deixa de importar." },
+      ] },
+    { id: "estator", nome: "Bobinas do estator", camada: "ele", qtd: 3, dg: [2, 1], func: "Três bobinas de fio de cobre esmaltado distribuídas nas ranhuras. O número de polos do enrolamento fixa a rotação: n_s = 120·f/p.",
+      opts: [
+        { n: "4 polos, 36 ranhuras (1800 rpm síncrono)", m: 550, v: { p: 4, R1: 2.8, X1: 4.4, X2: 8.0, Xm: 133, R2: 2.5, kd: 0.2, kx: 0.57, Pfe: 42, Tn: 8.2 }, s: { Polos: "4", Ranhuras: "36", Fio: "cobre esmaltado classe F (155 °C)", "Resistência por fase": "≈2,8 Ω", "Torque nominal (placa)": "8,2 N·m" } },
+        { n: "2 polos, 24 ranhuras (3600 rpm síncrono)", m: 480, v: { p: 2, R1: 4.4, X1: 3.3, X2: 5.7, Xm: 151, R2: 1.9, kd: 0.44, kx: 0.5, Pfe: 40, Tn: 4.1 }, s: { Polos: "2", Ranhuras: "24", "Torque nominal (placa)": "4,1 N·m" }, nota: "Mesma potência com o dobro da rotação e metade do torque. Ventilador menor por causa do barulho." },
+        { n: "6 polos, 36 ranhuras (1200 rpm síncrono)", m: 640, v: { p: 6, R1: 2.5, X1: 6.4, X2: 7.4, Xm: 95, R2: 3.2, kd: 0.07, kx: 0.62, Pfe: 46, Tn: 12.3 }, s: { Polos: "6", Ranhuras: "36", "Torque nominal (placa)": "12,3 N·m" }, nota: "Mais torque e menos rotação; fator de potência pior porque o campo de 6 polos precisa de mais corrente para magnetizar." },
+      ] },
+    { id: "rotor", nome: "Rotor de gaiola", camada: "ele", qtd: 1, dg: [3, 1], func: "Pacote de chapas com barras de alumínio injetado, inclinadas, ligadas nas pontas por dois anéis. A corrente que o campo induz nas barras é o que faz o torque.",
+      opts: [
+        { n: "Gaiola de alumínio injetado (padrão)", m: 3500, v: { kR: 1, dkd: 0, dkx: 0, J: 0.0040 }, s: { Barras: "28, inclinadas uma ranhura", Material: "alumínio 99,7%", Inércia: "≈0,004 kg·m²" } },
+        { n: "Gaiola de cobre injetado", m: 3900, v: { kR: 0.62, dkd: 0, dkx: 0, J: 0.0043 }, s: { Barras: "28", Material: "cobre", Efeito: "≈40% menos resistência no rotor" }, nota: "Menos escorregamento e menos perda no rotor (caminho para o IE4); torque de partida um pouco menor e corrente de partida maior." },
+        { n: "Dupla gaiola (alto torque de partida)", m: 3600, v: { kR: 1.05, dkd: 1.6, dkx: 0.1, J: 0.0041 }, s: { Barras: "gaiola externa fina + interna larga", Categoria: "H (NBR 17094)" }, nota: "Na partida a corrente fica na gaiola de fora, de alta resistência; em regime passa para a de dentro. Para esteira e britador que partem carregados." },
+      ] },
+    ...PECAS_CARCACA_90L(),
+  ],
+  ligacoes: [
+    ["rede", "L1 L2 L3", "acion", "entrada", "potencia", "cabo 4 × 2,5 mm²"],
+    ["rede", "PE", "bornes", "terra", "gnd", "condutor verde-amarelo 2,5 mm²"],
+    ["acion", "U V W", "bornes", "U1 V1 W1", "fase", "cabo 4 × 1,5 mm²"],
+    ["bornes", "pontes Y ou Δ", "estator", "6 pontas das 3 bobinas", "fase", "barras de cobre na placa"],
+  ],
+  especialista: [
+    ["Campo girante e escorregamento", "n_s = 120·f/p: com 4 polos em 60 Hz, 1800 rpm. O rotor gira a n = n_s·(1 − s). A plena carga s fica entre 2% e 5%. Sem escorregamento não há corrente induzida e não há torque: por isso o motor de indução nunca alcança o campo."],
+    ["Circuito equivalente", "Por fase: R₁ + jX₁ em série com o ramo magnetizante jX_m, em paralelo com R₂/s + jX₂. Potência no entreferro P_g = 3·I₂²·R₂/s; torque T = P_g/ω_s; perda no cobre do rotor = s·P_g. É esse circuito que calcula os números do painel. R₂ e X₂ mudam com a frequência do rotor (efeito de barra profunda)."],
+    ["Curva torque × rotação", "Na partida o torque fica em 2–3 × o nominal, passa por um vale, sobe até o máximo perto de 75–85% da rotação síncrona e cai quase em linha reta até o síncrono. O motor trabalha nesse trecho reto: se a carga cresce, a rotação cai um pouco e o torque sobe sozinho."],
+    ["Partida", "Na partida direta a corrente chega a 6–8 × a nominal por alguns segundos. Estrela-triângulo divide corrente e torque por 3; o soft-starter limita a corrente com rampa de tensão; o inversor parte com corrente perto da nominal porque começa em frequência baixa. Categorias da NBR 17094: N (normal), H (alto torque, dupla gaiola), D (alto escorregamento)."],
+    ["Eficiência", "Classes IE1 a IE4 da IEC 60034-30-1. No Brasil, o motor trifásico de uso geral vendido hoje precisa atender o nível IR3, equivalente ao IE3: ≈86,5% para 1,5 kW 4 polos em 60 Hz. As perdas se dividem em cobre do estator, cobre do rotor, ferro, atrito e ventilação e perdas adicionais."],
+    ["Falhas típicas", "Falta de fase (o motor ronca e aquece), rolamento seco (ruído e vibração), umidade no enrolamento (isolamento baixo: com megôhmetro a 500 V espere mais de 100 MΩ num motor novo), sobrecarga contínua (o relé térmico desarma) e barra de rotor trincada (a corrente pulsa no ritmo do escorregamento)."],
+  ],
+  passos: [
+    "Confira a placa: tensões (220/380 V), corrente nominal, rotação, fator de serviço e grau de proteção.",
+    "Feche as pontes na placa de bornes: estrela para rede de 380 V, triângulo para rede de 220 V.",
+    "Aterre a carcaça pelo borne PE antes de qualquer teste.",
+    "Ajuste o relé térmico na corrente nominal da placa (≈3,2 A em 380 V).",
+    "Dê um toque e confira o sentido de giro; para inverter, troque duas fases quaisquer.",
+    "Meça a corrente nas três fases em vazio e com carga: diferença acima de 10% entre elas indica problema.",
+  ],
+  refs: [
+    ["Wikipédia: Motor de indução", "https://pt.wikipedia.org/wiki/Motor_de_indu%C3%A7%C3%A3o"],
+    ["MIT OCW 6.685 Electric Machines", "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/"],
+  ],
+});

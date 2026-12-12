@@ -1,0 +1,56 @@
+# Estrutura do código
+
+`src/index.html` é o modelo da página. Cada linha `@incluir <caminho>` vira o conteúdo de `src/<caminho>`, na ordem
+em que aparece. `ferramentas/montar.py` faz essa colagem e grava o `index.html` da raiz, que é o arquivo publicado.
+Todo arquivo de `src/` precisa estar no modelo (a montagem recusa arquivo solto).
+
+| Pasta | O que tem |
+|---|---|
+| `estilo/anatomy.css` | estilo do kit de desenho isométrico (tons, linhas, sólidos, tubos) |
+| `estilo/atlas.css` | interface do atlas (cabeçalho, painel, abas, tabelas, gráfico, telas menores) |
+| `kit/iso.js` | projeção isométrica, câmera, primitivas em SVG (lajes, cilindros, linhas, texto) |
+| `kit/geometria.js` | `G`: geometria em 3D (quadros, tornos, prismas, nervuras, esferas, visibilidade) |
+| `kit/tubos.js` | `T`: cabos e tubos com curvas |
+| `maquinas/` | os dados de cada máquina (`01-motor.js` … `13-moto.js`, na ordem da lista de projetos): peças, alternativas, ligações, textos do nível Especialista; `_carcaca-90l.js` tem as peças comuns aos motores de indução e de relutância |
+| `modelos/` | cálculos e simulações; `_registro.js` liga o `tipo` da máquina ao modelo; `_motores.js` tem os números complexos, a conversão rpm↔rad/s e a máquina síncrona em eixos dq usada pela relutância e pelo PMSM |
+| `desenhos/` | geometria de cada máquina (`GEO[id]`); `_kit.js` tem o `mkH` e peças reaproveitadas; `_motores.js` (`MOT`) tem as peças de revolução em mm, a meia casca da vista em corte, aletas e o painel de comando; `motor90l.js` desenha a indução e a relutância |
+| `dados/placas.js` | placas de circuito exportadas do KiCad (contorno, trilhas, pads, DRC) |
+| `dados/firmware.js` | código de cada projeto (aba Código) |
+| `interface/` | estado, figura animada, abas, painel lateral, diagrama, lista de peças, dinâmica, eventos |
+
+A ordem importa só para constantes (`const`): `MACHINES` antes das máquinas, `GEO` antes dos desenhos, `MODELS`
+depois dos modelos. Funções declaradas com `function` podem ser usadas antes de aparecerem.
+
+## Como acrescentar uma máquina
+
+1. **Dados** — `maquinas/NN-id.js` com `MACHINES.push({...})`: `id`, `grupo`, `nome`, `sub`, `tipo`, `ideia`,
+   `resumo`, `fluxo`, `parts`, `ligacoes`, `especialista`, `passos`, `refs`.
+   - Peça: `id`, `nome`, `camada` (`mec`, `ele`, `eln`, `est`), `qtd`, `func`, `dg` (coluna e linha no diagrama), `shell`
+     (some na vista em corte) e `opts`.
+   - Alternativa (`opts`): `n` (nome), `m` (massa em g por unidade), `v` (números do modelo), `s` (ficha técnica) e
+     `nota`.
+2. **Modelo** — `modelos/<tipo>.js` com `function <tipo>Model(machine, choice)`, registrado em `_registro.js`. Devolve
+   `{ sel, massa, M, W, dyn }`:
+   - `M`: métricas via `metric(lista, nome, valor, unidade, casas, fórmula, nível 1–5, destaque)`.
+   - `W`: avisos `["erro" | "aviso" | "info", texto]`.
+   - `dyn`: `{ controles, series, tempo, linha, linhaNome, legenda, run(c) → { pts, notas } }`. `legenda` é a frase
+     que explica a simulação embaixo do gráfico.
+3. **Desenho** — `desenhos/<id>.js` com `GEO.<id> = { U, az, el, box, build(H, s, put) }`.
+   - Use `put(idDaPeça, âncora, svg, opções)`.
+   - Opções:
+     - `lay`: camada de pintura.
+     - `ex`: deslocamento na vista explodida.
+     - `live(t)`: peça que gira.
+     - `sub`: desempate de ordem.
+     - `inside`: só aparece aberto.
+     - `open`/`closed`: só aberto ou só fechado.
+     - `cutHide`: some no corte.
+     - `cutOnly`: só no corte. Use com `inside` (e `lay` baixo) para a metade de lá de uma peça cortada:
+       `MOT.meiaCasca(H, F, s0, s1, r0, r1)` desenha o cilindro oco cortado pelo plano vertical que passa no eixo.
+       Não funciona em peça `shell`, que some inteira no corte.
+   - Peças ocultas no desenho montado precisam de `inside`, senão a ordenação por profundidade pode pintá-las por
+     cima da carcaça.
+4. **Modelo da página** — acrescente as linhas `@incluir` em `src/index.html`, monte e rode `ferramentas/testar.py`.
+   Para conferir o desenho: `python ferramentas/testar.py --so-fotos --grande --fotos id/desenho/corte/210_25`
+   (vista e, se quiser, azimute_elevação da câmera); as capturas ficam em `.tmp/fotos/`.
+5. Placa e firmware são opcionais: sem `PCB_OF[id]` e `CODE[id]` as abas mostram "ainda não tem".

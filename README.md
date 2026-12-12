@@ -1,0 +1,86 @@
+# Dumont · Atlas de Engenharia
+
+**Atlas interativo de máquinas elétricas por dentro: 13 projetos (seis motores, três drones, asa fixa, carro robô,
+lancha RC e moto elétrica) em desenho 3D isométrico que gira, com vistas montada, explodida, em corte e por camadas.
+Trocar uma peça recalcula o modelo físico e a simulação. Uma página HTML única, sem servidor e sem dependência.**
+
+[![CI](https://github.com/vitor2054moraes-sys/dumont/actions/workflows/ci.yml/badge.svg)](https://github.com/vitor2054moraes-sys/dumont/actions/workflows/ci.yml)
+![JavaScript puro](https://img.shields.io/badge/JavaScript-puro%2C%20sem%20framework-F7DF1E?logo=javascript&logoColor=black)
+![Sem dependências](https://img.shields.io/badge/depend%C3%AAncias-nenhuma-2E7D32)
+
+🇺🇸 [Read in English](README.en.md)
+
+![Motor de indução na vista explodida: ventilador, tampas, carcaça aletada, rotor de gaiola, caixa de ligação e painel de partida separados; ao lado, a ficha com rotação, torque, corrente e eficiência nominais](docs/imagens/desenho-explodido.png)
+
+## O que tem
+
+| Seção | O que mostra |
+|---|---|
+| **Desenho 3D** | Projeção isométrica que gira com o mouse ou as setas. Quatro vistas: montada, explodida (cada peça sai na direção em que é desmontada), em corte (meia casca pelo plano do eixo) e por camadas (mecânica, potência, eletrônica, estética). Clicar numa peça abre a ficha. |
+| **Peças** | Ficha técnica e equivalentes de cada peça. Trocar recalcula tudo e avisa quando a combinação não funciona. |
+| **Ligações** | Diagrama de fios e sinais, mais a tabela de/para com pino, tipo e cabo. |
+| **Dinâmica** | Simulação no tempo por integração passo a passo, com controles (acelerador, carga, inércia). |
+| **Placa PCB** | Placas de circuito exportadas do KiCad, em camadas 2D e 3D, com o relatório de DRC. |
+| **Código** | O firmware de cada projeto. |
+
+Cinco níveis de profundidade: da visão geral às fórmulas (nível Engenharia) e às notas de especialista.
+
+| Camadas | Dinâmica | Ligações |
+|---|---|---|
+| ![Moto elétrica por camadas: quadro e rodas em cinza, bateria e motor no cubo em laranja, carenagem em roxo](docs/imagens/camadas.png) | ![PMSM de tração: rotação e potência no eixo ao longo do tempo, com o enfraquecimento de campo acima da rotação base](docs/imagens/dinamica.png) | ![Motor de indução: diagrama da rede trifásica ao acionamento, à caixa de ligação e às bobinas, com a tabela de cabos](docs/imagens/ligacoes.png) |
+
+## Os 13 projetos
+
+- **Motores:** CC escovado (de brinquedo), indução trifásico de gaiola (1,5 kW, carcaça IEC 90L), síncrono de
+  relutância, PMSM de tração (≈100 kW de pico, 400 V), BLDC e CC de campo bobinado (tração em 48 V).
+- **Drones:** micro drone com ESP32, FPV 5", quadricóptero com GPS (F450) e asa fixa.
+- **Veículos:** carro robô 4WD, lancha RC deep-V e moto elétrica de 72 V com motor no cubo.
+
+## Por dentro
+
+- **Sem framework nem bundler.** O código mora em `src/`, um arquivo por assunto
+  ([docs/estrutura.md](docs/estrutura.md)). `ferramentas/montar.py` cola tudo no `index.html`, que é o que se abre.
+- **Desenho em SVG gerado no navegador.** Geometria paramétrica (cilindros, nervuras, arcos, prismas) projetada a cada
+  giro, com ordenação por profundidade peça a peça (algoritmo do pintor) e itens que só existem em certas vistas,
+  como a meia casca do corte e os ímãs na face do rotor.
+- **Modelos físicos simplificados, com as fórmulas à mostra.** Indução: circuito equivalente por fase, com barra
+  profunda e saturação. Relutância e PMSM: máquina síncrona em eixos dq, com limites de corrente e de tensão e
+  enfraquecimento de campo. CC e BLDC: equação da armadura com a resistência interna da fonte. Drones, carro, lancha
+  e moto: empuxo, arrasto e consumo.
+- **Teste de ponta a ponta sem instalar nada.** `ferramentas/testar.py` abre a página no Edge sem janela e passa por
+  todas as máquinas, as 4 vistas, 4 ângulos de câmera, todas as seções, os 5 níveis e cada uma das 309 trocas de
+  peça. Qualquer exceção, número inválido ou simulação com valor inválido conta como falha. A CI roda o mesmo teste no
+  Windows.
+
+## Rodar
+
+Abra `index.html` no navegador. Para mexer no código (Python 3 e Edge, nada a instalar):
+
+```
+python ferramentas/montar.py     # junta src/ em index.html (--verificar só confere se está em dia)
+python ferramentas/testar.py     # testa todas as máquinas no Edge sem janela
+python ferramentas/atalho.py     # cria um atalho na área de trabalho do Windows (Edge em janela própria)
+```
+
+## Limites
+
+- Os números são valores típicos de catálogo, e os modelos são simplificados. Servem para entender e comparar, não
+  substituem o datasheet de cada peça.
+- Os desenhos são ilustrativos, sem escala de fabricação.
+
+## Próximo passo
+
+Visão por foto: fotografar uma peça ou ferramenta com defeito e receber o projeto equivalente do atlas, com o que
+consertar ou melhorar. A busca será vetorial (RAG), com índice próprio. Plano em [docs/visao-e-rag.md](docs/visao-e-rag.md).
+
+## Sobre
+
+Projeto pessoal, construído com apoio de IA (Claude) como par de programação. Começou como uma página única no
+claude.ai e foi separado em arquivos, com ferramentas próprias de montagem e teste. Os requisitos e as decisões são do
+autor. O kit de desenho isométrico é uma adaptação do [Anatomy](https://github.com/wheresryan22/anatomy), sob licença
+MIT; o aviso está em [TERCEIROS.md](TERCEIROS.md).
+
+## Licença
+
+Ainda não definida: por enquanto, o código próprio do projeto não tem licença de uso aberta. O kit Anatomy adaptado
+segue a licença MIT ([TERCEIROS.md](TERCEIROS.md)).

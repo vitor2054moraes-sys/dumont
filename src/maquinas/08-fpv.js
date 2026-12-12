@@ -1,0 +1,105 @@
+// ---------------------------------------------------------------------------
+MACHINES.push({
+  id: "fpv",
+  grupo: "Drones",
+  nome: "Drone FPV 5\"",
+  sub: "freestyle 6S com Betaflight",
+  tipo: "multirotor",
+  ideia: "O piloto vê pela câmera do drone em tempo real; quatro motores brushless com ESC digital dão mais de 10 vezes o peso em empuxo.",
+  resumo: "O drone de corrida e de manobras. Estrutura de fibra de carbono, pilha controladora + ESC 4 em 1, motores brushless de alta rotação, vídeo digital ou analógico e rádio de longo alcance.",
+  fluxo: ["Bateria 6S", "ESC 4 em 1", "Motores BLDC", "Hélices", "Empuxo", "Controladora + rádio + vídeo"],
+  parts: [
+    { id: "frame", nome: "Chassi de carbono 5\"", camada: "mec", qtd: 1, func: "Braços de carbono de 5 mm e placas de 2 mm; aguenta quedas e não pode ressoar perto da frequência dos motores.",
+      opts: [
+        { n: "Freestyle 225 mm, braço 5 mm", m: 115, v: {}, s: { "Entre eixos": "225 mm", Braços: "carbono 5 mm", Furação: "30,5 × 30,5 mm" } },
+        { n: "Corrida 215 mm, braço 4 mm", m: 85, v: {}, s: { "Entre eixos": "215 mm", Braços: "4 mm" }, nota: "Mais leve, mais frágil." },
+      ] },
+    { id: "fc", nome: "Controladora de voo", camada: "eln", qtd: 1, dg: [2, 1], func: "Processador + IMU + OSD. Roda o Betaflight a 8 kHz e conversa com ESC, rádio e vídeo.",
+      opts: [
+        { n: "F722 com ICM-42688-P", m: 8, v: { I: 0.25 }, s: { MCU: "STM32F722 216 MHz", UARTs: "5", Firmware: "Betaflight / INAV" } },
+        { n: "F405 com MPU6000", m: 8, v: { I: 0.22 }, s: { MCU: "STM32F405 168 MHz", UARTs: "3–6" } },
+        { n: "H743", m: 9, v: { I: 0.3 }, s: { MCU: "STM32H743 480 MHz", Firmware: "Betaflight / INAV / ArduPilot" } },
+      ] },
+    { id: "esc", nome: "ESC 4 em 1", camada: "ele", qtd: 1, dg: [1, 1], func: "Quatro inversores trifásicos numa placa: transforma a corrente contínua da bateria em três fases para cada motor.",
+      opts: [
+        { n: "55 A BLHeli_32/AM32 3–6S", m: 15, v: { I: 55, Smax: 6 }, s: { Contínua: "55 A por motor", Protocolo: "DShot600 bidirecional", Tensão: "3–6S" } },
+        { n: "45 A BLHeli_S/Bluejay 3–6S", m: 12, v: { I: 45, Smax: 6 }, s: { Contínua: "45 A", Protocolo: "DShot300/600" } },
+        { n: "35 A 2–4S", m: 10, v: { I: 35, Smax: 4 }, s: { Contínua: "35 A", Tensão: "2–4S" }, nota: "Não aceita 6S." },
+      ] },
+    { id: "mot", nome: "Motores brushless", camada: "ele", qtd: 4, dg: [3, 2], func: "Motor externo (o sino gira): 12 bobinas no estator e 14 ímãs no sino. O número 2207 diz estator de 22 mm por 7 mm.",
+      opts: [
+        { n: "2207 1750KV (6S)", m: 32, v: { T: 1800, I: 46, S0: 6, D: 127 }, s: { Estator: "22 × 7 mm", KV: "1750 rpm/V", "Empuxo máx.": "≈1,8 kg (6S, 5×4,3×3)", "Corrente máx.": "≈46 A" } },
+        { n: "2207 1950KV (6S)", m: 32, v: { T: 2000, I: 54, S0: 6, D: 127 }, s: { KV: "1950 rpm/V", "Empuxo máx.": "≈2,0 kg", "Corrente máx.": "≈54 A" }, nota: "Mais agressivo: exige ESC de 55 A." },
+        { n: "2306 2450KV (4S)", m: 30, v: { T: 1450, I: 42, S0: 4, D: 127 }, s: { KV: "2450 rpm/V", "Empuxo máx.": "≈1,45 kg (4S)", "Corrente máx.": "≈42 A" } },
+      ] },
+    { id: "prop", nome: "Hélices 5\"", camada: "mec", qtd: 4, func: "5 polegadas de diâmetro; o passo (4,3) diz quantas polegadas ela avançaria por volta.",
+      opts: [
+        { n: "5 × 4,3 × 3 pás", m: 4.5, v: { tf: 1.0, ifac: 1.0 }, s: { Diâmetro: "5\" (127 mm)", Passo: "4,3\"", Pás: "3" } },
+        { n: "5,1 × 3,1 × 3 pás", m: 4.2, v: { tf: 0.92, ifac: 0.84 }, s: { Passo: "3,1\"", Efeito: "mais suave e eficiente" } },
+        { n: "5 × 4,8 × 3 pás", m: 4.8, v: { tf: 1.05, ifac: 1.15 }, s: { Passo: "4,8\"", Efeito: "mais velocidade, mais corrente" } },
+      ] },
+    { id: "bat", nome: "Bateria LiPo", camada: "ele", qtd: 1, dg: [0, 1], func: "Pacote de células em série. 6S = 22,2 V nominal, 25,2 V cheia.",
+      opts: [
+        { n: "6S 1100 mAh 120C", m: 185, v: { S: 6, Ah: 1.1, C: 120 }, s: { Tensão: "22,2 V", Descarga: "132 A", Conector: "XT60" } },
+        { n: "6S 1300 mAh 120C", m: 210, v: { S: 6, Ah: 1.3, C: 120 }, s: { Tensão: "22,2 V", Descarga: "156 A" } },
+        { n: "4S 1500 mAh 100C", m: 175, v: { S: 4, Ah: 1.5, C: 100 }, s: { Tensão: "14,8 V", Descarga: "150 A" } },
+      ] },
+    { id: "cap", nome: "Capacitor de entrada", camada: "ele", qtd: 1, dg: [1, 2], func: "Absorve os picos de tensão que os ESCs geram ao frear os motores. Protege a eletrônica.",
+      opts: [{ n: "1000 µF 35 V low-ESR", m: 6, v: {}, s: { Capacitância: "1000 µF", Tensão: "35 V (para 6S)" } }] },
+    { id: "rx", nome: "Receptor de rádio", camada: "eln", qtd: 1, dg: [3, 0], func: "Recebe os comandos do controle remoto e manda à controladora por UART.",
+      opts: [
+        { n: "ExpressLRS 2,4 GHz", m: 1, v: {}, s: { Protocolo: "CRSF a 500 Hz", Alcance: "vários km" } },
+        { n: "TBS Crossfire 915 MHz", m: 3, v: {}, s: { Protocolo: "CRSF", Alcance: "maior penetração" } },
+      ] },
+    { id: "vtx", nome: "Sistema de vídeo", camada: "eln", qtd: 1, dg: [3, 1], func: "Câmera + transmissor de vídeo em 5,8 GHz para os óculos.",
+      opts: [
+        { n: "Digital (unidade aérea 4K)", m: 30, v: { I: 0.7 }, s: { Latência: "≈20–30 ms", Gravação: "a bordo" } },
+        { n: "Analógico 600 mW + câmera", m: 18, v: { I: 0.5 }, s: { Latência: "≈1 ms", Imagem: "analógica" } },
+      ] },
+    { id: "gps", nome: "GPS (opcional)", camada: "eln", qtd: 1, dg: [3, 3], func: "Posição para o retorno de emergência (GPS Rescue).",
+      opts: [
+        { n: "Módulo M10", m: 7, v: {}, s: { Constelações: "GPS/Galileo/GLONASS/BeiDou" } },
+        { n: "Sem GPS", m: 0, v: {}, s: {} },
+      ] },
+    { id: "tpu", nome: "Peças em TPU", camada: "est", qtd: 1, func: "Suportes de antena e de câmera, proteção traseira. Absorvem impacto e personalizam o visual.",
+      opts: [
+        { n: "Kit TPU colorido", m: 12, v: {}, s: { Material: "TPU 95A" } },
+        { n: "Sem peças extras", m: 0, v: {}, s: {} },
+      ] },
+    { id: "led", nome: "Fita de LED", camada: "est", qtd: 1, func: "LEDs endereçáveis no braço traseiro: orientação e estilo.",
+      opts: [
+        { n: "WS2812 (8 LEDs)", m: 2, v: {}, s: { Corrente: "até 0,5 A a 5 V" } },
+        { n: "Sem LED", m: 0, v: {}, s: {} },
+      ] },
+  ],
+  ligacoes: [
+    ["bat", "XT60 +/−", "cap", "+/−", "potencia", "12 AWG"],
+    ["bat", "XT60 +/−", "esc", "BAT+/BAT−", "potencia", "12 AWG"],
+    ["esc", "M1–M4 (3 fases)", "mot", "A/B/C", "fase", "fios do motor 20 AWG"],
+    ["esc", "VBAT, CURR, M1–M4, TLM", "fc", "conector 8 pinos", "pwm", "chicote JST-SH"],
+    ["fc", "UART RX/TX", "rx", "TX/RX", "uart", "CRSF 420 kbaud"],
+    ["fc", "UART + 9 V", "vtx", "MSP/OSD", "uart", "chicote"],
+    ["fc", "UART + 5 V", "gps", "TX/RX", "uart", "chicote"],
+  ],
+  especialista: [
+    ["Escala com a tensão", "Para o mesmo motor, o empuxo cresce com ω² ∝ V², e a corrente também cresce com ≈V². Por isso um motor de 6S montado em 4S perde ≈56% do empuxo."],
+    ["Filtragem", "Betaflight usa filtro RPM (DShot bidirecional) e filtros dinâmicos de entalhe. Ressonância do chassi entre 100–300 Hz é a maior fonte de 'propwash'."],
+    ["Corrente de pico", "O ESC deve aguentar a corrente máxima do motor com a hélice usada, e a bateria precisa de C × Ah maior que a soma dos 4 motores."],
+    ["Legislação no Brasil", "Drones acima de 250 g precisam de cadastro no SISANT (ANAC), e o rádio e o vídeo devem ser homologados pela Anatel. Voo FPV exige observador quando previsto nas regras do DECEA."],
+    ["Falhas típicas", "Fio de motor rompido no braço, capacitor ausente (ESC queima por pico), parafuso do motor longo demais encostando nas bobinas."],
+  ],
+  passos: [
+    "Monte o chassi e a pilha FC/ESC com espaçadores de silicone.",
+    "Solde o XT60 e o capacitor no ESC, depois os fios dos motores.",
+    "Grave o Betaflight, configure portas, receptor e DShot (configuração no pacote).",
+    "Confira o sentido dos motores na aba Motores, SEM hélices.",
+    "Coloque as hélices só no campo, com a bateria por último.",
+  ],
+  refs: [
+    ["Betaflight", "https://github.com/betaflight/betaflight"],
+    ["ExpressLRS", "https://github.com/ExpressLRS/ExpressLRS"],
+    ["AM32 (firmware de ESC aberto)", "https://github.com/am32-firmware/AM32"],
+    ["FPV-Drone-STM32F411 (FC + ESC + chassi abertos)", "https://github.com/FPV-Drone-STM32F411/DroneController"],
+  ],
+});
+

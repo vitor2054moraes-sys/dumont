@@ -1,0 +1,111 @@
+// ---------------------------------------------------------------------------
+MACHINES.push({
+  id: "microdrone",
+  grupo: "Drones",
+  nome: "Micro drone ESP32",
+  sub: "quadricóptero de 1S com motores coreless, base ESP-Drone",
+  tipo: "multirotor",
+  ideia: "Quatro motores sem controlador próprio: o ESP32 mede a inclinação 1000 vezes por segundo e muda a largura dos pulsos de cada MOSFET para manter o nível.",
+  resumo: "Um drone de 50–70 g que voa dentro de casa, pilotado pelo celular via Wi-Fi. A placa de circuito é o próprio chassi. O firmware vem do ESP-Drone da Espressif, que por sua vez veio do Crazyflie.",
+  fluxo: ["Bateria 1S", "Regulador 3,3 V", "ESP32 + IMU", "PWM", "MOSFETs", "Motores coreless", "Empuxo"],
+  parts: [
+    { id: "pcb", nome: "Placa-chassi (PCB)", camada: "mec", qtd: 1, func: "Placa FR4 de 1,6 mm em X que é ao mesmo tempo estrutura e circuito.",
+      opts: [
+        { n: "FR4 1,6 mm, 92 mm em diagonal", m: 11, v: {}, s: { Material: "FR4, 2 camadas, cobre 1 oz", "Entre eixos": "92 mm", Espessura: "1,6 mm" } },
+        { n: "FR4 1,0 mm, 80 mm", m: 7, v: {}, s: { Material: "FR4 1,0 mm", "Entre eixos": "80 mm" }, nota: "Mais leve e mais flexível: vibra mais; limite a hélice de 46 mm." },
+      ] },
+    { id: "mcu", nome: "Microcontrolador", camada: "eln", qtd: 1, dg: [2, 1], func: "Roda o controle de voo (PID), o Wi-Fi e a leitura dos sensores.",
+      opts: [
+        { n: "ESP32-S3-WROOM-1", m: 3.5, v: { I: 0.12 }, s: { Núcleo: "2 × Xtensa LX7 240 MHz", RAM: "512 kB + PSRAM opcional", Rádio: "Wi-Fi 2,4 GHz + BLE 5", Tensão: "3,0–3,6 V" }, nota: "Usado pelo ESP-Drone atual." },
+        { n: "ESP32-WROOM-32E", m: 3.2, v: { I: 0.12 }, s: { Núcleo: "2 × Xtensa LX6 240 MHz", Rádio: "Wi-Fi + BT clássico/BLE" }, nota: "Usado pelo projeto da Circuit Digest." },
+        { n: "ESP32-C3 (XIAO)", m: 1.5, v: { I: 0.09 }, s: { Núcleo: "RISC-V 160 MHz, 1 núcleo", Rádio: "Wi-Fi + BLE 5" }, nota: "Menor e mais leve (ESP-FLY); menos folga de processamento." },
+      ] },
+    { id: "imu", nome: "Sensor inercial (IMU)", camada: "eln", qtd: 1, dg: [3, 0], func: "Giroscópio e acelerômetro de 3 eixos: diz ao controle quanto o drone está girando e inclinado.",
+      opts: [
+        { n: "MPU6050", m: 0.3, v: {}, s: { Eixos: "6 (giro + acel)", Interface: "I²C 400 kHz", Giro: "±2000 °/s" }, nota: "Clássico e barato; fora de linha, há muitos clones." },
+        { n: "ICM-42688-P", m: 0.2, v: {}, s: { Eixos: "6", Interface: "SPI até 24 MHz", Ruído: "≈2,8 m°/s/√Hz" }, nota: "Menos ruído; precisa de driver próprio." },
+        { n: "BMI088", m: 0.2, v: {}, s: { Eixos: "6", Interface: "SPI/I²C", Vibração: "boa rejeição" }, nota: "Usado em controladoras de drone de alto nível." },
+      ] },
+    { id: "baro", nome: "Barômetro", camada: "eln", qtd: 1, dg: [3, 1], func: "Mede a pressão do ar para segurar a altitude.",
+      opts: [
+        { n: "BMP280", m: 0.2, v: {}, s: { Resolução: "≈0,16 Pa (≈1,3 cm)", Interface: "I²C" } },
+        { n: "SPL06-001", m: 0.2, v: {}, s: { Resolução: "≈0,06 Pa", Interface: "I²C" } },
+        { n: "Sem barômetro", m: 0, v: {}, s: { Efeito: "sem modo de altitude" } },
+      ] },
+    { id: "drv", nome: "Drivers de motor (MOSFET)", camada: "ele", qtd: 4, dg: [2, 2], func: "Transistor que liga e desliga o motor milhares de vezes por segundo conforme o PWM do ESP32. Um diodo em paralelo absorve o pico da bobina.",
+      opts: [
+        { n: "AO3400A + diodo SS14", m: 0.1, v: { Rds: 0.032, Imax: 5.7 }, s: { "Rds(on) a 2,5 V": "≤32 mΩ", "Vds máx.": "30 V", Corrente: "5,7 A", Encapsulamento: "SOT-23" } },
+        { n: "SI2302 + diodo 1N5819", m: 0.1, v: { Rds: 0.115, Imax: 2.8 }, s: { "Rds(on) a 2,5 V": "≈115 mΩ", Corrente: "2,8 A" }, nota: "Esquenta mais com motores 8520." },
+      ] },
+    { id: "mot", nome: "Motores coreless", camada: "ele", qtd: 4, dg: [3, 2], func: "Motor DC escovado sem núcleo de ferro: rotor leve que acelera muito rápido, ótimo para controle direto por PWM.",
+      opts: [
+        { n: "720 (7 × 20 mm), 55 mm", m: 4.5, v: { T: 26, I: 1.6, S0: 1, D: 55 }, s: { Dimensão: "7 × 20 mm", "Empuxo máx.": "≈26 g (1S, hélice 55 mm)", "Corrente máx.": "≈1,6 A", Eixo: "0,8 mm" } },
+        { n: "716 (7 × 16 mm), 46 mm", m: 3.0, v: { T: 15, I: 0.9, S0: 1, D: 46 }, s: { Dimensão: "7 × 16 mm", "Empuxo máx.": "≈15 g", "Corrente máx.": "≈0,9 A" }, nota: "Para drones de até ≈35 g." },
+        { n: "8520 (8,5 × 20 mm), 65 mm", m: 6.2, v: { T: 42, I: 2.6, S0: 1, D: 65 }, s: { Dimensão: "8,5 × 20 mm", "Empuxo máx.": "≈42 g", "Corrente máx.": "≈2,6 A" }, nota: "Mais força; precisa de MOSFET de baixa resistência e bateria com mais C." },
+      ] },
+    { id: "prop", nome: "Hélices", camada: "mec", qtd: 4, func: "Duas giram no sentido horário e duas no anti-horário, para os torques se anularem.",
+      opts: [
+        { n: "Hélice da combinação do motor", m: 0.5, v: { tf: 1.0, ifac: 1.0 }, s: { Pás: "2", Material: "ABS", Sentido: "2 CW + 2 CCW" } },
+        { n: "Hélice de 3 pás, mesmo diâmetro", m: 0.6, v: { tf: 1.08, ifac: 1.18 }, s: { Pás: "3", Efeito: "+≈8% empuxo, +≈18% corrente" } },
+      ] },
+    { id: "bat", nome: "Bateria LiPo 1S", camada: "ele", qtd: 1, dg: [0, 1], func: "Uma célula de lítio-polímero: 4,2 V cheia, 3,7 V nominal, não descer de 3,3 V em voo.",
+      opts: [
+        { n: "1S 500 mAh 25C", m: 13, v: { S: 1, Ah: 0.5, C: 25 }, s: { Tensão: "3,7 V", Capacidade: "500 mAh", Descarga: "25C = 12,5 A", Conector: "PH2.0" } },
+        { n: "1S 300 mAh 30C", m: 8, v: { S: 1, Ah: 0.3, C: 30 }, s: { Capacidade: "300 mAh", Descarga: "9 A" } },
+        { n: "1S 650 mAh 25C", m: 16, v: { S: 1, Ah: 0.65, C: 25 }, s: { Capacidade: "650 mAh", Descarga: "16 A" } },
+      ] },
+    { id: "ldo", nome: "Regulador 3,3 V", camada: "ele", qtd: 1, dg: [1, 1], func: "Mantém 3,3 V estáveis para o ESP32 mesmo quando a bateria cai sob carga.",
+      opts: [
+        { n: "AP2112K-3.3 (600 mA)", m: 0.1, v: { drop: 0.25 }, s: { Corrente: "600 mA", Queda: "≈250 mV a 600 mA" } },
+        { n: "ME6211 (500 mA)", m: 0.1, v: { drop: 0.1 }, s: { Corrente: "500 mA", Queda: "≈100 mV a 100 mA" } },
+      ] },
+    { id: "chg", nome: "Carregador USB-C", camada: "ele", qtd: 1, dg: [0, 2], func: "Carrega a célula a 4,2 V com corrente controlada pela porta USB.",
+      opts: [
+        { n: "TP4056 (1 A ajustável)", m: 0.3, v: {}, s: { "Tensão final": "4,2 V ±1%", Corrente: "programável por resistor" } },
+        { n: "Sem carregador (externo)", m: 0, v: {}, s: { Efeito: "placa mais leve" } },
+      ] },
+    { id: "led", nome: "LEDs de status", camada: "est", qtd: 4, func: "Indicam frente e trás e o estado do voo. Ajudam a orientar o drone.",
+      opts: [
+        { n: "LED 0603 vermelho/verde", m: 0.01, v: {}, s: { Corrente: "≈2 mA" } },
+        { n: "WS2812B RGB", m: 0.05, v: {}, s: { Corrente: "até 60 mA cada" }, nota: "Mais bonito; gasta bateria." },
+      ] },
+    { id: "guard", nome: "Protetores de hélice", camada: "est", qtd: 4, func: "Anéis que protegem as hélices e as paredes. Adicionam massa.",
+      opts: [
+        { n: "Sem protetor", m: 0, v: {}, s: { Efeito: "mais autonomia, menos proteção" } },
+        { n: "Anel impresso em TPU", m: 1.2, v: {}, s: { Material: "TPU 95A", Efeito: "+4,8 g no total" } },
+      ] },
+  ],
+  ligacoes: [
+    ["bat", "+", "ldo", "VIN", "potencia", "trilha 1 mm"],
+    ["bat", "+", "mot", "+ (4×)", "potencia", "trilha 1,5 mm"],
+    ["bat", "−", "drv", "Source (4×)", "gnd", "plano de terra"],
+    ["chg", "BAT", "bat", "+", "potencia", "trilha"],
+    ["ldo", "3V3", "mcu", "3V3", "potencia", "trilha"],
+    ["ldo", "3V3", "imu", "VCC", "potencia", "trilha"],
+    ["mcu", "GPIO SDA/SCL", "imu", "SDA/SCL", "i2c", "I²C + pull-up 4,7 kΩ"],
+    ["mcu", "GPIO SDA/SCL", "baro", "SDA/SCL", "i2c", "I²C compartilhado"],
+    ["mcu", "GPIO (4 PWM)", "drv", "Gate", "pwm", "100 Ω série + 10 kΩ pull-down"],
+    ["drv", "Drain", "mot", "− (4×)", "fase", "motor + diodo em paralelo"],
+  ],
+  especialista: [
+    ["Empuxo de pairar (teoria do momento)", "Potência ideal P = T^1,5 / √(2·ρ·A), com A a área dos 4 discos. A potência real divide pela figura de mérito da hélice (≈0,45 em hélices pequenas) e pela eficiência do motor (≈0,5 nos coreless)."],
+    ["Por que coreless e não brushless", "Abaixo de ≈80 g o controlador brushless (ESC) pesa mais que o ganho de eficiência. O coreless é controlado direto por um MOSFET, sem ESC."],
+    ["Controle", "Cascata de PIDs: o laço de ângulo (≈250 Hz) gera alvo de velocidade angular, e o laço de taxa (≈500–1000 Hz) gera os 4 PWMs. Filtro complementar ou Kalman funde giro e acelerômetro."],
+    ["Pontos de atenção", "Queda de tensão no arranque reseta o ESP32: use capacitor de 220 µF perto do regulador. O pino de PWM deve ter pull-down para o motor não ligar durante o boot."],
+    ["Falhas típicas", "Motor coreless perde força com o desgaste das escovas (≈1–2 h de voo cada); IMU solta ou com espuma ruim gera oscilação; hélice trincada desequilibra."],
+  ],
+  passos: [
+    "Monte a placa (ou encomende a PCB do projeto ESP-Drone / Circuit Digest).",
+    "Encaixe os motores nos suportes: CW na frente-direita e trás-esquerda, CCW nas outras duas.",
+    "Grave o firmware ESP-Drone com ESP-IDF (pasta microdrone do pacote).",
+    "Calibre a IMU sobre uma mesa nivelada antes de cada voo.",
+    "Primeiro voo a 30 cm do chão, dentro de casa, sem pessoas por perto.",
+  ],
+  refs: [
+    ["ESP-Drone (Espressif)", "https://github.com/espressif/esp-drone"],
+    ["ESP-Drone da Circuit Digest (PCB + firmware)", "https://github.com/Circuit-Digest/ESP-Drone"],
+    ["Flix: quadricóptero ESP32 do zero", "https://github.com/okalachev/flix"],
+    ["Crazyflie (Bitcraze)", "https://github.com/bitcraze/crazyflie-firmware"],
+  ],
+});
+

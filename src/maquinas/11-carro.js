@@ -1,0 +1,97 @@
+// ---------------------------------------------------------------------------
+MACHINES.push({
+  id: "carro",
+  grupo: "Veículos",
+  nome: "Carro robô 4WD",
+  sub: "ESP32, ponte H e motores com redução",
+  tipo: "car",
+  ideia: "Cada lado do carro é um par de motores: girando os lados em velocidades diferentes ele faz curvas, sem direção (como um tanque).",
+  resumo: "Plataforma de robótica: chassi de acrílico, quatro motores com redução, ponte H dupla e ESP32 com controle pelo celular. Recebe sensores de distância e de linha.",
+  fluxo: ["Bateria 2S", "Ponte H", "Motores com redução", "Rodas", "Tração no chão", "ESP32 + sensores"],
+  parts: [
+    { id: "chassi", nome: "Chassi", camada: "mec", qtd: 1, func: "Duas placas com espaçadores; os motores são presos por baixo.",
+      opts: [
+        { n: "Acrílico 3 mm, 2 andares", m: 180, v: { Crr: 0.04 }, s: { Material: "acrílico 3 mm", Dimensão: "≈250 × 150 mm" } },
+        { n: "Alumínio 1,5 mm", m: 260, v: { Crr: 0.04 }, s: { Material: "alumínio dobrado" }, nota: "Mais rígido, mais pesado." },
+      ] },
+    { id: "mot", nome: "Motores com redução", camada: "ele", qtd: 4, dg: [3, 2], func: "Motor DC pequeno com caixa de engrenagens: troca rotação por torque.",
+      opts: [
+        { n: "TT 1:48 (amarelo)", m: 29, v: { rpm0: 220, Ts: 0.08, Is: 1.1, Vref: 6, Vmax: 6 }, s: { Redução: "1:48", "Rotação em vazio": "≈220 rpm a 6 V", "Torque de partida": "≈0,8 kgf·cm", Tensão: "3–6 V" } },
+        { n: "TT 1:120", m: 30, v: { rpm0: 95, Ts: 0.18, Is: 1.1, Vref: 6, Vmax: 6 }, s: { Redução: "1:120", "Rotação em vazio": "≈95 rpm", "Torque de partida": "≈1,8 kgf·cm" }, nota: "Lento e forte: rampas e esteiras." },
+        { n: "JGA25-370 12 V 1:34 metal", m: 95, v: { rpm0: 280, Ts: 0.35, Is: 2.0, Vref: 12, Vmax: 12 }, s: { Redução: "1:34 metálica", "Rotação em vazio": "≈280 rpm a 12 V", "Torque de partida": "≈3,5 kgf·cm" }, nota: "Pede bateria 3S e ponte H de mais corrente." },
+      ] },
+    { id: "roda", nome: "Rodas", camada: "mec", qtd: 4, func: "Diâmetro maior: mais velocidade e menos força na rampa.",
+      opts: [
+        { n: "65 mm borracha", m: 25, v: { d: 0.065 }, s: { Diâmetro: "65 mm", Largura: "26 mm" } },
+        { n: "85 mm off-road", m: 45, v: { d: 0.085 }, s: { Diâmetro: "85 mm" } },
+        { n: "Mecanum 60 mm", m: 50, v: { d: 0.06 }, s: { Tipo: "roletes a 45°", Efeito: "anda de lado" } },
+      ] },
+    { id: "drv", nome: "Ponte H", camada: "ele", qtd: 1, dg: [2, 2], func: "Quatro chaves em H que invertem a polaridade do motor e regulam a velocidade por PWM.",
+      opts: [
+        { n: "TB6612FNG", m: 3, v: { Imax: 1.2, drop: 0.5, Vmax: 13.5 }, s: { Canais: "2", "Corrente contínua": "1,2 A por canal (3,2 A pico)", Queda: "≈0,5 V", Tensão: "2,5–13,5 V" } },
+        { n: "L298N (módulo)", m: 30, v: { Imax: 2.0, drop: 2.0, Vmax: 35 }, s: { Canais: "2", Corrente: "2 A por canal", Queda: "≈2 V (bipolar)" }, nota: "Robusto mas desperdiça ≈2 V em calor." },
+        { n: "DRV8833", m: 2, v: { Imax: 1.5, drop: 0.3, Vmax: 10.8 }, s: { Canais: "2", Corrente: "1,5 A rms", Tensão: "2,7–10,8 V" } },
+      ] },
+    { id: "mcu", nome: "Microcontrolador", camada: "eln", qtd: 1, dg: [2, 1], func: "Lê sensores, recebe comandos por Wi-Fi/Bluetooth e gera os PWMs.",
+      opts: [
+        { n: "ESP32 DevKit V1", m: 10, v: { I: 0.12 }, s: { Rádio: "Wi-Fi + BT", Lógica: "3,3 V", PWM: "16 canais LEDC" } },
+        { n: "ESP32-CAM", m: 10, v: { I: 0.25 }, s: { Extra: "câmera OV2640", Observação: "poucos pinos livres" } },
+        { n: "Arduino UNO + HC-05", m: 30, v: { I: 0.08 }, s: { Lógica: "5 V", Rádio: "Bluetooth por módulo" } },
+      ] },
+    { id: "bat", nome: "Bateria", camada: "ele", qtd: 1, dg: [0, 1], func: "Duas células 18650 em série (2S): 7,4 V nominal.",
+      opts: [
+        { n: "2S 18650 (2 × 2500 mAh)", m: 100, v: { V: 7.4, Ah: 2.5 }, s: { Tensão: "7,4 V (8,4 V cheia)", Corrente: "até 10 A" } },
+        { n: "4 × AA NiMH", m: 110, v: { V: 4.8, Ah: 2.0 }, s: { Tensão: "4,8 V" } },
+        { n: "3S 18650 (3 × 2500 mAh)", m: 150, v: { V: 11.1, Ah: 2.5 }, s: { Tensão: "11,1 V" }, nota: "Para motores de 12 V." },
+      ] },
+    { id: "bms", nome: "Proteção da bateria (BMS)", camada: "ele", qtd: 1, dg: [0, 2], func: "Corta a bateria em sobrecarga, descarga profunda e curto.",
+      opts: [{ n: "BMS 2S 10 A", m: 3, v: {}, s: { Corte: "≈2,5 V por célula", Corrente: "10 A" } }] },
+    { id: "buck", nome: "Regulador 5 V", camada: "ele", qtd: 1, dg: [1, 1], func: "Baixa a tensão da bateria para 5 V da lógica e dos sensores com pouca perda.",
+      opts: [
+        { n: "Buck MP1584 3 A", m: 2, v: {}, s: { Eficiência: "≈90%", Saída: "5 V ajustável" } },
+        { n: "LM2596 3 A", m: 12, v: {}, s: { Eficiência: "≈80%" } },
+        { n: "LDO AMS1117-5.0", m: 1, v: {}, s: { Eficiência: "≈60% a 8 V", Observação: "esquenta" } },
+      ] },
+    { id: "us", nome: "Sensor de distância", camada: "eln", qtd: 1, dg: [3, 0], func: "Mede a distância a obstáculos na frente.",
+      opts: [
+        { n: "HC-SR04 ultrassônico", m: 9, v: {}, s: { Faixa: "2–400 cm", Alimentação: "5 V", Atenção: "ECHO em 5 V: use divisor para o ESP32" } },
+        { n: "VL53L0X laser (ToF)", m: 1, v: {}, s: { Faixa: "até ≈2 m", Interface: "I²C 3,3 V" } },
+      ] },
+    { id: "linha", nome: "Sensores de linha", camada: "eln", qtd: 3, dg: [3, 1], func: "LED infravermelho + fototransistor que veem a faixa preta no chão.",
+      opts: [{ n: "TCRT5000", m: 2, v: {}, s: { Distância: "≈1–8 mm do chão" } }] },
+    { id: "body", nome: "Carroceria", camada: "est", qtd: 1, shell: true, func: "Capa impressa em 3D com para-choque e faróis de LED.",
+      opts: [
+        { n: "Carroceria PETG + faróis", m: 90, v: {}, s: { Material: "PETG" } },
+        { n: "Sem carroceria", m: 0, v: {}, s: {} },
+      ] },
+  ],
+  ligacoes: [
+    ["bat", "+/−", "bms", "B+/B−", "potencia", "20 AWG"],
+    ["bms", "P+/P−", "drv", "VM/GND", "potencia", "20 AWG + chave"],
+    ["bms", "P+/P−", "buck", "IN", "potencia", "22 AWG"],
+    ["buck", "5 V", "mcu", "VIN/5V", "potencia", "jumper"],
+    ["buck", "5 V", "us", "VCC", "potencia", "jumper"],
+    ["mcu", "PWMA/AIN1/AIN2…", "drv", "entradas", "pwm", "jumpers"],
+    ["drv", "A01/A02, B01/B02", "mot", "terminais (2 por lado)", "fase", "22 AWG"],
+    ["mcu", "TRIG/ECHO", "us", "TRIG/ECHO", "sinal", "ECHO com divisor 1 k/2 k"],
+    ["mcu", "3 entradas", "linha", "OUT", "sinal", "jumpers"],
+  ],
+  especialista: [
+    ["Curva do motor com redução", "Torque cai em linha reta de T_partida (parado) a zero (em vazio). A potência máxima sai na metade da rotação em vazio. A redução multiplica o torque e divide a rotação pelo mesmo fator, menos as perdas (≈60–70% de eficiência no plástico)."],
+    ["Rampa", "Força disponível = 4·T/r. Para subir uma rampa de ângulo θ: 4·T/r > m·g·(sen θ + Crr·cos θ)."],
+    ["Atenção à tensão", "Motor TT é de 3–6 V. Com 2S (até 8,4 V) limite o PWM a ≈70% ou use ponte H com queda; caso contrário a vida do motor cai muito."],
+    ["Controle", "Com encoders nas rodas dá para fechar um PID de velocidade e andar reto. Sem eles, cada motor gira um pouco diferente e o carro desvia."],
+  ],
+  passos: [
+    "Monte motores e rodas no chassi; deixe os fios do mesmo lado juntos.",
+    "Ligue bateria → BMS → chave → ponte H e buck 5 V.",
+    "Ligue os pinos do ESP32 conforme a tabela de ligações do pacote.",
+    "Grave o firmware (pasta carro) e controle pelo navegador do celular.",
+    "Teste com as rodas no ar e confira o sentido de cada lado.",
+  ],
+  refs: [
+    ["ESP32 Arduino core", "https://github.com/espressif/arduino-esp32"],
+    ["TB6612FNG (SparkFun hookup guide)", "https://github.com/sparkfun/SparkFun_TB6612FNG_Arduino_Library"],
+  ],
+});
+

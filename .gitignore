@@ -1,0 +1,10 @@
+# temporários (capturas do teste, saídas intermediárias): regeneráveis
+.tmp/
+__pycache__/
+*.pyc
+# segredos nunca entram aqui
+.env
+.env.*
+!.env.example
+credentials.json
+token.json

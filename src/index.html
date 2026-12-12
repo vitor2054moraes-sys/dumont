@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas de Engenharia</title>
+<meta name="claude:search" content="Atlas interativo de engenharia com treze projetos: seis motores elétricos (CC de brinquedo, indução trifásico, relutância síncrona, PMSM de tração, BLDC e CC de campo bobinado), três drones, asa voadora, carro robô, lancha RC e moto elétrica. Desenhos isométricos que giram, com vistas montada, explodida, em corte e por camadas, troca de peças por equivalentes, cálculos e simulação dinâmica. Também traz diagrama de ligações, placas de circuito impresso do KiCad e firmware.">
+<style>
+@incluir estilo/anatomy.css
+@incluir estilo/atlas.css
+</style>
+</head>
+<body class="iso">
+<div class="app">
+  <header class="top">
+    <div class="brand">Atlas de Engenharia<small>máquinas elétricas por dentro</small></div>
+    <nav id="secs" class="secs" role="tablist" aria-label="Seções"></nav>
+    <button id="proj-chip" class="proj-chip" title="Trocar de projeto (/)"></button>
+  </header>
+  <main class="main">
+    <div id="bar" class="bar"></div>
+    <div id="depth" class="depth"></div>
+    <div class="plate" id="plate">
+      <div class="corners"><span id="c-fig"></span><span id="c-title"></span><span id="c-hint"></span><span id="c-read"></span></div>
+      <div id="layerbar" class="layerbar" hidden></div>
+      <div id="stage" class="stage"></div>
+    </div>
+    <div id="legend" class="legend"></div>
+    <p class="foot">Desenhos isométricos feitos com uma adaptação do kit Anatomy (github.com/wheresryan22/anatomy, licença MIT, © 2026 Ryan); placas feitas no KiCad 7. Números são valores típicos de catálogo e modelos físicos simplificados: confira o datasheet de cada peça antes de comprar. Teclas: / pesquisar · 1–5 profundidade · E explodir · ← → ↑ ↓ girar · T giro automático · R vista inicial.</p>
+  </main>
+  <section class="info" id="info" aria-live="polite"></section>
+</div>
+<script>
+@incluir kit/iso.js
+@incluir kit/geometria.js
+@incluir kit/tubos.js
+@incluir maquinas/_inicio.js
+@incluir maquinas/_carcaca-90l.js
+@incluir maquinas/01-motor.js
+@incluir maquinas/02-inducao.js
+@incluir maquinas/03-relutancia.js
+@incluir maquinas/04-pmsm.js
+@incluir maquinas/05-bldc.js
+@incluir maquinas/06-cccampo.js
+@incluir maquinas/07-microdrone.js
+@incluir maquinas/08-fpv.js
+@incluir maquinas/09-f450.js
+@incluir maquinas/10-asa.js
+@incluir maquinas/11-carro.js
+@incluir maquinas/12-lancha.js
+@incluir maquinas/13-moto.js
+@incluir modelos/_comum.js
+@incluir modelos/dcmotor.js
+@incluir modelos/multirotor.js
+@incluir modelos/fixedwing.js
+@incluir modelos/car.js
+@incluir modelos/boat.js
+@incluir modelos/moto.js
+@incluir modelos/_motores.js
+@incluir modelos/inducao.js
+@incluir modelos/synrm.js
+@incluir modelos/pmsm.js
+@incluir modelos/bldc.js
+@incluir modelos/dcfield.js
+@incluir modelos/_registro.js
+@incluir desenhos/_kit.js
+@incluir desenhos/motor.js
+@incluir desenhos/_motores.js
+@incluir desenhos/motor90l.js
+@incluir desenhos/pmsm.js
+@incluir desenhos/bldc.js
+@incluir desenhos/cccampo.js
+@incluir desenhos/multirrotores.js
+@incluir desenhos/asa.js
+@incluir desenhos/carro.js
+@incluir desenhos/lancha.js
+@incluir desenhos/moto.js
+@incluir interface/diagrama-svg.js
+@incluir dados/placas.js
+@incluir dados/firmware.js
+@incluir interface/estado.js
+@incluir interface/giro.js
+@incluir interface/figura.js
+@incluir interface/acoes.js
+@incluir interface/render.js
+@incluir interface/projetos.js
+@incluir interface/placa-pcb.js
+@incluir interface/codigo.js
+@incluir interface/painel.js
+@incluir interface/diagrama.js
+@incluir interface/pecas.js
+@incluir interface/dinamica.js
+@incluir interface/painel-placa-codigo.js
+@incluir interface/eventos.js
+</script>
+</body>
+</html>
