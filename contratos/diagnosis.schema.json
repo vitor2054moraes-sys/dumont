@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "diagnosis.schema.json",
+  "title": "Diagnosis",
+  "description": "Saída do Diagnóstico: os sintomas relatados e as hipóteses de causa, da mais para a menos provável, cada uma com um teste que a confirma ou descarta.",
+  "type": "object",
+  "required": ["contract", "version", "object", "symptoms", "hypotheses", "confidence", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": { "const": "Diagnosis" },
+    "version": { "$ref": "comum.schema.json#/$defs/version" },
+    "object": { "$ref": "comum.schema.json#/$defs/objectRef" },
+    "symptoms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "origin"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "comum.schema.json#/$defs/id" },
+          "text": { "$ref": "comum.schema.json#/$defs/text" },
+          "origin": { "description": "Relato de quem usa (texto) ou algo visto na foto.", "enum": ["user_text", "photo"] }
+        }
+      }
+    },
+    "hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "cause", "symptom_ids", "component_ids", "likelihood", "check", "confidence", "sources"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "comum.schema.json#/$defs/id" },
+          "cause": { "$ref": "comum.schema.json#/$defs/text" },
+          "symptom_ids": { "type": "array", "minItems": 1, "items": { "$ref": "comum.schema.json#/$defs/id" } },
+          "component_ids": { "description": "Nós do AssemblyGraph.", "type": "array", "minItems": 1, "items": { "$ref": "comum.schema.json#/$defs/id" } },
+          "likelihood": { "description": "Chance de ser esta a causa (0 a 1). Para cada sintoma, as hipóteses que o citam vêm em ordem decrescente.", "$ref": "comum.schema.json#/$defs/confidence" },
+          "check": {
+            "type": "object",
+            "required": ["how", "expected"],
+            "additionalProperties": false,
+            "properties": {
+              "how": { "$ref": "comum.schema.json#/$defs/text" },
+              "expected": { "$ref": "comum.schema.json#/$defs/text" }
+            }
+          },
+          "confidence": { "$ref": "comum.schema.json#/$defs/confidence" },
+          "sources": { "$ref": "comum.schema.json#/$defs/sources" }
+        }
+      }
+    },
+    "confidence": { "$ref": "comum.schema.json#/$defs/confidence" },
+    "sources": { "$ref": "comum.schema.json#/$defs/sources" }
+  }
+}

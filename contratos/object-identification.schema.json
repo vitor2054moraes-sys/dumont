@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "object-identification.schema.json",
+  "title": "ObjectIdentification",
+  "description": "Saída da Identificação: o que é o objeto da foto, com candidatos em ordem de confiança e as evidências usadas. A foto nunca é guardada.",
+  "type": "object",
+  "required": ["contract", "version", "object", "candidates", "evidence", "image", "confidence", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": { "const": "ObjectIdentification" },
+    "version": { "$ref": "comum.schema.json#/$defs/version" },
+    "object": {
+      "type": "object",
+      "required": ["name", "atlas_id", "category", "brand", "model"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "comum.schema.json#/$defs/text" },
+        "atlas_id": { "type": ["string", "null"] },
+        "category": { "type": ["string", "null"] },
+        "family": { "type": ["string", "null"] },
+        "brand": { "type": ["string", "null"] },
+        "model": { "type": ["string", "null"] },
+        "part_number": { "type": ["string", "null"] }
+      }
+    },
+    "candidates": {
+      "description": "Do mais provável ao menos provável.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "atlas_id", "confidence", "sources"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "$ref": "comum.schema.json#/$defs/text" },
+          "atlas_id": { "type": ["string", "null"] },
+          "confidence": { "$ref": "comum.schema.json#/$defs/confidence" },
+          "sources": { "$ref": "comum.schema.json#/$defs/sources" }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "text", "confidence", "sources"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": { "enum": ["photo", "nameplate_text", "part_number", "user_text"] },
+          "text": { "$ref": "comum.schema.json#/$defs/text" },
+          "confidence": { "$ref": "comum.schema.json#/$defs/confidence" },
+          "sources": { "$ref": "comum.schema.json#/$defs/sources" }
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "required": ["received", "stored", "exif_removed"],
+      "additionalProperties": false,
+      "properties": {
+        "received": { "type": "boolean" },
+        "stored": { "const": false },
+        "exif_removed": { "type": "boolean" }
+      }
+    },
+    "confidence": { "$ref": "comum.schema.json#/$defs/confidence" },
+    "sources": { "$ref": "comum.schema.json#/$defs/sources" }
+  }
+}

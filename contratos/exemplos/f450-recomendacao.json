@@ -1,0 +1,47 @@
+{
+  "contract": "Recommendation",
+  "version": "0.1.0",
+  "object": { "name": "Drone GPS F450", "atlas_id": "f450", "category": "Drones", "family": "multirotor" },
+  "items": [
+    {
+      "id": "r1", "track": "repair", "action": "Afastar a bússola dos cabos de potência e recalibrar.",
+      "hypothesis_ids": ["h1"], "component_ids": ["gps", "pm", "bat"],
+      "steps": ["Desconecte a bateria.", "Suba o GPS no mastro, longe do módulo de energia e dos fios da bateria.", "Refaça a calibração da bússola longe de metal, girando o drone em todos os eixos."],
+      "tools": [], "parts": [], "difficulty": 2, "time_min": 30, "repair_or_replace": "repair", "confidence": 0.6,
+      "sources": [{ "type": "atlas", "ref": "atlas:f450/parts/gps" }, { "type": "atlas", "ref": "atlas:f450/especialista/Calibrações obrigatórias" }]
+    },
+    {
+      "id": "r2", "track": "maintain", "action": "Refazer todas as calibrações obrigatórias.",
+      "hypothesis_ids": ["h2"], "component_ids": ["fc", "gps", "esc", "pm"],
+      "steps": ["Acelerômetro, nas 6 posições.", "Bússola, girando em todos os eixos, longe de metal.", "Rádio, ESCs (faixa de PWM) e módulo de energia (fator de tensão e corrente)."],
+      "tools": [], "parts": [], "difficulty": 2, "time_min": 40, "repair_or_replace": null, "confidence": 0.6,
+      "sources": [{ "type": "atlas", "ref": "atlas:f450/especialista/Calibrações obrigatórias" }]
+    },
+    {
+      "id": "r3", "track": "repair", "action": "Conferir o sentido e o alinhamento dos motores.",
+      "hypothesis_ids": ["h3"], "component_ids": ["mot", "frame"],
+      "steps": ["Tire as hélices.", "Rode o teste de motores (sequência A-B-C-D) e confira o sentido de cada um.", "Endireite o motor que estiver torto no braço."],
+      "tools": [], "parts": [], "difficulty": 2, "time_min": 20, "repair_or_replace": "repair", "confidence": 0.3,
+      "sources": [{ "type": "atlas", "ref": "atlas:f450/passos/4" }, { "type": "inferred", "ref": "endireitar o motor", "method": "consequência da hipótese h3" }]
+    },
+    {
+      "id": "r4", "track": "repair", "action": "Aposentar a bateria estufada e trocar por uma nova igual.",
+      "hypothesis_ids": ["h4"], "component_ids": ["bat"],
+      "steps": ["Não carregue nem voe com ela.", "Guarde longe de material inflamável até levar a um ponto de coleta de baterias.", "Use uma nova com a mesma configuração do projeto."],
+      "tools": [],
+      "parts": [{ "name": "LiPo 3S 5000 mAh 30C com XT60", "part_number": null, "sources": [{ "type": "atlas", "ref": "atlas:f450/parts/bat" }] }],
+      "difficulty": 1, "time_min": 10, "repair_or_replace": "replace", "confidence": 0.4,
+      "sources": [{ "type": "atlas", "ref": "atlas:f450/parts/bat" }, { "type": "inferred", "ref": "descarte de LiPo", "method": "regra geral de baterias de lítio; falta fonte real" }]
+    },
+    {
+      "id": "r5", "track": "repair", "action": "Abrir o pacote e trocar só a célula estufada.",
+      "hypothesis_ids": ["h4"], "component_ids": ["bat"],
+      "steps": ["Corte o invólucro, dessolde a célula estufada e solde uma nova."],
+      "tools": [], "parts": [], "difficulty": 5, "time_min": 60, "repair_or_replace": "repair", "confidence": 0.2,
+      "sources": [{ "type": "inferred", "ref": "alternativa barata", "method": "está aqui de propósito: o SafetyCheck do exemplo precisa bloqueá-la" }]
+    }
+  ],
+  "requires_safety_check": true,
+  "confidence": 0.5,
+  "sources": [{ "type": "atlas", "ref": "atlas:f450/especialista" }]
+}

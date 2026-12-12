@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "assembly-graph.schema.json",
+  "title": "AssemblyGraph",
+  "description": "Saída da Decomposição: as peças (nós), as ligações (arestas), por onde cada peça sai e uma ordem de desmontagem. Coordenadas no sistema do desenho do Atlas, com z para cima.",
+  "type": "object",
+  "required": ["contract", "version", "object", "nodes", "edges", "absent", "removal_order", "gaps", "confidence", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": { "const": "AssemblyGraph" },
+    "version": { "$ref": "comum.schema.json#/$defs/version" },
+    "object": { "$ref": "comum.schema.json#/$defs/objectRef" },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "qty", "function", "layer", "variant", "mass_g", "specs", "housing", "drawn", "removal", "confidence", "sources"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "comum.schema.json#/$defs/id" },
+          "name": { "$ref": "comum.schema.json#/$defs/text" },
+          "qty": { "type": "integer", "minimum": 1 },
+          "function": { "type": "string" },
+          "layer": { "description": "mec = mecânica, ele = potência, eln = eletrônica, est = estrutura e carenagem.", "enum": ["mec", "ele", "eln", "est"] },
+          "variant": { "$ref": "comum.schema.json#/$defs/text" },
+          "mass_g": { "type": ["number", "null"], "minimum": 0 },
+          "specs": { "type": "object", "additionalProperties": { "type": ["string", "number"] } },
+          "housing": { "description": "Carcaça ou carenagem: sai primeiro e some na vista em corte.", "type": "boolean" },
+          "drawn": { "type": "boolean" },
+          "removal": {
+            "type": "object",
+            "required": ["directions", "distance", "confidence", "sources"],
+            "additionalProperties": false,
+            "properties": {
+              "directions": {
+                "description": "Vetores unitários, um por pedaço da peça que se move na vista explodida (4 braços → 4 direções). Vazio: a peça fica parada (base).",
+                "type": "array",
+                "items": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } }
+              },
+              "distance": { "description": "Maior deslocamento na vista explodida, em mm do desenho.", "type": "number", "minimum": 0 },
+              "confidence": { "$ref": "comum.schema.json#/$defs/confidence" },
+              "sources": { "$ref": "comum.schema.json#/$defs/sources" }
+            }
+          },
+          "confidence": { "$ref": "comum.schema.json#/$defs/confidence" },
+          "sources": { "$ref": "comum.schema.json#/$defs/sources" }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "from", "to", "kind", "from_port", "to_port", "signal", "medium", "confidence", "sources"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "comum.schema.json#/$defs/id" },
+          "from": { "$ref": "comum.schema.json#/$defs/id" },
+          "to": { "$ref": "comum.schema.json#/$defs/id" },
+          "kind": { "enum": ["electrical", "mechanical"] },
+          "from_port": { "type": ["string", "null"] },
+          "to_port": { "type": ["string", "null"] },
+          "signal": { "type": ["string", "null"] },
+          "medium": { "description": "Cabo, bitola ou fixação.", "type": ["string", "null"] },
+          "confidence": { "$ref": "comum.schema.json#/$defs/confidence" },
+          "sources": { "$ref": "comum.schema.json#/$defs/sources" }
+        }
+      }
+    },
+    "absent": {
+      "description": "Peças que a opção escolhida tira do objeto (ex.: 'Sem telemetria'). Ficam fora dos nós e das arestas.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "variant"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "comum.schema.json#/$defs/id" },
+          "name": { "$ref": "comum.schema.json#/$defs/text" },
+          "variant": { "$ref": "comum.schema.json#/$defs/text" }
+        }
+      }
+    },
+    "removal_order": {
+      "type": "object",
+      "required": ["isolate_first", "steps", "unplaced", "confidence", "sources"],
+      "additionalProperties": false,
+      "properties": {
+        "isolate_first": { "description": "Desligar antes de começar: fontes de energia (de onde sai potência e onde nenhuma chega) e baterias.", "$ref": "comum.schema.json#/$defs/ids" },
+        "steps": { "description": "Cada passo é um grupo de peças que saem juntas.", "type": "array", "items": { "type": "array", "minItems": 1, "items": { "$ref": "comum.schema.json#/$defs/id" } } },
+        "unplaced": { "description": "Peças sem desenho: sem posição na ordem.", "$ref": "comum.schema.json#/$defs/ids" },
+        "confidence": { "$ref": "comum.schema.json#/$defs/confidence" },
+        "sources": { "$ref": "comum.schema.json#/$defs/sources" }
+      }
+    },
+    "gaps": {
+      "description": "O que o grafo ainda não tem e precisa de dado real (manual, vista explodida do fabricante).",
+      "type": "array",
+      "items": { "enum": ["mechanical_edges", "fasteners", "tools", "torque", "criticality", "materials"] }
+    },
+    "confidence": { "$ref": "comum.schema.json#/$defs/confidence" },
+    "sources": { "$ref": "comum.schema.json#/$defs/sources" }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "comum.schema.json",
+  "title": "Tipos comuns dos contratos do pipeline de reparo",
+  "description": "Confiança, fontes, ids e a referência ao objeto. Todo contrato usa estes tipos.",
+  "$defs": {
+    "version": { "const": "0.1.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+    "ids": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+    "text": { "type": "string", "minLength": 1 },
+    "confidence": {
+      "description": "0 a 1. Escala em docs/contratos.md: dado de fabricante ≥ 0,95; dado curado do Atlas 0,9; desenho do Atlas 0,6; inferência ≤ 0,4.",
+      "type": "number", "minimum": 0, "maximum": 1
+    },
+    "source": {
+      "type": "object",
+      "required": ["type", "ref"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "manual = documento do fabricante; rag = trecho recuperado do índice; vision = leitura da foto; atlas = dado curado do próprio Atlas; inferred = dedução sem dado real (exige method).",
+          "enum": ["manual", "rag", "inferred", "vision", "atlas"]
+        },
+        "ref": { "$ref": "#/$defs/text" },
+        "url": { "type": "string", "pattern": "^https://" },
+        "page": { "type": "integer", "minimum": 1 },
+        "method": { "$ref": "#/$defs/text" }
+      }
+    },
+    "sources": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/source" } },
+    "objectRef": {
+      "type": "object",
+      "required": ["name", "atlas_id"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "atlas_id": { "type": ["string", "null"] },
+        "category": { "type": ["string", "null"] },
+        "family": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

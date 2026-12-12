@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "safety-check.schema.json",
+  "title": "SafetyCheck",
+  "description": "Saída da Validação: os perigos de cada recomendação e o veredito. 'block' impede que as ações bloqueadas apareçam; 'warn' mostra com o aviso.",
+  "type": "object",
+  "required": ["contract", "version", "object", "verdict", "hazards", "blocked_items", "confidence", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": { "const": "SafetyCheck" },
+    "version": { "$ref": "comum.schema.json#/$defs/version" },
+    "object": { "$ref": "comum.schema.json#/$defs/objectRef" },
+    "verdict": { "description": "block se algum perigo é block; senão warn se algum é warn; senão allow.", "enum": ["allow", "warn", "block"] },
+    "hazards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "severity", "text", "applies_to", "mitigation", "confidence", "sources"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "comum.schema.json#/$defs/id" },
+          "kind": { "enum": ["lipo", "mains", "high_voltage", "rotating", "stored_energy", "heat", "chemical", "other"] },
+          "severity": { "enum": ["info", "warn", "block"] },
+          "text": { "$ref": "comum.schema.json#/$defs/text" },
+          "applies_to": { "description": "Itens do Recommendation.", "type": "array", "minItems": 1, "items": { "$ref": "comum.schema.json#/$defs/id" } },
+          "mitigation": { "type": ["string", "null"] },
+          "confidence": { "$ref": "comum.schema.json#/$defs/confidence" },
+          "sources": { "$ref": "comum.schema.json#/$defs/sources" }
+        }
+      }
+    },
+    "blocked_items": { "description": "Todos os itens citados por perigos block, e só eles.", "$ref": "comum.schema.json#/$defs/ids" },
+    "confidence": { "$ref": "comum.schema.json#/$defs/confidence" },
+    "sources": { "$ref": "comum.schema.json#/$defs/sources" }
+  }
+}

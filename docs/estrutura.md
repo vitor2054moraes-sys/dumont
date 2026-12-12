@@ -17,6 +17,7 @@ Todo arquivo de `src/` precisa estar no modelo (a montagem recusa arquivo solto)
 | `dados/placas.js` | placas de circuito exportadas do KiCad (contorno, trilhas, pads, DRC) |
 | `dados/componentes.js` | o que é cada peça das placas: `componentePCB(peça)` devolve nome, características, encapsulamento legível e dica de conserto; `CHIPS` tem os números das folhas de dados dos chips usados (o que vale só pelo tamanho da peça sai marcado como "típico") |
 | `dados/firmware.js` | código de cada projeto (aba Código) |
+| `pipeline/grafo-montagem.js` | `grafoMontagem(máquina, escolhas)`: converte os dados da máquina e a vista explodida no contrato AssemblyGraph (ver [contratos.md](contratos.md)) |
 | `interface/` | estado, figura animada, abas, painel lateral, diagrama, lista de peças, dinâmica, eventos; `peca-imagem.js` desenha só a peça escolhida na ficha (a do desenho 3D, no ângulo atual; a da placa, vista de cima com os pinos numerados) |
 
 A ordem importa só para constantes (`const`): `MACHINES` antes das máquinas, `GEO` antes dos desenhos, `MODELS`
@@ -52,6 +53,7 @@ depois dos modelos. Funções declaradas com `function` podem ser usadas antes d
    - Peças ocultas no desenho montado precisam de `inside`, senão a ordenação por profundidade pode pintá-las por
      cima da carcaça.
 4. **Modelo da página** — acrescente as linhas `@incluir` em `src/index.html`, monte e rode `ferramentas/testar.py`.
+   O teste também gera o AssemblyGraph da máquina nova e confere com o contrato ([contratos.md](contratos.md)).
    Para conferir o desenho: `python ferramentas/testar.py --so-fotos --grande --fotos id/desenho/corte/210_25`
    (vista e, se quiser, azimute_elevação da câmera); as capturas ficam em `.tmp/fotos/`.
 5. Placa e firmware são opcionais: sem `PCB_OF[id]` e `CODE[id]` as abas mostram "ainda não tem".

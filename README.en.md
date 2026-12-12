@@ -51,6 +51,10 @@ Five depth levels, from overview to formulas (Engineering level) and specialist 
 - **End-to-end test with nothing to install.** `ferramentas/testar.py` opens the page in headless Edge and walks every
   machine, the 4 views, 4 camera angles, every section, the 5 depth levels and all 309 part swaps. Any exception,
   invalid number or invalid simulation value is a failure. CI runs the same test on Windows.
+- **JSON contracts for the repair pipeline.** Each stage (identification, decomposition, diagnosis, recommendation,
+  safety check) has a schema, a 0–1 confidence and a source (manual, RAG, vision, Atlas or inferred, and inferred says
+  how). A deterministic adapter builds each machine's assembly graph from its data and exploded view, and the test
+  checks all 13 graphs with a home-grown validator ([docs/contratos.md](docs/contratos.md), Portuguese).
 
 ## Running it
 
@@ -58,7 +62,8 @@ Open `index.html` in a browser. To work on the code (Python 3 and Edge, nothing 
 
 ```
 python ferramentas/montar.py     # builds index.html from src/ (--verificar only checks it is up to date)
-python ferramentas/testar.py     # tests every machine in headless Edge
+python ferramentas/testar.py     # tests every machine in headless Edge (--grafos saves the assembly graphs)
+python ferramentas/contratos.py  # checks the pipeline contracts and examples
 python ferramentas/atalho.py     # creates a Windows desktop shortcut (Edge in its own window)
 ```
 
@@ -71,8 +76,9 @@ python ferramentas/atalho.py     # creates a Windows desktop shortcut (Edge in i
 ## Next
 
 Vision from a photo: photograph a faulty part or tool and get the atlas's equivalent project, with what to fix or
-improve. Search will be vector-based (RAG) with its own index. Plan in [docs/visao-e-rag.md](docs/visao-e-rag.md)
-(Portuguese).
+improve. The stage contracts are in place ([docs/contratos.md](docs/contratos.md)). Still to come: the document index,
+with hybrid search and a retrieval evaluation, and identification from the photo. Plan in
+[docs/visao-e-rag.md](docs/visao-e-rag.md) (Portuguese).
 
 ## About
 

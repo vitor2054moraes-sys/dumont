@@ -1,0 +1,45 @@
+{
+  "contract": "Diagnosis",
+  "version": "0.1.0",
+  "object": { "name": "Drone GPS F450", "atlas_id": "f450", "category": "Drones", "family": "multirotor" },
+  "symptoms": [
+    { "id": "s1", "text": "No modo Loiter o drone gira devagar sozinho, sempre para o mesmo lado.", "origin": "user_text" },
+    { "id": "s2", "text": "A bateria está estufada.", "origin": "photo" }
+  ],
+  "hypotheses": [
+    {
+      "id": "h1", "cause": "Bússola perto do fio da bateria: a corrente desvia a direção que ela mede.",
+      "symptom_ids": ["s1"], "component_ids": ["gps", "bat"], "likelihood": 0.55,
+      "check": { "how": "Com as hélices fora, olhe a direção da bússola no Mission Planner com a bateria desligada, ligada e com os motores girando.", "expected": "Se a direção muda quando a corrente passa, é interferência." },
+      "confidence": 0.6,
+      "sources": [
+        { "type": "atlas", "ref": "atlas:f450/especialista/Falhas típicas" },
+        { "type": "atlas", "ref": "atlas:f450/parts/gps" },
+        { "type": "inferred", "ref": "teste de confirmação", "method": "isolar a causa: mudar só a corrente e observar a bússola" }
+      ]
+    },
+    {
+      "id": "h2", "cause": "Bússola mal calibrada (perto de metal ou sem girar em todos os eixos).",
+      "symptom_ids": ["s1"], "component_ids": ["gps"], "likelihood": 0.3,
+      "check": { "how": "Refaça a calibração longe de metal, girando o drone em todos os eixos, e voe de novo em Loiter.", "expected": "Se era calibração, o giro some." },
+      "confidence": 0.6,
+      "sources": [{ "type": "atlas", "ref": "atlas:f450/especialista/Calibrações obrigatórias" }]
+    },
+    {
+      "id": "h3", "cause": "Motor torto no braço ou girando no sentido errado: o drone compensa no eixo de guinada.",
+      "symptom_ids": ["s1"], "component_ids": ["mot", "frame"], "likelihood": 0.1,
+      "check": { "how": "Com as hélices fora, rode o teste de motores (sequência A-B-C-D), confira o sentido de cada um e veja se algum está torto.", "expected": "Sentido trocado ou motor torto explica o giro." },
+      "confidence": 0.3,
+      "sources": [{ "type": "inferred", "ref": "física do multirrotor", "method": "torque de reação das hélices; falta fonte real (documentação do ArduPilot)" }]
+    },
+    {
+      "id": "h4", "cause": "Célula da LiPo danificada (descarga funda, pancada ou calor).",
+      "symptom_ids": ["s2"], "component_ids": ["bat"], "likelihood": 0.9,
+      "check": { "how": "Sem abrir: veja se o pacote está estufado e meça cada célula no conector de balanceamento.", "expected": "Inchaço visível já condena a bateria." },
+      "confidence": 0.4,
+      "sources": [{ "type": "inferred", "ref": "regra geral de LiPo", "method": "conhecimento geral de baterias de lítio; falta fonte real (folha de dados do fabricante da bateria)" }]
+    }
+  ],
+  "confidence": 0.5,
+  "sources": [{ "type": "atlas", "ref": "atlas:f450/especialista" }, { "type": "inferred", "ref": "hipóteses sem dado do Atlas", "method": "h3 e h4 vêm de conhecimento geral" }]
+}

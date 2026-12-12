@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "recommendation.schema.json",
+  "title": "Recommendation",
+  "description": "Saída da Recomendação: o que fazer, em três trilhas (consertar, manter, melhorar). Nada aparece para quem usa antes de passar pelo SafetyCheck.",
+  "type": "object",
+  "required": ["contract", "version", "object", "items", "requires_safety_check", "confidence", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": { "const": "Recommendation" },
+    "version": { "$ref": "comum.schema.json#/$defs/version" },
+    "object": { "$ref": "comum.schema.json#/$defs/objectRef" },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "track", "action", "hypothesis_ids", "component_ids", "steps", "tools", "parts", "difficulty", "time_min", "repair_or_replace", "confidence", "sources"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "comum.schema.json#/$defs/id" },
+          "track": { "enum": ["repair", "maintain", "improve"] },
+          "action": { "$ref": "comum.schema.json#/$defs/text" },
+          "hypothesis_ids": { "description": "Hipóteses do Diagnosis que esta ação trata. Pode ficar vazio em manter e melhorar.", "$ref": "comum.schema.json#/$defs/ids" },
+          "component_ids": { "type": "array", "minItems": 1, "items": { "$ref": "comum.schema.json#/$defs/id" } },
+          "steps": { "type": "array", "minItems": 1, "items": { "$ref": "comum.schema.json#/$defs/text" } },
+          "tools": { "type": "array", "items": { "$ref": "comum.schema.json#/$defs/text" } },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "part_number", "sources"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "$ref": "comum.schema.json#/$defs/text" },
+                "part_number": { "type": ["string", "null"] },
+                "sources": { "$ref": "comum.schema.json#/$defs/sources" }
+              }
+            }
+          },
+          "difficulty": { "description": "1 = qualquer pessoa; 5 = só com experiência e ferramenta própria.", "type": "integer", "minimum": 1, "maximum": 5 },
+          "time_min": { "type": ["number", "null"], "minimum": 0 },
+          "repair_or_replace": { "enum": ["repair", "replace", "either", null] },
+          "confidence": { "$ref": "comum.schema.json#/$defs/confidence" },
+          "sources": { "$ref": "comum.schema.json#/$defs/sources" }
+        }
+      }
+    },
+    "requires_safety_check": { "const": true },
+    "confidence": { "$ref": "comum.schema.json#/$defs/confidence" },
+    "sources": { "$ref": "comum.schema.json#/$defs/sources" }
+  }
+}

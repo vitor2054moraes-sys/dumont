@@ -1,0 +1,29 @@
+{
+  "contract": "SafetyCheck",
+  "version": "0.1.0",
+  "object": { "name": "Drone GPS F450", "atlas_id": "f450", "category": "Drones", "family": "multirotor" },
+  "verdict": "block",
+  "hazards": [
+    {
+      "id": "z1", "kind": "lipo", "severity": "block",
+      "text": "Abrir, cortar ou soldar uma LiPo estufada pode causar curto, fogo e gases tóxicos.",
+      "applies_to": ["r5"], "mitigation": null, "confidence": 0.4,
+      "sources": [{ "type": "inferred", "ref": "regra geral de LiPo", "method": "na dúvida, bloqueia; falta fonte real (folha de dados do fabricante da bateria)" }]
+    },
+    {
+      "id": "z2", "kind": "lipo", "severity": "warn",
+      "text": "Mexer na fiação com a bateria ligada pode dar um curto: esta bateria entrega até 150 A.",
+      "applies_to": ["r1", "r4"], "mitigation": "Desconecte a bateria antes de começar.", "confidence": 0.6,
+      "sources": [{ "type": "atlas", "ref": "atlas:f450/parts/bat" }, { "type": "inferred", "ref": "risco de curto", "method": "corrente de descarga da ficha da bateria" }]
+    },
+    {
+      "id": "z3", "kind": "rotating", "severity": "warn",
+      "text": "Motor girando com hélice corta.",
+      "applies_to": ["r3"], "mitigation": "Teste os motores sem hélice.", "confidence": 0.9,
+      "sources": [{ "type": "atlas", "ref": "atlas:f450/passos/4" }]
+    }
+  ],
+  "blocked_items": ["r5"],
+  "confidence": 0.5,
+  "sources": [{ "type": "atlas", "ref": "atlas:f450/dados" }, { "type": "inferred", "ref": "regras de segurança v0", "method": "regras gerais escritas à mão até haver fonte real" }]
+}

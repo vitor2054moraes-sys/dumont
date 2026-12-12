@@ -4,13 +4,17 @@ Abre uma cópia do index.html com um roteiro de teste no fim da página. O rotei
 por cada máquina: as 4 vistas do desenho, 4 ângulos de câmera, todas as seções, os
 5 níveis de profundidade, cada peça e cada peça equivalente (recalculando o modelo e
 rodando a simulação da aba Dinâmica), os extremos dos controles, a miniatura, o desenho de cada
-peça na ficha e a ficha de cada peça das placas.
-Qualquer exceção, métrica sem número (fora de um caso marcado como "Incompatível")
-ou simulação com valor inválido conta como falha.
+peça na ficha e a ficha de cada peça das placas. Também gera o AssemblyGraph de cada máquina (com as
+peças de série e sem as opcionais) e confere com os contratos (ferramentas/contratos.py), junto com os
+exemplos da cadeia do F450.
+Qualquer exceção, métrica sem número (fora de um caso marcado como "Incompatível"),
+simulação com valor inválido ou contrato fora do schema conta como falha.
 
 Uso:
     python ferramentas/testar.py                         testa todas as máquinas
     python ferramentas/testar.py --maquinas pmsm,bldc    só algumas
+    python ferramentas/testar.py --maquinas f450 --grafos
+        também grava o AssemblyGraph de cada máquina testada em .tmp/grafos/<id>.json
     python ferramentas/testar.py --fotos pmsm/desenho/corte,bldc/dinamica
         também salva capturas em .tmp/fotos/ (id/seção[/vista[/azimute_elevação]],
         vista: montado, explodido, corte, camadas)
@@ -32,9 +36,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+import contratos
+
 RAIZ = Path(__file__).resolve().parent.parent
 PAGINA = RAIZ / "index.html"
 FOTOS = RAIZ / ".tmp" / "fotos"
+GRAFOS = RAIZ / ".tmp" / "grafos"
 EDGE = [
     os.environ.get("ATLAS_EDGE", ""),
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
@@ -87,6 +94,13 @@ ROTEIRO = r"""
           r.vazias.push(`placa ${part.ref}: ficha sem nome, com valor vazio ou sem desenho`);
       }
       S.pcb.part = null; setSec("desenho");
+    });
+    pega(`${m.id} grafo de montagem`, () => {
+      r.grafo = grafoMontagem(m, {});
+      // a mesma máquina sem as peças opcionais ("Sem telemetria"…), para conferir nós e arestas que saem
+      const sem = {};
+      for (const p of m.parts) { const i = p.opts.findIndex((o) => opcaoAusente(o)); if (i >= 0) sem[p.id] = i; }
+      if (Object.keys(sem).length) r.grafoSem = grafoMontagem(m, sem);
     });
     res[m.id] = r;
   }
@@ -151,7 +165,7 @@ def sintaxe() -> str:
     return "Erro de sintaxe no script da página (veja a linha em src/ pelo trecho):\n" + r.stderr.replace(str(js), "pagina.js")[-1500:]
 
 
-def testar(filtro: list[str]) -> int:
+def testar(filtro: list[str], grafos: bool = False) -> int:
     with tempfile.TemporaryDirectory(prefix="atlas-teste-") as t:
         tmp = Path(t)
         pag = pagina_com(tmp, "teste.html", ROTEIRO.replace("__FILTRO__", json.dumps(filtro)))
@@ -165,9 +179,19 @@ def testar(filtro: list[str]) -> int:
     dados = json.loads(html.unescape(m.group(1)))
     falhas = len(dados["erros"])
     for mid, info in dados["res"].items():
+        for chave, rotulo in (("grafo", "grafo"), ("grafoSem", "grafo sem opcionais")):
+            if chave in info:
+                info["vazias"] += [f"{rotulo}: {e}" for e in contratos.validar(info[chave])][:12]
+            elif chave == "grafo":
+                info["vazias"].append("grafo de montagem não gerado")
+        g = info.get("grafo") or {"nodes": [], "edges": []}
+        if grafos and "grafo" in info:
+            GRAFOS.mkdir(parents=True, exist_ok=True)
+            (GRAFOS / f"{mid}.json").write_text(json.dumps(info["grafo"], ensure_ascii=False, indent=1), encoding="utf-8")
         estado = "ok" if not info["vazias"] else f"{len(info['vazias'])} problema(s)"
         placa = f", {info['pecasPlaca']:>2} peças da placa" if info.get("pecasPlaca") else ""
-        print(f"  {mid:<12} {info['trocas']:>3} trocas de peça{placa:<22}  {estado}")
+        grafo = f"grafo {len(g['nodes']):>2} nós/{len(g['edges']):>2} arestas"
+        print(f"  {mid:<12} {info['trocas']:>3} trocas de peça{placa:<22}  {grafo}  {estado}")
         if info.get("semDesenho"):
             print(f"      sem desenho próprio na ficha: {', '.join(info['semDesenho'])}")
         for v in info["vazias"][:12]:
@@ -175,6 +199,12 @@ def testar(filtro: list[str]) -> int:
         falhas += len(info["vazias"])
     for e in dados["erros"][:30]:
         print(f"  ERRO {e}")
+    cadeia = contratos.conferir_exemplos(dados["res"].get("f450", {}).get("grafo"))
+    for e in cadeia:
+        print(f"  CONTRATO {e}")
+    falhas += len(cadeia)
+    print(f"Contratos: {len(contratos.exemplos())} exemplos e {len(contratos.QUEBRADOS)} variações quebradas"
+          f"{' + cadeia com o grafo do F450' if 'f450' in dados['res'] else ''}; {len(cadeia)} falha(s).")
     print(f"{len(dados['res'])} de {dados['total']} máquinas testadas; {falhas} falha(s).")
     return 1 if falhas else 0
 
@@ -213,10 +243,11 @@ def main() -> int:
     ap.add_argument("--fotos", default="", help="capturas id/seção[/vista[/azimute_elevação]], separadas por vírgula")
     ap.add_argument("--grande", action="store_true", help="nas capturas, a figura ocupa a janela inteira")
     ap.add_argument("--so-fotos", action="store_true", help="só tira as capturas, sem rodar o teste")
+    ap.add_argument("--grafos", action="store_true", help="grava o AssemblyGraph de cada máquina em .tmp/grafos/")
     args = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    codigo = 0 if args.so_fotos else testar([x for x in args.maquinas.split(",") if x])
+    codigo = 0 if args.so_fotos else testar([x for x in args.maquinas.split(",") if x], args.grafos)
     if args.fotos:
         codigo = fotos([x for x in args.fotos.split(",") if x], args.grande) or codigo
     return codigo

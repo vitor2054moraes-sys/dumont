@@ -1,0 +1,17 @@
+{
+  "contract": "ObjectIdentification",
+  "version": "0.1.0",
+  "object": { "name": "Drone GPS F450", "atlas_id": "f450", "category": "Drones", "family": "multirotor", "brand": null, "model": "F450", "part_number": null },
+  "candidates": [
+    { "name": "Drone GPS F450", "atlas_id": "f450", "confidence": 0.82, "sources": [{ "type": "vision", "ref": "foto enviada (não guardada)" }] },
+    { "name": "Drone FPV 5\"", "atlas_id": "fpv", "confidence": 0.1, "sources": [{ "type": "vision", "ref": "foto enviada (não guardada)" }] }
+  ],
+  "evidence": [
+    { "kind": "photo", "text": "Quatro braços em X, hélices grandes (≈10\") e um mastro de GPS sobre a placa central.", "confidence": 0.8, "sources": [{ "type": "vision", "ref": "foto enviada (não guardada)" }] },
+    { "kind": "nameplate_text", "text": "\"F450\" moldado no braço.", "confidence": 0.9, "sources": [{ "type": "vision", "ref": "foto enviada (não guardada)" }] },
+    { "kind": "user_text", "text": "Drone com Pixhawk que gira sozinho no Loiter.", "confidence": 0.7, "sources": [{ "type": "atlas", "ref": "atlas:f450/parts/fc" }] }
+  ],
+  "image": { "received": true, "stored": false, "exif_removed": true },
+  "confidence": 0.82,
+  "sources": [{ "type": "vision", "ref": "foto enviada (não guardada)" }, { "type": "atlas", "ref": "atlas:f450/dados" }]
+}

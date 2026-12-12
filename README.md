@@ -51,6 +51,10 @@ Cinco níveis de profundidade: da visão geral às fórmulas (nível Engenharia)
   todas as máquinas, as 4 vistas, 4 ângulos de câmera, todas as seções, os 5 níveis e cada uma das 309 trocas de
   peça. Qualquer exceção, número inválido ou simulação com valor inválido conta como falha. A CI roda o mesmo teste no
   Windows.
+- **Contratos JSON para o pipeline de reparo.** Cada etapa (identificação, decomposição, diagnóstico, recomendação,
+  checagem de segurança) tem schema, confiança de 0 a 1 e fonte (manual, RAG, visão, Atlas ou inferido, e o inferido
+  diz como). Um conversor determinístico tira o grafo de montagem de cada máquina dos dados e da vista explodida, e o
+  teste confere os 13 grafos com um validador próprio ([docs/contratos.md](docs/contratos.md)).
 
 ## Rodar
 
@@ -58,7 +62,8 @@ Abra `index.html` no navegador. Para mexer no código (Python 3 e Edge, nada a i
 
 ```
 python ferramentas/montar.py     # junta src/ em index.html (--verificar só confere se está em dia)
-python ferramentas/testar.py     # testa todas as máquinas no Edge sem janela
+python ferramentas/testar.py     # testa todas as máquinas no Edge sem janela (--grafos grava os grafos de montagem)
+python ferramentas/contratos.py  # confere os contratos do pipeline e os exemplos
 python ferramentas/atalho.py     # cria um atalho na área de trabalho do Windows (Edge em janela própria)
 ```
 
@@ -71,7 +76,9 @@ python ferramentas/atalho.py     # cria um atalho na área de trabalho do Window
 ## Próximo passo
 
 Visão por foto: fotografar uma peça ou ferramenta com defeito e receber o projeto equivalente do atlas, com o que
-consertar ou melhorar. A busca será vetorial (RAG), com índice próprio. Plano em [docs/visao-e-rag.md](docs/visao-e-rag.md).
+consertar ou melhorar. Os contratos das etapas já existem ([docs/contratos.md](docs/contratos.md)). Falta o índice de
+documentos, com busca híbrida e avaliação de acerto, e a identificação pela foto. Plano em
+[docs/visao-e-rag.md](docs/visao-e-rag.md).
 
 ## Sobre
 
