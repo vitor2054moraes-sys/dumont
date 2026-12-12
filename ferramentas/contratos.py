@@ -42,6 +42,13 @@ SUPORTADAS = {
     "additionalProperties", "items", "minItems", "maxItems", "minimum", "maximum", "minLength", "pattern",
 }
 _cache: dict[str, dict] = {}
+# Os mesmos padrões de dado pessoal do kit-seguranca (kit_seguranca/auditoria.py, PESSOAL_PADRAO, MIT), copiados
+# porque o Atlas não depende do kit. O feedback promete "personal_data": false; isto confere o texto de verdade.
+PESSOAL = (
+    ("CPF", re.compile(r"\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b")),
+    ("CNPJ", re.compile(r"\b\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}\b")),
+    ("e-mail", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")),
+)
 
 
 def schema(nome: str) -> dict:
@@ -241,6 +248,10 @@ def _regras(doc: dict, erros: list[str]) -> None:
             if t["item_id"] in vistos:
                 erros.append(f"$.tried_items[{i}]: item repetido {t['item_id']!r}")
             vistos.add(t["item_id"])
+        texto = json.dumps(doc, ensure_ascii=False)
+        for nome, padrao in PESSOAL:
+            if padrao.search(texto):  # o valor achado nunca é impresso
+                erros.append(f"$: o feedback tem algo com cara de {nome}: dado pessoal não entra (personal_data é false)")
 
 
 def validar(doc: dict) -> list[str]:
@@ -331,6 +342,8 @@ QUEBRADOS = [
     ("f450-feedback", lambda d: d.update(date="2026-02-30"), "não é data válida"),
     ("f450-feedback", lambda d: d["tried_items"].append(dict(d["tried_items"][0])), "item repetido"),
     ("f450-feedback", lambda d: d.update(outcome="talvez"), "fora de"),
+    ("f450-feedback", lambda d: d.update(notes="o dono pediu retorno em fulano@example.com"), "cara de e-mail"),
+    ("f450-feedback", lambda d: d["tried_items"][0].update(note="nota fiscal no CPF 529.982.247-25"), "cara de CPF"),
 ]
 
 

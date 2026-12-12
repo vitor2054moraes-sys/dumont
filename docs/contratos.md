@@ -77,7 +77,9 @@ A conferência tem duas camadas:
    - veredito de segurança coerente com os perigos, e `blocked_items` igual às ações dos perigos `block`;
    - fonte `inferred` sempre com `method`;
    - na cadeia, o mesmo objeto do começo ao fim e só peças, hipóteses e ações que existem;
-   - no feedback, data real, item tentado uma vez só, e nenhum item bloqueado marcado como feito.
+   - no feedback, data real, item tentado uma vez só, e nenhum item bloqueado marcado como feito;
+   - no feedback, nada com cara de CPF, CNPJ ou e-mail em lugar nenhum do registro. São os mesmos padrões da
+     `auditoria` do kit-seguranca, copiados para o validador, e o valor achado nunca é impresso.
 
 `contratos/exemplos/` tem uma cadeia completa do Drone GPS F450:
 

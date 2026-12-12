@@ -77,8 +77,11 @@ linha de base.
   com o `dumont` tira `fontes/`.
 - `python ferramentas/indexar.py` corta as páginas em trechos (até 120 palavras, 20 de sobreposição), confere com o
   contrato e grava `index-local.html`, também fora do git, com os trechos dentro.
+- O texto do manual entra na página como dado, nunca como código: todo `<` vira `\u003c`, e nem `</script>` nem
+  `<!--<script>` conseguem fechar a tag. O escape antigo, que só trocava `</`, quebrava a página com `<!--<script>`.
+  Quem for mostrar um trecho na tela usa `textContent`, nunca `innerHTML`.
 - O `index.html` publicado não leva nada disso. O teste completo roda `indexar.py --autoteste`, que usa um manual de
-  mentira: a página local acha o trecho e a pública não tem nenhum.
+  mentira com texto hostil: a página local acha o trecho e o texto chega intacto; a pública não tem nenhum trecho.
 
 ## Mudar o índice
 

@@ -108,7 +108,9 @@ def conferir(trechos: list[dict]) -> list[str]:
 
 
 def pagina_local(trechos: list[dict], destino: Path) -> None:
-    js = json.dumps(trechos, ensure_ascii=False).replace("</", "<\\/")
+    # Todo "<" vira \u003c (no JSON, "<" só aparece dentro de texto): nem "</script>" nem "<!--<script" de um manual
+    # conseguem fechar ou desarmar a tag <script> da página.
+    js = json.dumps(trechos, ensure_ascii=False).replace("<", "\\u003c")
     script = f"<script>\n// trechos de manual de fabricante: SÓ neste computador (gerado por ferramentas/indexar.py)\nconst TRECHOS_PRIVADOS = {js};\n</script>\n"
     texto = testar.PAGINA.read_text(encoding="utf-8")
     antes, _, depois = texto.rpartition("</body>")
@@ -138,7 +140,8 @@ BUSCA_JS = r"""
   pre.id = "resultado-teste";
   try {
     const r = buscar(__CONSULTA__, { k: 3 });
-    pre.textContent = JSON.stringify({ ids: r.map((x) => x.id), privados: indiceBusca().privados });
+    const intacto = r.length > 0 && r[0].trecho.text.includes("\u003c/script>\u003c!--\u003cscript> \u003cb>negrito\u003c/b>");
+    pre.textContent = JSON.stringify({ ids: r.map((x) => x.id), privados: indiceBusca().privados, intacto });
   } catch (e) { pre.textContent = JSON.stringify({ erro: String(e) }); }
   document.body.appendChild(pre);
 })();
@@ -153,7 +156,8 @@ def autoteste() -> int:
         (tmp / "manuais").mkdir()
         (tmp / "manuais" / "drone-de-teste.md").write_text(
             "---\nbrand: Marca Teste\nmodel: Drone X1\ncategory: Drones\ndoc_type: manual\nlang: pt\n---\n"
-            "<!-- página 3 -->\nPara trocar o rolamento zirconiano do braço traseiro, solte os quatro parafusos M2.\n",
+            "<!-- página 3 -->\nPara trocar o rolamento zirconiano do braço traseiro, solte os quatro parafusos M2.\n"
+            "Texto hostil de propósito, para provar que a página não quebra: </script><!--<script> <b>negrito</b>\n",
             encoding="utf-8")
         n, erros = gerar(tmp / "manuais", tmp / "local.html")
         if erros or n != 1:
@@ -169,7 +173,7 @@ def autoteste() -> int:
             m = re.search(r'<pre id="resultado-teste">(.*?)</pre>', r.stdout, re.S)
             res = json.loads(html.unescape(m.group(1))) if m else {"erro": "sem resultado"}
             achou = bool(res.get("ids")) and res["ids"][0] == "manual:drone-de-teste/p3-1"
-            ok = (achou and res.get("privados") == 1) if espera else (res.get("privados") == 0 and not any(i.startswith("manual:") for i in res.get("ids", [])))
+            ok = (achou and res.get("privados") == 1 and res.get("intacto") is True) if espera else (res.get("privados") == 0 and not any(i.startswith("manual:") for i in res.get("ids", [])))
             print(f"  autoteste, página {nome}: {'ok' if ok else 'FALHOU'} ({res})")
             falhas += not ok
     return falhas
