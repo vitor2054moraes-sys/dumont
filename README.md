@@ -55,6 +55,9 @@ Cinco níveis de profundidade: da visão geral às fórmulas (nível Engenharia)
   checagem de segurança) tem schema, confiança de 0 a 1 e fonte (manual, RAG, visão, Atlas ou inferido, e o inferido
   diz como). Um conversor determinístico tira o grafo de montagem de cada máquina dos dados e da vista explodida, e o
   teste confere os 13 grafos com um validador próprio ([docs/contratos.md](docs/contratos.md)).
+- **Índice de busca sem servidor.** BM25 + vetor de hashing (palavras e trigramas) + tesauro de oficina, rodando na
+  página, com avaliação de acerto (recall@5 e MRR) em perguntas sobre os drones; o teste falha se o acerto cair
+  ([docs/indice.md](docs/indice.md)).
 
 ## Rodar
 
@@ -64,6 +67,7 @@ Abra `index.html` no navegador. Para mexer no código (Python 3 e Edge, nada a i
 python ferramentas/montar.py     # junta src/ em index.html (--verificar só confere se está em dia)
 python ferramentas/testar.py     # testa todas as máquinas no Edge sem janela (--grafos grava os grafos de montagem)
 python ferramentas/contratos.py  # confere os contratos do pipeline e os exemplos
+python ferramentas/testar.py --so-indice  # só o índice de busca e a avaliação (rápido)
 python ferramentas/atalho.py     # cria um atalho na área de trabalho do Windows (Edge em janela própria)
 ```
 
@@ -76,8 +80,8 @@ python ferramentas/atalho.py     # cria um atalho na área de trabalho do Window
 ## Próximo passo
 
 Visão por foto: fotografar uma peça ou ferramenta com defeito e receber o projeto equivalente do atlas, com o que
-consertar ou melhorar. Os contratos das etapas já existem ([docs/contratos.md](docs/contratos.md)). Falta o índice de
-documentos, com busca híbrida e avaliação de acerto, e a identificação pela foto. Plano em
+consertar ou melhorar. Os contratos das etapas e o índice de busca já existem ([docs/contratos.md](docs/contratos.md),
+[docs/indice.md](docs/indice.md)). Falta a identificação pela foto e a checagem de segurança que bloqueia. Plano em
 [docs/visao-e-rag.md](docs/visao-e-rag.md).
 
 ## Sobre
@@ -89,5 +93,5 @@ MIT; o aviso está em [TERCEIROS.md](TERCEIROS.md).
 
 ## Licença
 
-Ainda não definida: por enquanto, o código próprio do projeto não tem licença de uso aberta. O kit Anatomy adaptado
-segue a licença MIT ([TERCEIROS.md](TERCEIROS.md)).
+MIT ([LICENSE](LICENSE)). O kit Anatomy adaptado tem a sua própria licença MIT, com o aviso em
+[TERCEIROS.md](TERCEIROS.md).

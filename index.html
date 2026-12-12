@@ -6309,6 +6309,39 @@ function componentePCB(p) {
   else if (/^ESP32/.test(fp)) enc = "módulo blindado com antena impressa";
   return { nome, fab, enc, linhas: L, dica, montagem: th ? "furo passante (PTH)" : "superfície (SMD)", pinos };
 }
+// ------------------------------------------------------------------ tesauro de oficina (busca do índice)
+// Cada grupo reúne termos que valem o mesmo numa consulta: quem pergunta "drone treme" acha o trecho que diz
+// "vibração". Na consulta, o termo digitado pesa 1 e os outros do grupo pesam 0,5. Os termos passam pela mesma
+// normalização da busca (minúsculas, sem acento, sem plural).
+// Origem: escrito à mão. Onde aparece "llama3.2:", aqueles termos foram sugeridos pelo Ollama local
+// (ferramentas/ollama.py sinonimos) e conferidos um a um; o que ele sugeriu errado ficou de fora.
+const TESAURO = [
+  ["hélice", "prop", "propeller", "pá"],
+  ["bateria", "lipo", "pack"],
+  ["esc", "variador", "controlador de velocidade"],
+  ["bússola", "compass", "magnetômetro"],
+  ["controladora", "pixhawk", "placa de voo"],
+  ["receptor", "rx", "rádio"],
+  ["chassi", "frame", "quadro"],
+  ["gira", "girando", "rodando", "guinada", "yaw"],
+  ["vibração", "vibra", "treme", "tremendo", "oscila", "oscilação", "chacoalha"],
+  ["esquenta", "aquece", "quente", "superaquece", "temperatura", "calor",
+    "esquentando", "aquecendo", "aquecimento", "aquecido"],            // llama3.2: aquecendo, aquecimento, aquecido
+  ["queima", "queimou", "queimado", "torrou"],
+  ["solto", "frouxo", "folga", "bambo"],
+  ["trincada", "rachada", "quebrada"],
+  ["sobe", "subindo", "subir"],
+  ["cai", "caindo", "queda"],
+  ["fio", "cabo", "fiação"],
+  ["solda", "soldar", "soldado"],
+  ["calibrar", "calibração", "calibre", "calibrado", "ajustar"],      // llama3.2: ajustar
+  ["reinicia", "reiniciar", "reseta", "reset", "reinício", "reboot"], // as do llama3.2 (reaviva, reanima) estavam erradas
+  ["colocar", "coloque", "coloca", "instalar", "fixar"],              // llama3.2: instalar, fixar
+  ["gravar", "grave", "gravação", "flashear"],                        // as do llama3.2 (gravidez, gravidade) estavam erradas
+  ["testar", "teste", "verificar", "conferir", "inspecionar"],        // llama3.2: verificar, inspecionar
+  ["trava", "travou", "travado", "travada", "travamento"],            // llama3.2: travada, travamento
+  ["barulho", "ruído", "barulhento"],                                 // llama3.2: ruído, barulhento
+];
 const CODE = {"motor":[{"nome":"motor_pwm.ino","caminho":"01-motor/firmware/motor_pwm/motor_pwm.ino","lang":"c","como":"Arduino IDE com a placa “Arduino Uno”. Ligue o conector J3 da placa do motor em 5V, GND, D9 (PWM) e A0 (trimpot). O Timer1 sobe o PWM para 31 kHz para o motor não chiar.","texto":"// Controle de velocidade de motor DC com Arduino UNO\n// Esquema: ../../esquema-eletrico.svg  (MOSFET IRLZ44N no pino 9, potenciômetro em A0)\n//\n// O Timer1 passa a rodar sem divisor: PWM de ~31,4 kHz nos pinos 9 e 10,\n// acima da faixa audível (o motor não \"apita\"). millis() e delay() usam o\n// Timer0 e continuam funcionando.\n\nconst int PIN_PWM = 9;       // saída para o gate (via R1 220 Ω)\nconst int PIN_POT = A0;      // potenciômetro de velocidade\nconst int ZONA_MORTA = 12;   // abaixo disto (0..255) o motor fica desligado\nconst int PASSO = 3;         // rampa: quanto o PWM pode mudar a cada 5 ms\n\nint duty = 0;\nunsigned long ultimoPasso = 0, ultimoLog = 0;\n\nvoid setup() {\n  pinMode(PIN_PWM, OUTPUT);\n  digitalWrite(PIN_PWM, LOW);\n  TCCR1B = (TCCR1B & 0b11111000) | 0x01;  // Timer1 sem prescaler: ~31,4 kHz\n  Serial.begin(115200);\n  Serial.println(\"Motor DC: gire o potenciometro. Duty em 0-255.\");\n}\n\nvoid loop() {\n  int alvo = analogRead(PIN_POT) >> 2;  // 0..1023 -> 0..255\n  if (alvo < ZONA_MORTA) alvo = 0;\n\n  unsigned long agora = millis();\n  if (agora - ultimoPasso >= 5) {        // partida e parada suaves\n    ultimoPasso = agora;\n    if (duty < alvo) duty = min(duty + PASSO, alvo);\n    else if (duty > alvo) duty = max(duty - PASSO, alvo);\n    analogWrite(PIN_PWM, duty);\n  }\n\n  if (agora - ultimoLog >= 500) {\n    ultimoLog = agora;\n    Serial.print(\"duty \");\n    Serial.print(duty);\n    Serial.print(\"  (\");\n    Serial.print(duty * 100 / 255);\n    Serial.println(\"%)\");\n  }\n}\n"}],"microdrone":[{"nome":"teste_motores.ino","caminho":"02-microdrone/firmware/teste_motores/teste_motores.ino","lang":"c","como":"Arduino IDE 2: instale o pacote “esp32” da Espressif (versão 3.x) no Gerenciador de Placas, escolha “ESP32S3 Dev Module”. Grave pelo conector J2 com um adaptador USB-serial de 3,3 V (segure BOOT e aperte RESET). Tire as hélices antes de testar.","texto":"// Teste de bancada do micro drone com a placa \"microdrone-fc\" (ESP32-S3-WROOM-1, Arduino core 3.x)\n// SEM HÉLICES. Use antes de gravar o firmware de voo (ESP-Drone).\n// Pinos da placa (pcb/microdrone-fc): cada GPIO -> 100 Ω -> gate do AO3400A (10 kΩ para GND)\n//   M1 IO5, M2 IO6, M3 IO7, M4 IO15 | I2C da IMU (GY-521): SDA IO11, SCL IO10, INT IO14\n//   bateria IO4 (divisor 100k/100k) | LED IO48\n//\n// No Monitor Serial (115200), digite:\n//   ok  -> confirma que as hélices foram retiradas (obrigatório)\n//   1..4 -> liga só aquele motor a 15% por 1 s\n//   a   -> todos a 10% por 1 s\n//   0   -> para tudo\n//   i   -> lê a IMU (MPU-6050) e a tensão da bateria\n\n#include <Wire.h>\n\nconst int MOTOR[4] = {5, 6, 7, 15};\nconst int PIN_SDA = 11, PIN_SCL = 10, PIN_BAT = 4, PIN_LED = 48;\nconst uint8_t MPU = 0x68;\nconst uint32_t PWM_FREQ = 20000;        // 20 kHz: acima do audível\nconst uint8_t PWM_BITS = 10;            // 0..1023\nconst uint32_t MAXIMO = (1 << PWM_BITS) - 1;\n\nbool liberado = false;\n\nvoid pararTodos() {\n  for (int i = 0; i < 4; i++) ledcWrite(MOTOR[i], 0);\n}\n\nvoid girar(int i, float fracao, uint32_t ms) {\n  ledcWrite(MOTOR[i], (uint32_t)(fracao * MAXIMO));\n  delay(ms);\n  ledcWrite(MOTOR[i], 0);\n}\n\nfloat tensaoBateria() {\n  // divisor 1:2 -> a bateria de 1S (4,2 V) chega ao ADC como 2,1 V\n  return analogReadMilliVolts(PIN_BAT) * 2.0f / 1000.0f;\n}\n\nbool lerImu(int16_t v[7]) {\n  Wire.beginTransmission(MPU);\n  Wire.write(0x3B);                     // ACCEL_XOUT_H\n  if (Wire.endTransmission(false) != 0) return false;\n  if (Wire.requestFrom((int)MPU, 14) != 14) return false;\n  for (int k = 0; k < 7; k++) v[k] = (int16_t)((Wire.read() << 8) | Wire.read());\n  return true;\n}\n\nvoid setup() {\n  for (int i = 0; i < 4; i++) {\n    pinMode(MOTOR[i], OUTPUT);\n    digitalWrite(MOTOR[i], LOW);       // motores parados durante o boot\n    ledcAttach(MOTOR[i], PWM_FREQ, PWM_BITS);\n    ledcWrite(MOTOR[i], 0);\n  }\n  pinMode(PIN_LED, OUTPUT);\n  digitalWrite(PIN_LED, HIGH);\n  Serial.begin(115200);\n  Wire.begin(PIN_SDA, PIN_SCL, 400000);\n  Wire.beginTransmission(MPU);\n  Wire.write(0x6B);                     // PWR_MGMT_1: acorda o MPU-6050\n  Wire.write(0x00);\n  Wire.endTransmission();\n  delay(300);\n  Serial.println(\"Teste de motores. RETIRE AS HELICES e digite: ok\");\n}\n\nvoid loop() {\n  if (!Serial.available()) return;\n  String cmd = Serial.readStringUntil('\\n');\n  cmd.trim();\n  if (cmd == \"i\") {\n    int16_t v[7];\n    if (!lerImu(v)) { Serial.println(\"IMU nao responde: confira o GY-521 no conector J3\"); return; }\n    Serial.print(\"acel (g): \");\n    for (int k = 0; k < 3; k++) { Serial.print(v[k] / 16384.0f); Serial.print(\" \"); }\n    Serial.print(\" giro (graus/s): \");\n    for (int k = 4; k < 7; k++) { Serial.print(v[k] / 131.0f); Serial.print(\" \"); }\n    Serial.print(\" bateria (V): \");\n    Serial.println(tensaoBateria());\n    return;\n  }\n  if (cmd == \"ok\") {\n    liberado = true;\n    Serial.println(\"Liberado. Digite 1, 2, 3, 4, a, 0 ou i.\");\n    return;\n  }\n  if (!liberado) {\n    Serial.println(\"Primeiro confirme sem helices: ok\");\n    return;\n  }\n  if (cmd == \"0\") { pararTodos(); Serial.println(\"parado\"); }\n  else if (cmd == \"a\") {\n    for (int i = 0; i < 4; i++) ledcWrite(MOTOR[i], (uint32_t)(0.10f * MAXIMO));\n    delay(1000);\n    pararTodos();\n    Serial.println(\"todos 10% por 1 s\");\n  } else if (cmd.length() == 1 && cmd[0] >= '1' && cmd[0] <= '4') {\n    int i = cmd[0] - '1';\n    girar(i, 0.15f, 1000);\n    Serial.print(\"motor \");\n    Serial.print(i + 1);\n    Serial.println(\" a 15% por 1 s: confira o sentido (CW/CCW)\");\n  } else {\n    Serial.println(\"comando desconhecido\");\n  }\n}\n"},{"nome":"README do firmware de voo","caminho":"02-microdrone/firmware/README.md","lang":"md","como":"Passo a passo para gravar o ESP-Drone (firmware de voo aberto da Espressif) com os pinos desta placa.","texto":"# Firmware do micro drone\n\nO controle de voo não foi reescrito aqui: use o **ESP-Drone** da Espressif, que é aberto, testado em voo e veio do Crazyflie.\n\n## 1. Teste de bancada (este pacote)\n\n`teste_motores/teste_motores.ino` gira cada motor por 1 s para você conferir ligação e sentido **sem hélices**.\n\n1. Arduino IDE com o pacote \"esp32\" da Espressif, versão 3.x (usa `ledcAttach`/`ledcWrite`).\n2. Os pinos já são os da placa `microdrone-fc` (pasta `placa-pcb`): motores em IO5, IO6, IO7 e IO15; IMU em SDA IO11 / SCL IO10. Se usar outra placa, ajuste `MOTOR[4]`.\n3. Grave pelo conector J2 (adaptador USB-serial 3,3 V: segure BOOT, aperte RESET), abra o Monitor Serial a 115200, digite `ok` e depois `1`, `2`, `3`, `4`. `i` mostra a IMU e a bateria.\n\nSentido esperado (vista de cima, frente para +x): M1 frente-direita e M3 trás-esquerda giram no sentido horário; M2 e M4 no anti-horário. Coreless troca de sentido invertendo os dois fios.\n\n## 2. Firmware de voo (ESP-Drone)\n\n```bash\ngit clone https://github.com/espressif/esp-drone.git\ncd esp-drone\nidf.py set-target esp32s3      # ou esp32 / esp32s2, conforme o seu módulo\nidf.py menuconfig              # escolha a placa; nesta PCB: motores IO5/IO6/IO7/IO15, I²C SDA IO11 / SCL IO10\nidf.py build flash monitor\n```\n\nUse a versão do ESP-IDF indicada no README do repositório. Se a sua placa for a da Circuit Digest (ESP32-WROOM-32E), use o fork deles, que já tem os pinos daquela PCB: https://github.com/Circuit-Digest/ESP-Drone\n\n## 3. Primeiro voo\n\n- Calibre a IMU com o drone parado e nivelado.\n- Conecte o celular na rede Wi-Fi do drone e use o app ESP-Drone (Android/iOS).\n- Comece a 30 cm do chão, em ambiente fechado, sem pessoas ou animais por perto.\n"}],"fpv":[{"nome":"betaflight-cli.txt","caminho":"03-fpv/configuracao/betaflight-cli.txt","lang":"cli","como":"Betaflight Configurator → aba CLI: cole o texto, confira as linhas e digite save. Use o sensor de corrente da placa fpv-pm (escala no arquivo).","texto":"# Drone FPV 5\" 6S: configuração inicial do Betaflight (4.4 / 4.5)\n# Cole na aba CLI do Betaflight Configurator. Confira cada linha na sua versão:\n# nomes de parâmetros mudam entre versões. Faça tudo SEM HÉLICES.\n\n# Protocolo digital com telemetria de RPM (filtro RPM)\nset motor_pwm_protocol = DSHOT600\nset dshot_bidir = ON\nset motor_poles = 14\n\n# Receptor ExpressLRS/Crossfire na UART2 (porta 1 na contagem do CLI começa em 0)\n# Ajuste o número da porta para a UART onde você soldou o receptor.\nserial 1 64 115200 57600 0 115200\nset serialrx_provider = CRSF\n\n# Bateria 6S LiPo: alerta e mínimo por célula (em centésimos de volt)\nset vbat_max_cell_voltage = 430\nset vbat_warning_cell_voltage = 350\nset vbat_min_cell_voltage = 330\n\n# Só arma com o drone quase nivelado (graus)\nset small_angle = 25\n\nfeature TELEMETRY\nsave\n"}],"f450":[{"nome":"f450-ardupilot.param","caminho":"04-f450/configuracao/f450-ardupilot.param","lang":"cli","como":"Mission Planner → Config → Full Parameter List → Load from file, depois Write Params. O módulo de energia f450-pm entra na porta POWER1 da Pixhawk.","texto":"# Drone GPS F450 (ArduCopter 4.x) - parâmetros iniciais\n# Carregue no Mission Planner: Config > Full Parameter List > Load from file > Write Params.\n# Confira cada nome na versão gravada. Depois faça TODAS as calibrações.\nFRAME_CLASS,1\nFRAME_TYPE,1\nBATT_MONITOR,4\nBATT_CAPACITY,5000\nBATT_LOW_VOLT,10.5\nBATT_CRT_VOLT,10.2\nBATT_FS_LOW_ACT,2\nBATT_FS_CRT_ACT,1\nMOT_BAT_VOLT_MAX,12.6\nMOT_BAT_VOLT_MIN,9.9\nMOT_PWM_TYPE,0\nMOT_SPIN_ARM,0.1\nMOT_SPIN_MIN,0.15\nMOT_HOVER_LEARN,2\nFS_THR_ENABLE,1\nRTL_ALT,1500\nFENCE_ENABLE,1\nFENCE_TYPE,7\nFENCE_ALT_MAX,100\nFENCE_RADIUS,300\nFENCE_ACTION,1\nFLTMODE_CH,5\nFLTMODE1,0\nFLTMODE2,2\nFLTMODE3,5\nFLTMODE4,6\nFLTMODE5,9\nFLTMODE6,3\nARMING_CHECK,1\n"}],"asa":[{"nome":"inav-cli.txt","caminho":"05-asa/configuracao/inav-cli.txt","lang":"cli","como":"INAV Configurator → aba CLI: cole, confira e digite save. As saídas S1–S6 da controladora vão para o conector J3 da placa asa-servos.","texto":"# Drone de asa fixa (INAV 6/7): ajustes iniciais\n# Antes: na aba Mixer escolha o preset \"Airplane\" com cauda convencional e confira o\n# sentido de cada superfície. Cole o resto na aba CLI e confira os nomes na sua versão.\n\n# Failsafe: volta para casa e sobe para 50 m\nset failsafe_procedure = RTH\nset nav_rth_altitude = 5000\n\n# Cruzeiro estimado pelo Atlas: ≈31 km/h (≈860 cm/s). Estol estimado: ≈24 km/h.\nset nav_fw_cruise_speed = 860\n\n# Bateria 3S LiPo (centésimos de volt por célula)\nset vbat_max_cell_voltage = 420\nset vbat_warning_cell_voltage = 350\nset vbat_min_cell_voltage = 330\n\nsave\n"}],"carro":[{"nome":"carro_wifi.ino","caminho":"06-carro/firmware/carro_wifi/carro_wifi.ino","lang":"c","como":"Arduino IDE 2: instale o pacote “esp32” da Espressif (versão 3.x) no Gerenciador de Placas, escolha “ESP32 Dev Module”. Encaixe o DevKit nos soquetes J1/J2 da placa carro-base, grave pela USB do DevKit e conecte o celular na rede Wi-Fi do carro.","texto":"// Carro robô 4WD: ESP32 DevKit + TB6612FNG, controle pelo navegador do celular\n// ESP32 Arduino core 3.x (ledcAttach / ledcWrite). Esquema: ../../esquema-eletrico.svg\n//\n// 1. Grave e ligue o carro com as rodas no ar.\n// 2. Conecte o celular na rede \"CarroRobo\" e abra http://192.168.4.1\n// 3. Segure os botões para andar; soltou, o carro para.\n// Segurança: se nenhum comando chegar em 500 ms, os motores param.\n// Se o sensor ultrassônico vir algo a menos de 15 cm, o carro não anda para frente.\n\n#include <WiFi.h>\n#include <WebServer.h>\n\nconst char* AP_SSID = \"CarroRobo\";\nconst char* AP_SENHA = \"troque-esta-senha\";  // mínimo 8 caracteres\n\n// Pinos (iguais ao esquema)\nconst int PWMA = 25, AIN1 = 26, AIN2 = 27;  // lado esquerdo\nconst int PWMB = 32, BIN1 = 33, BIN2 = 4;   // lado direito\nconst int STBY = 13;                         // 10 kΩ para GND: parado no boot\nconst int TRIG = 18, ECHO = 19;              // ECHO pelo divisor 1 kΩ / 2 kΩ\n\nconst uint32_t PWM_FREQ = 20000;  // 20 kHz\nconst uint8_t PWM_BITS = 10;      // 0..1023\n// Motor TT de 6 V com bateria 2S (≈6,9 V depois da ponte H):\n// o Atlas recomenda limitar o PWM a ≈87%.\nconst float PWM_MAX = 0.87f;\nconst uint32_t TEMPO_LIMITE_MS = 500;\nconst float PARAR_CM = 15.0f;\n\nWebServer server(80);\nint cmdEsq = 0, cmdDir = 0;  // -100..100\nuint32_t ultimoComando = 0, ultimaLeitura = 0;\nfloat distancia = 999;\n\nvoid motor(int pinPwm, int in1, int in2, int pct) {\n  pct = constrain(pct, -100, 100);\n  digitalWrite(in1, pct > 0 ? HIGH : LOW);\n  digitalWrite(in2, pct < 0 ? HIGH : LOW);\n  uint32_t duty = (uint32_t)(abs(pct) / 100.0f * PWM_MAX * ((1 << PWM_BITS) - 1));\n  ledcWrite(pinPwm, duty);\n}\n\nvoid aplicar(int esq, int dir) {\n  if (esq > 0 && dir > 0 && distancia < PARAR_CM) { esq = 0; dir = 0; }\n  digitalWrite(STBY, (esq != 0 || dir != 0) ? HIGH : LOW);\n  motor(PWMA, AIN1, AIN2, esq);\n  motor(PWMB, BIN1, BIN2, dir);\n}\n\nfloat medirCm() {\n  digitalWrite(TRIG, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  unsigned long us = pulseIn(ECHO, HIGH, 25000);  // até ≈4 m\n  return us == 0 ? 999.0f : us / 58.0f;\n}\n\nconst char PAGINA[] = R\"HTML(<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,user-scalable=no\"><title>Carro robô</title>\n<style>body{font-family:system-ui;background:#111;color:#eee;text-align:center;margin:0;padding:16px;user-select:none}\n.g{display:grid;grid-template-columns:repeat(3,96px);gap:10px;justify-content:center;margin:18px 0}\nbutton{height:96px;font-size:28px;border-radius:14px;border:1px solid #444;background:#222;color:#eee}\nbutton:active{background:#444}#d{font-family:monospace}</style></head><body>\n<h2>Carro robô</h2><div>Velocidade <input id=\"v\" type=\"range\" min=\"20\" max=\"100\" value=\"70\"></div>\n<div class=\"g\"><span></span><button data-c=\"1,1\">▲</button><span></span>\n<button data-c=\"-1,1\">◀</button><button data-c=\"0,0\">■</button><button data-c=\"1,-1\">▶</button>\n<span></span><button data-c=\"-1,-1\">▼</button><span></span></div><div id=\"d\">distância: —</div>\n<script>let c=[0,0],t=null;const v=document.getElementById('v');\nfunction enviar(){const s=+v.value;fetch('/cmd?e='+c[0]*s+'&d='+c[1]*s).then(r=>r.text()).then(x=>document.getElementById('d').textContent='distância: '+x+' cm').catch(()=>{});}\ndocument.querySelectorAll('button').forEach(b=>{const on=e=>{e.preventDefault();c=b.dataset.c.split(',').map(Number);enviar();clearInterval(t);t=setInterval(enviar,150);};\nconst off=e=>{e.preventDefault();c=[0,0];clearInterval(t);enviar();};\nb.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);});\n<\/script></body></html>)HTML\";\n\nvoid paginaInicial() { server.send(200, \"text/html; charset=utf-8\", PAGINA); }\n\nvoid comando() {\n  cmdEsq = server.hasArg(\"e\") ? server.arg(\"e\").toInt() : 0;\n  cmdDir = server.hasArg(\"d\") ? server.arg(\"d\").toInt() : 0;\n  ultimoComando = millis();\n  aplicar(cmdEsq, cmdDir);\n  server.send(200, \"text/plain\", String(distancia, 0));\n}\n\nvoid setup() {\n  const int saidas[] = {AIN1, AIN2, BIN1, BIN2, STBY, TRIG};\n  for (int p : saidas) { pinMode(p, OUTPUT); digitalWrite(p, LOW); }\n  pinMode(ECHO, INPUT);\n  ledcAttach(PWMA, PWM_FREQ, PWM_BITS);\n  ledcAttach(PWMB, PWM_FREQ, PWM_BITS);\n  ledcWrite(PWMA, 0);\n  ledcWrite(PWMB, 0);\n  Serial.begin(115200);\n  WiFi.softAP(AP_SSID, AP_SENHA);\n  Serial.print(\"Abra http://\");\n  Serial.println(WiFi.softAPIP());\n  server.on(\"/\", paginaInicial);\n  server.on(\"/cmd\", comando);\n  server.begin();\n}\n\nvoid loop() {\n  server.handleClient();\n  uint32_t agora = millis();\n  if (agora - ultimaLeitura >= 60) {\n    ultimaLeitura = agora;\n    distancia = medirCm();\n    if (cmdEsq > 0 && cmdDir > 0 && distancia < PARAR_CM) aplicar(cmdEsq, cmdDir);\n  }\n  if ((cmdEsq != 0 || cmdDir != 0) && agora - ultimoComando > TEMPO_LIMITE_MS) {\n    cmdEsq = cmdDir = 0;\n    aplicar(0, 0);\n  }\n}\n"}],"lancha":[{"nome":"lancha_failsafe.ino","caminho":"07-lancha/firmware/lancha_failsafe/lancha_failsafe.ino","lang":"c","como":"Arduino IDE 2: instale o pacote “esp32” da Espressif (versão 3.x) no Gerenciador de Placas, escolha “ESP32C3 Dev Module”. Grave pelo conector J9 (adaptador USB-serial 3,3 V: segure BOOT e aperte RESET). Teste o failsafe desligando o rádio com o barco fora d'água.","texto":"// Failsafe e telemetria da lancha — placa \"lancha-failsafe\" (ESP32-C3-WROOM-02, Arduino core 3.x)\n//\n// A placa fica entre o receptor e o ESC/servo. Ela mede os pulsos do rádio (1000–2000 µs),\n// repassa para o ESC e para o servo e, se o rádio sumir por mais de 250 ms, põe o motor em\n// repouso e o leme no centro. Também mede a bateria e a temperatura e mostra tudo numa\n// página Wi-Fi (rede \"LANCHA-ATLAS\", endereço 192.168.4.1).\n//\n// Pinos da placa:\n//   CH1 (acelerador) IO4  | CH2 (leme) IO5   -> entradas, 470 Ω em série\n//   ESC IO6               | SERVO IO7        -> saídas, 100 Ω em série\n//   bateria IO3 (100k/15k, ÷7,67: até 4S)  | NTC IO1 (10k para 3,3 V, NTC 10k B3950 para GND)\n//   LED verde IO10 (rádio OK) | LED vermelho IO0 (failsafe)\n//   IO2 e IO8 têm pull-up de 10k (pinos de boot): não use para outra coisa.\n\n#include <WiFi.h>\n#include <WebServer.h>\n\nconst int PIN_CH1 = 4, PIN_CH2 = 5, PIN_ESC = 6, PIN_SERVO = 7;\nconst int PIN_BAT = 3, PIN_NTC = 1, LED_OK = 10, LED_FS = 0;\n\n// ESC só para frente: repouso = 1000 µs. ESC com ré (frente/ré): use 1500.\nconst int ESC_REPOUSO_US = 1000;\nconst int SERVO_CENTRO_US = 1500;\nconst uint32_t FAILSAFE_MS = 250;\nconst float DIVISOR_BAT = (100.0f + 15.0f) / 15.0f;\nconst float CELULA_MINIMA = 3.3f;     // V por célula. Abaixo disso o acelerador é limitado a 50%.\nint celulas = 0;                     // 2S, 3S ou 4S: descoberto pela tensão na primeira medida\n\n// servo/ESC: 50 Hz, 14 bits -> 20 000 µs em 16 384 passos\nconst uint32_t SERVO_HZ = 50;\nconst uint8_t SERVO_BITS = 14;\n\nvolatile uint32_t subida[2] = {0, 0};\nvolatile uint16_t largura[2] = {0, 0};\nvolatile uint32_t ultimo[2] = {0, 0};\n\nWebServer web(80);\nbool emFailsafe = true;\nint saidaEsc = ESC_REPOUSO_US, saidaServo = SERVO_CENTRO_US;\nfloat vBat = 0, tempC = 0;\n\nvoid IRAM_ATTR bordaCh1() {\n  uint32_t t = micros();\n  if (digitalRead(PIN_CH1)) subida[0] = t;\n  else { uint32_t w = t - subida[0]; if (w > 800 && w < 2200) { largura[0] = w; ultimo[0] = millis(); } }\n}\nvoid IRAM_ATTR bordaCh2() {\n  uint32_t t = micros();\n  if (digitalRead(PIN_CH2)) subida[1] = t;\n  else { uint32_t w = t - subida[1]; if (w > 800 && w < 2200) { largura[1] = w; ultimo[1] = millis(); } }\n}\n\nvoid escreverPulso(int pino, int us) {\n  ledcWrite(pino, (uint32_t)((uint64_t)us * (1u << SERVO_BITS) * SERVO_HZ / 1000000u));\n}\n\nfloat lerTemperatura() {\n  // V = 3,3 · Rb / (10k + Rb), Rb = 1k (série) + NTC\n  float v = analogReadMilliVolts(PIN_NTC) / 1000.0f;\n  if (v < 0.05f || v > 3.25f) return NAN;            // NTC solto ou em curto\n  float rb = 10000.0f * v / (3.3f - v);\n  float rntc = rb - 1000.0f;\n  if (rntc < 100.0f) return NAN;\n  float invT = 1.0f / 298.15f + logf(rntc / 10000.0f) / 3950.0f;\n  return 1.0f / invT - 273.15f;\n}\n\nvoid paginaInicial() {\n  String s = \"<!doctype html><meta name=viewport content='width=device-width'><meta http-equiv=refresh content=1>\";\n  s += \"<h2>Lancha</h2><p>Bateria: \" + String(vBat, 2) + \" V (\" + String(celulas) + \"S)</p>\";\n  s += \"<p>Temperatura: \" + (isnan(tempC) ? String(\"--\") : String(tempC, 1)) + \" &deg;C</p>\";\n  s += \"<p>ESC: \" + String(saidaEsc) + \" &micro;s &middot; Leme: \" + String(saidaServo) + \" &micro;s</p>\";\n  s += String(\"<p>Estado: \") + (emFailsafe ? \"<b style=color:red>FAILSAFE</b>\" : \"radio OK\") + \"</p>\";\n  web.send(200, \"text/html\", s);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LED_OK, OUTPUT);\n  pinMode(LED_FS, OUTPUT);\n  pinMode(PIN_CH1, INPUT);\n  pinMode(PIN_CH2, INPUT);\n  ledcAttach(PIN_ESC, SERVO_HZ, SERVO_BITS);\n  ledcAttach(PIN_SERVO, SERVO_HZ, SERVO_BITS);\n  escreverPulso(PIN_ESC, ESC_REPOUSO_US);           // o ESC arma vendo o repouso\n  escreverPulso(PIN_SERVO, SERVO_CENTRO_US);\n  attachInterrupt(digitalPinToInterrupt(PIN_CH1), bordaCh1, CHANGE);\n  attachInterrupt(digitalPinToInterrupt(PIN_CH2), bordaCh2, CHANGE);\n  WiFi.softAP(\"LANCHA-ATLAS\", \"lancha1234\");\n  web.on(\"/\", paginaInicial);\n  web.begin();\n}\n\nvoid loop() {\n  uint32_t agora = millis();\n  noInterrupts();\n  uint16_t w0 = largura[0], w1 = largura[1];\n  uint32_t u0 = ultimo[0], u1 = ultimo[1];\n  interrupts();\n  emFailsafe = (agora - u0 > FAILSAFE_MS) || (agora - u1 > FAILSAFE_MS);\n\n  static uint32_t tMedida = 0;\n  if (agora - tMedida > 200) {\n    tMedida = agora;\n    float v = analogReadMilliVolts(PIN_BAT) * DIVISOR_BAT / 1000.0f;\n    vBat = (vBat == 0) ? v : 0.8f * vBat + 0.2f * v;\n    if (celulas == 0 && vBat > 5.0f) celulas = vBat > 13.0f ? 4 : (vBat > 8.8f ? 3 : 2);\n    tempC = lerTemperatura();\n  }\n\n  if (emFailsafe) {\n    saidaEsc = ESC_REPOUSO_US;\n    saidaServo = SERVO_CENTRO_US;\n  } else {\n    saidaEsc = constrain((int)w0, 1000, 2000);\n    if (celulas > 0 && vBat < celulas * CELULA_MINIMA)               // bateria baixa: no máximo metade do acelerador\n      saidaEsc = min(saidaEsc, ESC_REPOUSO_US + (2000 - ESC_REPOUSO_US) / 2);\n    if (!isnan(tempC) && tempC > 85.0f)                  // motor/ESC quente: corta para 30%\n      saidaEsc = min(saidaEsc, ESC_REPOUSO_US + (2000 - ESC_REPOUSO_US) * 3 / 10);\n    saidaServo = constrain((int)w1, 1000, 2000);\n  }\n  escreverPulso(PIN_ESC, saidaEsc);\n  escreverPulso(PIN_SERVO, saidaServo);\n  digitalWrite(LED_OK, emFailsafe ? LOW : HIGH);\n  digitalWrite(LED_FS, emFailsafe ? ((agora / 150) % 2) : LOW);\n  web.handleClient();\n}\n"}],"moto":[{"nome":"moto_ignicao.ino","caminho":"08-moto/firmware/moto_ignicao/moto_ignicao.ino","lang":"c","como":"Arduino IDE 2: instale o pacote “esp32” da Espressif (versão 3.x) no Gerenciador de Placas, escolha “ESP32C3 Dev Module”. Grave pelo conector J9. Teste primeiro com fonte de bancada no lugar da bateria de 72 V e a bobina do contator desligada.","texto":"// Ignição, luzes e pré-carga da moto elétrica — placa \"moto-ignicao\" (ESP32-C3-WROOM-02, Arduino core 3.x)\n//\n// ATENÇÃO: a bateria de tração (72 V nominais, até 84 V) pode matar e o contator pode soldar.\n// Teste primeiro com uma fonte de bancada limitada em corrente no lugar da bateria e com a\n// bobina do contator desligada. Mantenha um fusível e uma chave geral no circuito de alta.\n//\n// Sequência:\n//   chave OFF -> tudo desligado\n//   chave ON  -> PRÉ-CARGA: o photoMOS liga o resistor de pré-carga entre a bateria e o controlador\n//                até a tensão do controlador (P_OUT) chegar a 90% da bateria (P_IN)\n//             -> PRONTO: fecha o contator, espera 100 ms e desliga a pré-carga\n//   se a pré-carga não terminar em 3 s -> FALHA (contator aberto, seta dupla piscando)\n//\n// Pinos da placa:\n//   saídas (MOSFET, lado baixo): contator IO4, farol baixo IO5, farol alto IO6, luz de freio IO7,\n//                                seta esq. IO10, seta dir. IO19, buzina IO18\n//   pré-carga (LED do photoMOS) IO3\n//   alta tensão: P_IN IO0, P_OUT IO1 (3 × 330k + 27k, ÷37,7)\n//   I2C: SDA IO2, SCL IO8 (pull-up 4k7) -> TCA9534 em 0x20, entradas de 12 V (divisor 10k/2k7):\n//        bit0 chave, bit1 manete de freio, bit2 botão seta esq., bit3 seta dir., bit4 buzina, bit5 farol alto\n//\n// IO19 é o D+ da USB do C3: no boot ele pode ficar alto por alguns ms (a seta direita pisca uma vez).\n// Por isso o contator e a buzina ficaram em pinos sem esse efeito.\n\n#include <Wire.h>\n\nconst int OUT_CONT = 4, OUT_LOW = 5, OUT_HIGH = 6, OUT_BRAKE = 7, OUT_TL = 10, OUT_TR = 19, OUT_HORN = 18;\nconst int PIN_PRE = 3, PIN_PIN = 0, PIN_POUT = 1, PIN_SDA = 2, PIN_SCL = 8;\nconst uint8_t TCA = 0x20;\nconst float DIVISOR_HV = (3 * 330.0f + 27.0f) / 27.0f;\nconst float V_MINIMA = 60.0f;          // abaixo disso não liga (20S Li-ion a 3,0 V/célula)\nconst uint32_t PRE_MAX_MS = 3000;\n\nenum Estado { DESLIGADO, PRECARGA, PRONTO, FALHA };\nEstado estado = DESLIGADO;\nuint32_t tEstado = 0;\nfloat vIn = 0, vOut = 0;\n\nuint8_t lerEntradas() {\n  Wire.beginTransmission(TCA);\n  Wire.write(0x00);                     // registrador de entrada\n  if (Wire.endTransmission(false) != 0) return 0;   // expansor não responde: trata como chave desligada\n  if (Wire.requestFrom((int)TCA, 1) != 1) return 0;\n  return Wire.read();\n}\n\nfloat lerHV(int pino) {\n  return analogReadMilliVolts(pino) * DIVISOR_HV / 1000.0f;\n}\n\nvoid mudar(Estado e) {\n  estado = e;\n  tEstado = millis();\n  const char* nomes[] = {\"DESLIGADO\", \"PRECARGA\", \"PRONTO\", \"FALHA\"};\n  Serial.print(\"estado: \");\n  Serial.println(nomes[e]);\n}\n\nvoid setup() {\n  const int outs[] = {OUT_CONT, OUT_LOW, OUT_HIGH, OUT_BRAKE, OUT_TL, OUT_TR, OUT_HORN, PIN_PRE};\n  for (int p : outs) { pinMode(p, OUTPUT); digitalWrite(p, LOW); }\n  Serial.begin(115200);\n  Wire.begin(PIN_SDA, PIN_SCL, 100000);\n  Wire.beginTransmission(TCA);\n  Wire.write(0x03);                     // configuração: todos os pinos como entrada\n  Wire.write(0xFF);\n  Wire.endTransmission();\n}\n\nvoid loop() {\n  uint32_t agora = millis();\n  uint8_t in = lerEntradas();\n  bool chave = in & 0x01, freio = in & 0x02, setaE = in & 0x04, setaD = in & 0x08, buzina = in & 0x10, alto = in & 0x20;\n  vIn = 0.7f * vIn + 0.3f * lerHV(PIN_PIN);\n  vOut = 0.7f * vOut + 0.3f * lerHV(PIN_POUT);\n\n  switch (estado) {\n    case DESLIGADO:\n      digitalWrite(OUT_CONT, LOW);\n      digitalWrite(PIN_PRE, LOW);\n      if (chave && vIn > V_MINIMA) { digitalWrite(PIN_PRE, HIGH); mudar(PRECARGA); }\n      break;\n    case PRECARGA:\n      if (!chave) { digitalWrite(PIN_PRE, LOW); mudar(DESLIGADO); break; }\n      if (vOut >= 0.9f * vIn) {\n        digitalWrite(OUT_CONT, HIGH);\n        delay(100);                     // o contator leva ~30–50 ms para fechar\n        digitalWrite(PIN_PRE, LOW);\n        mudar(PRONTO);\n      } else if (agora - tEstado > PRE_MAX_MS) {\n        digitalWrite(PIN_PRE, LOW);     // curto no controlador ou resistor aberto\n        mudar(FALHA);\n      }\n      break;\n    case PRONTO:\n      if (!chave) { digitalWrite(OUT_CONT, LOW); mudar(DESLIGADO); }\n      break;\n    case FALHA:\n      digitalWrite(OUT_CONT, LOW);\n      digitalWrite(PIN_PRE, LOW);\n      if (!chave) mudar(DESLIGADO);     // só tenta de novo depois de desligar a chave\n      break;\n  }\n\n  // luzes: só com a chave ligada\n  bool pisca = (agora / 350) % 2;       // ~1,4 Hz\n  bool ligado = chave && estado != FALHA;\n  digitalWrite(OUT_LOW, ligado);\n  digitalWrite(OUT_HIGH, ligado && alto);\n  digitalWrite(OUT_BRAKE, chave && freio);\n  digitalWrite(OUT_HORN, chave && buzina);\n  bool alerta = estado == FALHA && chave;\n  digitalWrite(OUT_TL, ((setaE && ligado) || alerta) && pisca);\n  digitalWrite(OUT_TR, ((setaD && ligado) || alerta) && pisca);\n\n  static uint32_t tLog = 0;\n  if (agora - tLog > 1000) {\n    tLog = agora;\n    Serial.print(\"P_IN \");\n    Serial.print(vIn);\n    Serial.print(\" V  P_OUT \");\n    Serial.print(vOut);\n    Serial.print(\" V  entradas 0x\");\n    Serial.println(String((int)in, 16));\n  }\n  delay(10);\n}\n"},{"nome":"parametros-controlador.md","caminho":"08-moto/configuracao/parametros-controlador.md","lang":"md","como":"Parâmetros de partida para o controlador FOC (corrente, regeneração, sensores Hall). Ajuste no software do fabricante do controlador.","texto":"# Moto elétrica: limites para configurar no controlador\n\nValores calculados para a configuração padrão do Atlas (bateria 72 V 40 Ah NMC 20S, controlador 72 V 120 A, motor no cubo de 3 kW com pico de 6 kW). **Confira tudo no manual do seu controlador e no datasheet da bateria.** Com um controlador VESC, os nomes entre parênteses são os campos de configuração do motor.\n\n| Ajuste | Valor | Por quê |\n|---|---|---|\n| Corrente máxima de bateria (`l_in_current_max`) | 120 A | menor entre o controlador (120 A) e a bateria (150 A) |\n| Corrente máxima de regeneração (`l_in_current_min`) | −13 A | ≈C/3 de 40 Ah: carga segura para NMC |\n| Corrente máxima de fase/motor (`l_current_max`) | conforme o motor (≈300 A de fase) | define o torque de arranque |\n| Início do corte por tensão baixa (`l_battery_cut_start`) | 66 V | 3,3 V por célula × 20 |\n| Fim do corte por tensão baixa (`l_battery_cut_end`) | 60 V | 3,0 V por célula × 20 |\n| Tensão máxima (carga) | 84 V | 4,2 V por célula × 20 |\n| Acelerador | 0,8–4,2 V (Hall) | confira as tensões reais com multímetro |\n| Freio | contato que corta o motor | obrigatório nas duas manetes |\n| Temperatura do motor | corte começando em ≈100 °C | protege os ímãs e o verniz das bobinas |\n\nResultado esperado pelo modelo: ≈89 km/h de velocidade máxima, 0–50 km/h em ≈5 s, ≈30 Wh/km a 50 km/h e ≈88 km de autonomia nessa velocidade.\n\n## Sequência de ligação segura\n1. Chave geral desligada, fusível fora.\n2. Coloque o fusível, ligue a chave de pré-carga (S1) e espere ≈2 s: os capacitores do controlador carregam pelo resistor de 1 kΩ.\n3. Feche o contator K1. Sem pré-carga, a faísca no conector e no contator é grande e os contatos se soldam com o tempo.\n\n**Atenção:** 72 V em corrente contínua com centenas de ampères podem causar queimaduras e incêndio. Use ferramentas isoladas, tire relógio e anéis, e faça a montagem com acompanhamento de alguém experiente. Para circular em via pública, o veículo precisa atender às regras do CONTRAN e ser regularizado conforme a potência.\n"}]};
 // Atlas de Engenharia: interface.
 const CAMADAS = {
@@ -7427,6 +7460,185 @@ function grafoMontagem(m, choice = choiceOf(m.id)) {
     gaps: [...(edges.some((e) => e.kind === "mechanical") ? [] : ["mechanical_edges"]), "fasteners", "tools", "torque", "criticality", "materials"],
     confidence: CONF_ATLAS, sources: fonte("dados"),
   };
+}
+// ------------------------------------------------------------------ pipeline · índice de busca (Fase 3)
+// Duas coleções: "documentos" (peças, ligações, montagem, notas do nível Especialista; manuais, no projeto local) e
+// "falhas" (falhas típicas e as incompatibilidades que os modelos apontam ao trocar uma peça).
+// Busca híbrida: BM25 nas palavras (bom para part number) + cosseno num vetor de hashing (palavras e trigramas de
+// letras, 512 posições, com IDF), somados por fusão de ranking (RRF), com filtro por metadados e um tesauro de oficina.
+// O índice é DERIVADO: sai dos dados das máquinas a cada carga da página (e dos trechos privados, se a página local
+// os tiver), nunca é editado à mão. Contrato do trecho: contratos/indice.schema.json.
+const INDICE_VERSAO = "0.1.0";
+const INDICE_DIM = 512;
+const GRUPOS_INDICE = ["Drones"];
+
+const PALAVRAS_VAZIAS = new Set(("a o os as e de do da dos das um uma uns umas em no na nos nas por para pra com se que " +
+  "ao aos ou como mais menos muito seu sua seus suas ele ela eles elas isso esse essa este esta isto lhe ja mas " +
+  "quando onde qual quais quem pelo pela pelos pelas entre ate sobre tambem so ser sao foi tem ter esta estao " +
+  "meu minha the of and").split(" "));
+
+// minúsculas, sem acento, só letras e números
+const normalizar = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+// radical leve do português: tira o plural (motores → motor, hélices → helice, conexões → conexao)
+function radical(w) {
+  if (w.length <= 3 || /^[0-9]/.test(w)) return w;
+  if (/(oes|aes)$/.test(w)) return w.slice(0, -3) + "ao";
+  if (/ais$/.test(w)) return w.slice(0, -2) + "l";
+  if (/eis$/.test(w) && w.length > 5) return w.slice(0, -3) + "el";
+  if (/(res|zes|ses)$/.test(w)) return w.slice(0, -2);
+  if (/s$/.test(w)) return w.slice(0, -1);
+  return w;
+}
+const palavras = (s) => normalizar(s).split(" ").filter((w) => w && !PALAVRAS_VAZIAS.has(w)).map(radical);
+
+function fnv1a(s) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+// traços do vetor: a palavra inteira (peso 1) e os trigramas dela com bordas (peso 0,5)
+function tracos(ws) {
+  const t = new Map();
+  const soma = (k, v) => t.set(k, (t.get(k) || 0) + v);
+  for (const w of ws) {
+    soma("p:" + w, 1);
+    const b = `#${w}#`;
+    for (let i = 0; i + 3 <= b.length; i++) soma("t:" + b.slice(i, i + 3), 0.5);
+  }
+  return t;
+}
+
+// ---- trechos do Atlas
+function dividirFalhas(texto) {
+  const itens = []; let nivel = 0, atual = "";
+  for (const ch of texto) {
+    if (ch === "(") nivel++;
+    if (ch === ")") nivel = Math.max(0, nivel - 1);
+    if ((ch === ";" || ch === ",") && nivel === 0) { itens.push(atual); atual = ""; continue; }
+    atual += ch;
+  }
+  itens.push(atual);
+  return itens.map((x) => x.trim().replace(/\.$/, "")).filter((x) => x.length > 3).map((x) => x[0].toUpperCase() + x.slice(1));
+}
+function trechosAtlas(m) {
+  const t = [];
+  const nomeDe = (id) => partOf(m, id)?.nome || id;
+  const novo = (id, colecao, doc_type, components, text, extra = {}) => t.push({
+    id: `atlas:${m.id}/${id}`, collection: colecao, brand: null, model: m.id, category: m.grupo || null, components,
+    components_source: "atlas", doc_type, page: null, source_url: null, source: { type: "atlas", ref: `atlas:${m.id}/${id}` },
+    license: "MIT", lang: "pt", text, ...extra,
+  });
+  novo("resumo", "documentos", "atlas", [], `${m.nome} (${m.sub}). ${m.resumo} ${m.ideia} Caminho da energia: ${(m.fluxo || []).join(" → ")}.`);
+  for (const p of m.parts) {
+    const ops = p.opts.map((o) => {
+      const s = Object.entries(o.s || {}).map(([k, v]) => `${k}: ${v}`).join("; ");
+      return `${o.n}${s ? ` (${s})` : ""}${o.nota ? `. ${o.nota}` : ""}`;
+    }).join(" | ");
+    novo(`parts/${p.id}`, "documentos", "atlas", [p.id], `${p.nome}: ${p.func} Opções: ${ops}.`);
+  }
+  (m.ligacoes || []).forEach(([de, pinoDe, para, pinoPara, tipo, cabo], i) =>
+    novo(`ligacoes/${i + 1}`, "documentos", "atlas", [...new Set([de, para])], `Ligação de ${nomeDe(de)} (${pinoDe}) para ${nomeDe(para)} (${pinoPara}): ${tipo}, ${cabo}.`));
+  (m.passos || []).forEach((passo, i) => novo(`passos/${i + 1}`, "documentos", "atlas", [], `Montagem, passo ${i + 1}: ${passo}`));
+  // peças citadas no texto de uma falha (pelo nome da peça): inferido, e marcado assim
+  const nomes = m.parts.map((p) => ({ id: p.id, ws: palavras(p.nome).filter((w) => w.length >= 3) }));
+  const citadas = (texto) => { const ws = new Set(palavras(texto)); return nomes.filter((n) => n.ws.some((w) => ws.has(w))).map((n) => n.id); };
+  (m.especialista || []).forEach(([titulo, texto], i) => {
+    novo(`especialista/${i + 1}`, "documentos", "atlas", [], `${titulo}: ${texto}`);
+    if (/falha/i.test(titulo)) dividirFalhas(texto).forEach((f, j) =>
+      novo(`falhas/${i + 1}-${j + 1}`, "falhas", "failure_note", citadas(f), f, { components_source: "inferred", severity: null }));
+  });
+  // incompatibilidades: o que o modelo acusa ao trocar UMA peça pela alternativa (sem contar o que a de série já acusa)
+  const base = new Set(modelOf(m, {}).W.filter((w) => w[0] !== "info").map((w) => w[1]));
+  const vistos = new Set();
+  for (const p of m.parts) p.opts.forEach((o, i) => {
+    if (!i) return;
+    for (const [nivel, texto] of modelOf(m, { [p.id]: i }).W) {
+      if (nivel === "info" || base.has(texto) || vistos.has(texto)) continue;
+      vistos.add(texto);
+      novo(`compat/${p.id}-${i + 1}`, "falhas", "failure_note", [p.id], `Com ${p.nome} = ${o.n}: ${texto}`, { severity: nivel });
+    }
+  });
+  // ids únicos mesmo quando uma troca gera mais de um aviso
+  const conta = {};
+  for (const x of t) { conta[x.id] = (conta[x.id] || 0) + 1; if (conta[x.id] > 1) { x.id += `-${conta[x.id]}`; x.source.ref = x.id; } }
+  return t;
+}
+
+// ---- índice
+let INDICE = null;
+function indiceBusca() {
+  if (INDICE) return INDICE;
+  const extra = typeof TRECHOS_PRIVADOS !== "undefined" ? TRECHOS_PRIVADOS : [];
+  const maquinas = MACHINES.filter((m) => GRUPOS_INDICE.includes(m.grupo));
+  const trechos = [...maquinas.flatMap(trechosAtlas), ...extra];
+  // além do texto, contam as peças e o nome da máquina (ou marca e modelo do manual): "do F450" acha os trechos do F450
+  const nomeDe = Object.fromEntries(maquinas.map((m) => [m.id, m.nome]));
+  const docs = trechos.map((t) => ({ t, ws: palavras(`${t.text} ${t.components.join(" ")} ${nomeDe[t.model] || t.model || ""} ${t.brand || ""}`) }));
+  // BM25
+  const df = new Map(); let soma = 0;
+  for (const d of docs) { soma += d.ws.length; d.tf = new Map(); for (const w of d.ws) d.tf.set(w, (d.tf.get(w) || 0) + 1); for (const w of d.tf.keys()) df.set(w, (df.get(w) || 0) + 1); }
+  // vetor: IDF por traço, depois hashing com sinal e normalização
+  const dfT = new Map(); const trs = docs.map((d) => tracos(d.ws));
+  for (const tr of trs) for (const k of tr.keys()) dfT.set(k, (dfT.get(k) || 0) + 1);
+  const N = docs.length;
+  const idfT = (k) => Math.log(1 + N / (1 + (dfT.get(k) || 0)));
+  const vetorDe = (tr) => {
+    const v = new Float64Array(INDICE_DIM);
+    for (const [k, peso] of tr) { const h = fnv1a(k); v[h % INDICE_DIM] += ((h >>> 31) ? -1 : 1) * Math.log(1 + peso) * idfT(k); }
+    const n = Math.hypot(...v) || 1;
+    for (let i = 0; i < v.length; i++) v[i] /= n;
+    return v;
+  };
+  docs.forEach((d, i) => { d.v = vetorDe(trs[i]); });
+  INDICE = { versao: INDICE_VERSAO, docs, df, N, media: soma / Math.max(1, N), vetorDe, maquinas: maquinas.map((m) => m.id), privados: extra.length };
+  return INDICE;
+}
+// tesauro: grupos de termos que valem o mesmo na consulta (peso menor para o sinônimo)
+function expandir(ws) {
+  const q = new Map(ws.map((w) => [w, 1]));
+  for (const g of TESAURO_GRUPOS) if (g.some((w) => q.get(w) === 1)) for (const w of g) if (!q.has(w)) q.set(w, 0.5);
+  return q;
+}
+let TESAURO_GRUPOS = null;
+function buscar(texto, { colecao = null, filtros = {}, k = 5, modo = "hibrido" } = {}) {
+  const I = indiceBusca();
+  if (!TESAURO_GRUPOS) TESAURO_GRUPOS = TESAURO.map((g) => [...new Set(g.flatMap(palavras))]);
+  const q = expandir(palavras(texto));
+  const passa = (t) => (!colecao || t.collection === colecao) && Object.entries(filtros).every(([c, v]) =>
+    v == null || (c === "component" ? t.components.includes(v) : t[c] === v));
+  const cand = I.docs.filter((d) => passa(d.t));
+  const k1 = 1.2, b = 0.75;
+  const bm25 = (d) => {
+    let s = 0;
+    for (const [w, peso] of q) {
+      const f = d.tf.get(w); if (!f) continue;
+      const idf = Math.log(1 + (I.N - I.df.get(w) + 0.5) / (I.df.get(w) + 0.5));
+      s += peso * idf * (f * (k1 + 1)) / (f + k1 * (1 - b + b * d.ws.length / I.media));
+    }
+    return s;
+  };
+  const trQ = new Map();
+  for (const [w, peso] of q) for (const [kk, v] of tracos([w])) trQ.set(kk, (trQ.get(kk) || 0) + v * peso);
+  const vq = I.vetorDe(trQ);
+  const cos = (d) => { let s = 0; for (let i = 0; i < INDICE_DIM; i++) s += d.v[i] * vq[i]; return s; };
+  const ordem = (f) => cand.map((d) => ({ d, s: f(d) })).filter((x) => x.s > 0)
+    .sort((x, y) => y.s - x.s || (x.d.t.id < y.d.t.id ? -1 : 1));
+  let lista;
+  if (modo === "bm25") lista = ordem(bm25);
+  else if (modo === "vetor") lista = ordem(cos);
+  else {
+    const rrf = new Map();
+    for (const r of [ordem(bm25), ordem(cos)]) r.slice(0, 50).forEach((x, i) => rrf.set(x.d, (rrf.get(x.d) || 0) + 1 / (60 + i + 1)));
+    lista = [...rrf].map(([d, s]) => ({ d, s })).sort((x, y) => y.s - x.s || (x.d.t.id < y.d.t.id ? -1 : 1));
+  }
+  return lista.slice(0, k).map((x) => ({ id: x.d.t.id, score: Math.round(x.s * 1e4) / 1e4, trecho: x.d.t }));
+}
+// o índice no formato do contrato (sem os vetores, que se recalculam)
+function indiceExportado() {
+  const I = indiceBusca();
+  const col = (c) => I.docs.map((d) => d.t).filter((t) => t.collection === c);
+  return { contract: "Index", version: INDICE_VERSAO, built_from: { atlas_machines: I.maquinas, private_chunks: I.privados, vector_dim: INDICE_DIM },
+    collections: { documentos: col("documentos"), falhas: col("falhas") } };
 }
 // ------------------------------------------------------------------ eventos
 document.addEventListener("click", (e) => {

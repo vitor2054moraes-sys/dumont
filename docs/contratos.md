@@ -8,8 +8,8 @@ Captura → Identificação → Decomposição → Diagnóstico → Recomendaç�
 ```
 
 Cada etapa entrega um JSON com schema em `contratos/` (JSON Schema 2020-12). A entrada de uma etapa é a saída da
-anterior; o Diagnóstico recebe também os sintomas relatados. Captura e Feedback ganham contrato nas fases em que forem
-construídas.
+anterior; o Diagnóstico recebe também os sintomas relatados. O Feedback é o registro do que aconteceu depois e não leva
+`confidence`: é o dado real. A Captura ganha contrato na fase em que for construída.
 
 | Contrato | Arquivo | O que diz |
 |---|---|---|
@@ -18,6 +18,8 @@ construídas.
 | Diagnosis | `diagnosis.schema.json` | Sintomas e hipóteses de causa, cada uma com o teste que confirma ou descarta. |
 | Recommendation | `recommendation.schema.json` | Ações nas trilhas consertar, manter e melhorar, com passos, peças, dificuldade e tempo. |
 | SafetyCheck | `safety-check.schema.json` | Perigos de cada ação e o veredito: `allow`, `warn` ou `block`. Ação bloqueada não aparece. |
+| Index | `indice.schema.json` | Os trechos do índice de busca, com metadados e licença ([indice.md](indice.md)). |
+| Feedback | `feedback.schema.json` | O que aconteceu depois: resolveu ou não, qual hipótese era a causa, o que funcionou. Os registros ficam em `feedback/`, só no projeto local. |
 
 Os tipos comuns ficam em `comum.schema.json`.
 
@@ -74,14 +76,16 @@ A conferência tem duas camadas:
    - conserto sempre ligado a uma hipótese;
    - veredito de segurança coerente com os perigos, e `blocked_items` igual às ações dos perigos `block`;
    - fonte `inferred` sempre com `method`;
-   - na cadeia, o mesmo objeto do começo ao fim e só peças, hipóteses e ações que existem.
+   - na cadeia, o mesmo objeto do começo ao fim e só peças, hipóteses e ações que existem;
+   - no feedback, data real, item tentado uma vez só, e nenhum item bloqueado marcado como feito.
 
 `contratos/exemplos/` tem uma cadeia completa do Drone GPS F450:
 
 - identificação pela foto;
 - diagnóstico de "gira sozinho no Loiter" e de "bateria estufada";
 - cinco recomendações;
-- a checagem de segurança.
+- a checagem de segurança;
+- um feedback do caso (que não é real), com o item bloqueado marcado como não feito.
 
 A recomendação `r5` ("abrir o pacote e trocar só a célula") está no exemplo de propósito: a checagem precisa
 bloqueá-la. O grafo do meio não fica em arquivo: o teste gera o grafo da própria página e confere a cadeia com ele.

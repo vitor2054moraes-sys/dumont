@@ -55,6 +55,9 @@ Five depth levels, from overview to formulas (Engineering level) and specialist 
   safety check) has a schema, a 0–1 confidence and a source (manual, RAG, vision, Atlas or inferred, and inferred says
   how). A deterministic adapter builds each machine's assembly graph from its data and exploded view, and the test
   checks all 13 graphs with a home-grown validator ([docs/contratos.md](docs/contratos.md), Portuguese).
+- **Serverless search index.** BM25 + a hashing vector (words and character trigrams) + a workshop thesaurus, running
+  in the page, with a retrieval evaluation (recall@5 and MRR) on drone questions; the test fails if accuracy drops
+  ([docs/indice.md](docs/indice.md), Portuguese).
 
 ## Running it
 
@@ -64,6 +67,7 @@ Open `index.html` in a browser. To work on the code (Python 3 and Edge, nothing 
 python ferramentas/montar.py     # builds index.html from src/ (--verificar only checks it is up to date)
 python ferramentas/testar.py     # tests every machine in headless Edge (--grafos saves the assembly graphs)
 python ferramentas/contratos.py  # checks the pipeline contracts and examples
+python ferramentas/testar.py --so-indice  # only the search index and its evaluation (fast)
 python ferramentas/atalho.py     # creates a Windows desktop shortcut (Edge in its own window)
 ```
 
@@ -76,8 +80,8 @@ python ferramentas/atalho.py     # creates a Windows desktop shortcut (Edge in i
 ## Next
 
 Vision from a photo: photograph a faulty part or tool and get the atlas's equivalent project, with what to fix or
-improve. The stage contracts are in place ([docs/contratos.md](docs/contratos.md)). Still to come: the document index,
-with hybrid search and a retrieval evaluation, and identification from the photo. Plan in
+improve. The stage contracts and the search index are in place ([docs/contratos.md](docs/contratos.md),
+[docs/indice.md](docs/indice.md)). Still to come: identification from the photo and the blocking safety check. Plan in
 [docs/visao-e-rag.md](docs/visao-e-rag.md) (Portuguese).
 
 ## About
@@ -89,5 +93,5 @@ notice is in [TERCEIROS.md](TERCEIROS.md).
 
 ## License
 
-Not yet chosen: for now the project's own code carries no open license. The adapted Anatomy kit remains under the MIT
-license ([TERCEIROS.md](TERCEIROS.md)).
+MIT ([LICENSE](LICENSE)). The adapted Anatomy kit keeps its own MIT license, with the notice in
+[TERCEIROS.md](TERCEIROS.md).

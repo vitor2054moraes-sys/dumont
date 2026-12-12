@@ -1,0 +1,103 @@
+# Índice de busca (Fase 3, versão 0.1.0)
+
+O índice é o que a etapa de Diagnóstico vai consultar: trechos de texto com metadados, em duas coleções, e uma busca
+que roda na própria página, sem servidor e sem instalar nada.
+
+## O que entra
+
+| Coleção | Trechos | De onde |
+|---|---|---|
+| `documentos` | resumo da máquina, cada peça com as opções e a ficha técnica, cada ligação, cada passo de montagem, cada nota do nível Especialista | dados das máquinas (`src/maquinas/`), licença MIT |
+| `documentos` | manuais, vistas explodidas, folhas de dados de fabricante | `fontes/manuais/`, **só no projeto local** (ver abaixo) |
+| `falhas` | cada falha típica, separada uma a uma | notas "Falhas típicas" das máquinas |
+| `falhas` | cada incompatibilidade que o modelo acusa ao trocar uma peça pela alternativa | os avisos `W` dos modelos (`erro` ou `aviso`) |
+
+Hoje só as máquinas do grupo Drones (`GRUPOS_INDICE`) entram: 123 documentos e 31 falhas. As peças citadas no texto
+de uma falha são achadas pelo nome da peça e ficam marcadas `components_source: "inferred"`.
+
+Cada trecho segue `contratos/indice.schema.json`:
+
+- marca, modelo, categoria e peças;
+- tipo de documento, página e link;
+- a fonte e a licença (`MIT`, um identificador SPDX ou `privado`);
+- idioma e texto;
+- na coleção `falhas`, a gravidade.
+
+O índice é **derivado**: é montado de novo a cada carga da página a partir dos dados e nunca é editado à mão. Os
+vetores não são guardados, porque o hashing é determinístico e eles são recalculados.
+
+## Como a busca funciona (`src/pipeline/indice.js`)
+
+1. **Normalização:** minúsculas, sem acento, sem palavras vazias e com um radical leve que tira o plural
+   (motores → motor, conexões → conexao). O nome da máquina (ou marca e modelo do manual) conta como palavra de cada
+   trecho dela: "do F450" acha os trechos do F450.
+2. **BM25** nas palavras: bom para part number e termo exato.
+3. **Vetor de hashing** de 512 posições:
+   - os traços são as palavras e os trigramas de letras;
+   - cada traço tem peso por IDF;
+   - o hash é FNV-1a, com sinal;
+   - a semelhança é o cosseno.
+
+   O vetor pega pedaço de palavra ("calibrar" e "calibração"), mas não é semântico.
+4. **Híbrida:** as duas listas somadas por fusão de ranking (RRF, k = 60).
+5. **Tesauro de oficina** (`src/dados/tesauro.js`): os termos do mesmo grupo entram na consulta com peso 0,5.
+6. **Filtros** por coleção, marca, modelo, categoria, peça e tipo de documento, aplicados antes do ranking.
+
+`buscar(texto, { colecao, filtros, k, modo })` devolve os k melhores trechos, com `modo` igual a `hibrido`, `bm25` ou
+`vetor`.
+
+## Avaliação (`avaliacao/perguntas-drones.json`)
+
+São 37 perguntas, cada uma com o trecho que deve aparecer:
+
+- **base (25):** escritas à mão.
+- **leigo (12):** as mesmas perguntas em linguagem do dia a dia. O Ollama local sugeriu as paráfrases e cada uma foi
+  conferida: das 25 sugestões, 13 foram recusadas por mudar o sentido ou repetir a original, com o motivo anotado no
+  arquivo. **Este conjunto não serve para ajustar o tesauro nem a busca**, só para medir; senão o número deixa de ser
+  honesto.
+
+Linha de base em 12/12/2026 (recall@5 / MRR):
+
+| Modo | base | leigo |
+|---|---|---|
+| bm25 | 1,000 / 0,940 | 0,833 / 0,750 |
+| vetor | 0,980 / 0,860 | 0,792 / 0,681 |
+| híbrido | 0,980 / 0,913 | 0,792 / 0,708 |
+
+Nota: o tesauro ganhou termos depois de olhar as perguntas base que erravam. Por isso o número da base é otimista, e
+o conjunto leigo é a medida mais honesta. Neste corpus pequeno, a busca só por palavra mede melhor que a híbrida. O
+vetor deve ajudar mais quando entrarem os manuais.
+
+O teste falha se a busca híbrida cair abaixo do mínimo de cada conjunto, que fica no arquivo, um pouco abaixo da
+linha de base.
+
+## Manuais de fabricante: só neste computador
+
+- Ficam em `fontes/manuais/`, como texto com cabeçalho e marcas de página. A pasta está fora do git, e a sincronização
+  com o `dumont` tira `fontes/`.
+- `python ferramentas/indexar.py` corta as páginas em trechos (até 120 palavras, 20 de sobreposição), confere com o
+  contrato e grava `index-local.html`, também fora do git, com os trechos dentro.
+- O `index.html` publicado não leva nada disso. O teste completo roda `indexar.py --autoteste`, que usa um manual de
+  mentira: a página local acha o trecho e a pública não tem nenhum.
+
+## Mudar o índice
+
+Mudou o formato do trecho ou a forma de buscar:
+
+1. subir `INDICE_VERSAO` e a `version` do contrato;
+2. regenerar (é automático);
+3. rodar `python ferramentas/testar.py --so-indice`;
+4. só aceitar se o recall e o MRR não caírem, principalmente no conjunto leigo;
+5. anotar a nova linha de base no arquivo de perguntas.
+
+## Ollama: só tarefa simples, sempre conferida
+
+`ferramentas/ollama.py` usa o modelo local, sem custo e sem internet, para sugerir sinônimos do tesauro e paráfrases
+das perguntas. Ele só sugere:
+
+- a resposta vai para `.tmp/ollama/`;
+- nada entra no projeto sem conferência item por item;
+- a origem fica anotada.
+
+Na primeira rodada, o modelo acertou mais ou menos metade e errou feio no resto: "gravar" virou "gravidez", "6S"
+virou "6V". Isso mostra por que a conferência é obrigatória.

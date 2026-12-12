@@ -8,6 +8,7 @@ Duas camadas de conferência:
 
 Uso:
   python ferramentas/contratos.py            confere os exemplos (os válidos passam, as variações quebradas falham)
+                                             e os registros da pasta feedback/
   python ferramentas/contratos.py arq.json   confere um documento qualquer (o contrato sai do campo "contract")
 
 O teste da página (ferramentas/testar.py) usa este módulo para conferir o AssemblyGraph de todas as máquinas.
@@ -15,6 +16,7 @@ O teste da página (ferramentas/testar.py) usa este módulo para conferir o Asse
 from __future__ import annotations
 
 import copy
+import datetime
 import json
 import math
 import re
@@ -24,6 +26,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA = RAIZ / "contratos"
 EXEMPLOS = PASTA / "exemplos"
+FEEDBACK = RAIZ / "feedback"
 
 ARQUIVO = {
     "ObjectIdentification": "object-identification.schema.json",
@@ -31,6 +34,8 @@ ARQUIVO = {
     "Diagnosis": "diagnosis.schema.json",
     "Recommendation": "recommendation.schema.json",
     "SafetyCheck": "safety-check.schema.json",
+    "Feedback": "feedback.schema.json",
+    "Index": "indice.schema.json",
 }
 SUPORTADAS = {
     "$schema", "$id", "$defs", "$ref", "title", "description", "type", "enum", "const", "required", "properties",
@@ -206,6 +211,36 @@ def _regras(doc: dict, erros: list[str]) -> None:
         bloq = {x for h in doc["hazards"] if h["severity"] == "block" for x in h["applies_to"]}
         if set(doc["blocked_items"]) != bloq:
             erros.append(f"$.blocked_items: deveria ser {sorted(bloq)}")
+    elif c == "Index":
+        vistos: set[str] = set()
+        privados = 0
+        for nome, lista in doc["collections"].items():
+            for i, t in enumerate(lista):
+                onde = f"$.collections.{nome}[{i}]"
+                if t["id"] in vistos:
+                    erros.append(f"{onde}: id repetido {t['id']!r}")
+                vistos.add(t["id"])
+                if t["collection"] != nome:
+                    erros.append(f"{onde}: está na coleção {nome!r} mas diz {t['collection']!r}")
+                if (nome == "falhas") != ("severity" in t):
+                    erros.append(f"{onde}: severity é só (e sempre) da coleção falhas")
+                if t["source"]["ref"] != t["id"]:
+                    erros.append(f"{onde}: source.ref diferente do id")
+                privados += t["license"] == "privado"
+                if (t["license"] == "privado") != t["id"].startswith("manual:"):
+                    erros.append(f"{onde}: licença privado só (e sempre) para trecho de manual")
+        if privados != doc["built_from"]["private_chunks"]:
+            erros.append(f"$.built_from.private_chunks: {doc['built_from']['private_chunks']}, mas há {privados} trecho(s) privado(s)")
+    elif c == "Feedback":
+        try:
+            datetime.date.fromisoformat(doc["date"])
+        except ValueError:
+            erros.append(f"$.date: {doc['date']!r} não é data válida")
+        vistos: set[str] = set()
+        for i, t in enumerate(doc["tried_items"]):
+            if t["item_id"] in vistos:
+                erros.append(f"$.tried_items[{i}]: item repetido {t['item_id']!r}")
+            vistos.add(t["item_id"])
 
 
 def validar(doc: dict) -> list[str]:
@@ -220,10 +255,11 @@ def validar(doc: dict) -> list[str]:
     return erros
 
 
-def validar_cadeia(ident: dict | None, grafo: dict | None, diag: dict, rec: dict, seg: dict) -> list[str]:
+def validar_cadeia(ident: dict | None, grafo: dict | None, diag: dict, rec: dict, seg: dict,
+                   fb: dict | None = None) -> list[str]:
     """Regras entre contratos: mesmo objeto, peças do grafo, hipóteses do diagnóstico, itens da recomendação."""
     erros: list[str] = []
-    docs = [d for d in (ident, grafo, diag, rec, seg) if d]
+    docs = [d for d in (ident, grafo, diag, rec, seg, fb) if d]
     alvo = {d["object"]["atlas_id"] for d in docs}
     if len(alvo) != 1:
         erros.append(f"cadeia: objetos diferentes {sorted(map(str, alvo))}")
@@ -244,7 +280,32 @@ def validar_cadeia(ident: dict | None, grafo: dict | None, diag: dict, rec: dict
         for x in hz["applies_to"]:
             if x not in itens:
                 erros.append(f"cadeia: SafetyCheck {hz['id']} cita o item {x!r}, que não existe")
+    if fb:
+        if fb["confirmed_hypothesis"] is not None and fb["confirmed_hypothesis"] not in hip:
+            erros.append(f"cadeia: Feedback confirma a hipótese {fb['confirmed_hypothesis']!r}, que não existe")
+        bloqueados = set(seg["blocked_items"])
+        for t in fb["tried_items"]:
+            if t["item_id"] not in itens:
+                erros.append(f"cadeia: Feedback cita o item {t['item_id']!r}, que não existe")
+            elif t["item_id"] in bloqueados and t["result"] != "not_done":
+                erros.append(f"cadeia: Feedback diz que o item bloqueado {t['item_id']!r} foi feito")
     return erros
+
+
+def conferir_feedback() -> tuple[int, list[str]]:
+    """Confere cada registro de feedback/ (contrato e nome do arquivo igual ao id). Devolve (quantos, falhas)."""
+    arquivos = sorted(FEEDBACK.glob("*.json")) if FEEDBACK.is_dir() else []
+    falhas: list[str] = []
+    for arq in arquivos:
+        try:
+            doc = json.loads(arq.read_text(encoding="utf-8"))
+        except ValueError as e:
+            falhas.append(f"feedback/{arq.name}: JSON inválido ({e})")
+            continue
+        falhas += [f"feedback/{arq.name}: {e}" for e in validar(doc)]
+        if isinstance(doc, dict) and doc.get("id") != arq.stem.replace("_", "-"):
+            falhas.append(f"feedback/{arq.name}: o id deve ser {arq.stem.replace('_', '-')!r}")
+    return len(arquivos), falhas
 
 
 def exemplos() -> dict[str, dict]:
@@ -266,6 +327,10 @@ QUEBRADOS = [
     ("f450-seguranca", lambda d: d.update(verdict="warn"), "pedem 'block'"),
     ("f450-seguranca", lambda d: d.update(blocked_items=[]), "deveria ser"),
     ("f450-seguranca", lambda d: d["hazards"][0].update(extra=1), "não previsto"),
+    ("f450-feedback", lambda d: d["privacy"].update(photo_stored=True), "deve ser false"),
+    ("f450-feedback", lambda d: d.update(date="2026-02-30"), "não é data válida"),
+    ("f450-feedback", lambda d: d["tried_items"].append(dict(d["tried_items"][0])), "item repetido"),
+    ("f450-feedback", lambda d: d.update(outcome="talvez"), "fora de"),
 ]
 
 
@@ -283,7 +348,8 @@ def conferir_exemplos(grafo: dict | None = None) -> list[str]:
             falhas.append(f"{nome}: a variação quebrada passou ou falhou por outro motivo (esperado {trecho!r}; veio {erros[:2]})")
     if grafo is not None:
         falhas += [f"grafo f450: {e}" for e in validar(grafo)]
-    falhas += validar_cadeia(ex["f450-identificacao"], grafo, ex["f450-diagnostico"], ex["f450-recomendacao"], ex["f450-seguranca"])
+    falhas += validar_cadeia(ex["f450-identificacao"], grafo, ex["f450-diagnostico"], ex["f450-recomendacao"],
+                             ex["f450-seguranca"], ex["f450-feedback"])
     return falhas
 
 
@@ -296,9 +362,12 @@ def main(args: list[str]) -> int:
         print("válido" if not erros else f"{len(erros)} erro(s)")
         return 1 if erros else 0
     falhas = conferir_exemplos()
+    n_fb, falhas_fb = conferir_feedback()
+    falhas += falhas_fb
     for f in falhas:
         print(f)
-    print(f"{len(exemplos())} exemplos e {len(QUEBRADOS)} variações quebradas conferidos; {len(falhas)} falha(s).")
+    print(f"{len(exemplos())} exemplos, {len(QUEBRADOS)} variações quebradas e {n_fb} registro(s) de feedback "
+          f"conferidos; {len(falhas)} falha(s).")
     return 1 if falhas else 0
 
 

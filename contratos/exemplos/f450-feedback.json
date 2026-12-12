@@ -1,0 +1,18 @@
+{
+  "contract": "Feedback",
+  "version": "0.1.0",
+  "id": "exemplo-f450-01",
+  "date": "2026-12-12",
+  "object": { "name": "Drone GPS F450", "atlas_id": "f450", "category": "Drones", "family": "multirotor" },
+  "outcome": "resolved",
+  "confirmed_hypothesis": "h1",
+  "identification_correct": true,
+  "tried_items": [
+    { "item_id": "r1", "result": "worked", "note": "Subir o mastro do GPS resolveu; depois da calibração o drone parou de girar." },
+    { "item_id": "r4", "result": "worked", "note": null },
+    { "item_id": "r5", "result": "not_done", "note": "Bloqueada pela checagem de segurança." }
+  ],
+  "safety_issue": null,
+  "notes": "Exemplo: não é um caso real.",
+  "privacy": { "photo_stored": false, "personal_data": false }
+}

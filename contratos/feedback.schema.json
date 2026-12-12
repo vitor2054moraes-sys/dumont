@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "feedback.schema.json",
+  "title": "Feedback",
+  "description": "O que aconteceu depois de um diagnóstico: resolveu ou não, qual hipótese era a causa, o que funcionou. É o dado real que a Fase 5 usa para reordenar hipóteses e recomendações. Sem foto e sem dado pessoal.",
+  "type": "object",
+  "required": ["contract", "version", "id", "date", "object", "outcome", "confirmed_hypothesis", "identification_correct", "tried_items", "safety_issue", "notes", "privacy"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": { "const": "Feedback" },
+    "version": { "$ref": "comum.schema.json#/$defs/version" },
+    "id": { "$ref": "comum.schema.json#/$defs/id" },
+    "date": { "type": "string", "pattern": "^20[0-9]{2}-[01][0-9]-[0-3][0-9]$" },
+    "object": { "$ref": "comum.schema.json#/$defs/objectRef" },
+    "outcome": { "enum": ["resolved", "partially_resolved", "not_resolved", "not_tried"] },
+    "confirmed_hypothesis": { "description": "Hipótese do Diagnosis que era a causa de fato; null se nenhuma.", "type": ["string", "null"] },
+    "identification_correct": { "type": ["boolean", "null"] },
+    "tried_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item_id", "result", "note"],
+        "additionalProperties": false,
+        "properties": {
+          "item_id": { "$ref": "comum.schema.json#/$defs/id" },
+          "result": { "enum": ["worked", "did_not_work", "not_done"] },
+          "note": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "safety_issue": { "description": "Algo inseguro aconteceu ou faltou um aviso; null se não.", "type": ["string", "null"] },
+    "notes": { "type": ["string", "null"] },
+    "privacy": {
+      "type": "object",
+      "required": ["photo_stored", "personal_data"],
+      "additionalProperties": false,
+      "properties": {
+        "photo_stored": { "const": false },
+        "personal_data": { "const": false }
+      }
+    }
+  }
+}

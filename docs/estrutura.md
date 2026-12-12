@@ -17,6 +17,8 @@ Todo arquivo de `src/` precisa estar no modelo (a montagem recusa arquivo solto)
 | `dados/placas.js` | placas de circuito exportadas do KiCad (contorno, trilhas, pads, DRC) |
 | `dados/componentes.js` | o que é cada peça das placas: `componentePCB(peça)` devolve nome, características, encapsulamento legível e dica de conserto; `CHIPS` tem os números das folhas de dados dos chips usados (o que vale só pelo tamanho da peça sai marcado como "típico") |
 | `dados/firmware.js` | código de cada projeto (aba Código) |
+| `dados/tesauro.js` | grupos de termos de oficina que valem o mesmo na busca ("treme" = "vibração") |
+| `pipeline/indice.js` | índice de busca: trechos das máquinas (e dos manuais, na página local), BM25 + vetor de hashing + tesauro, `buscar(texto, opções)` (ver [indice.md](indice.md)) |
 | `pipeline/grafo-montagem.js` | `grafoMontagem(máquina, escolhas)`: converte os dados da máquina e a vista explodida no contrato AssemblyGraph (ver [contratos.md](contratos.md)) |
 | `interface/` | estado, figura animada, abas, painel lateral, diagrama, lista de peças, dinâmica, eventos; `peca-imagem.js` desenha só a peça escolhida na ficha (a do desenho 3D, no ângulo atual; a da placa, vista de cima com os pinos numerados) |
 

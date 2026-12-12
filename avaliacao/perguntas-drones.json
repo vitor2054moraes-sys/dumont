@@ -1,0 +1,406 @@
+{
+ "version": "0.1.0",
+ "k": 5,
+ "descricao": "Perguntas sobre os drones do Atlas com o trecho que deve aparecer. base = escritas à mão; leigo = paráfrase em linguagem do dia a dia (sugerida pelo Ollama local e conferida uma a uma).",
+ "minimo": {
+  "base": {
+   "recall": 0.95,
+   "mrr": 0.88
+  },
+  "leigo": {
+   "recall": 0.75,
+   "mrr": 0.65
+  }
+ },
+ "perguntas": [
+  {
+   "id": "q01",
+   "conjunto": "base",
+   "pergunta": "Meu F450 fica girando sozinho no modo Loiter",
+   "esperados": [
+    "atlas:f450/falhas/4-1",
+    "atlas:f450/especialista/4"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q02",
+   "conjunto": "base",
+   "pergunta": "O drone sobe sozinho e vibra muito",
+   "esperados": [
+    "atlas:f450/falhas/4-2"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q03",
+   "conjunto": "base",
+   "pergunta": "O ESC do drone FPV queimou depois de um pico de tensão",
+   "esperados": [
+    "atlas:fpv/falhas/5-2",
+    "atlas:fpv/parts/cap"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q04",
+   "conjunto": "base",
+   "pergunta": "Posso usar um ESC de 35 A 2-4S com bateria 6S?",
+   "esperados": [
+    "atlas:fpv/compat/esc-3"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q05",
+   "conjunto": "base",
+   "pergunta": "Qual capacitor colocar na entrada do ESC?",
+   "esperados": [
+    "atlas:fpv/parts/cap"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q06",
+   "conjunto": "base",
+   "pergunta": "O parafuso do motor está encostando nas bobinas",
+   "esperados": [
+    "atlas:fpv/falhas/5-3"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q07",
+   "conjunto": "base",
+   "pergunta": "Os motores do micro drone estão perdendo força com o tempo",
+   "esperados": [
+    "atlas:microdrone/falhas/5-1"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q08",
+   "conjunto": "base",
+   "pergunta": "O ESP32 reinicia quando acelero os motores",
+   "esperados": [
+    "atlas:microdrone/especialista/4"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q09",
+   "conjunto": "base",
+   "pergunta": "Como calibrar a bússola do F450?",
+   "esperados": [
+    "atlas:f450/especialista/2"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q10",
+   "conjunto": "base",
+   "pergunta": "Como testar os motores sem hélice no F450?",
+   "esperados": [
+    "atlas:f450/passos/4"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q11",
+   "conjunto": "base",
+   "pergunta": "Qual cabo liga a bateria ao módulo de energia no F450?",
+   "esperados": [
+    "atlas:f450/ligacoes/1"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q12",
+   "conjunto": "base",
+   "pergunta": "Qual o processador da Pixhawk 6C?",
+   "esperados": [
+    "atlas:f450/parts/fc"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q13",
+   "conjunto": "base",
+   "pergunta": "Quanto tempo o F450 voa com a bateria de 5000 mAh?",
+   "esperados": [
+    "atlas:f450/parts/bat"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q14",
+   "conjunto": "base",
+   "pergunta": "Servo com folga faz o avião oscilar?",
+   "esperados": [
+    "atlas:asa/falhas/4-1"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q15",
+   "conjunto": "base",
+   "pergunta": "Onde fica o centro de gravidade da asa?",
+   "esperados": [
+    "atlas:asa/especialista/3"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q16",
+   "conjunto": "base",
+   "pergunta": "Precisa cadastrar o drone na ANAC?",
+   "esperados": [
+    "atlas:fpv/especialista/4"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q17",
+   "conjunto": "base",
+   "pergunta": "Hélice desbalanceada fazendo o GPS vibrar",
+   "esperados": [
+    "atlas:asa/falhas/4-2"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q18",
+   "conjunto": "base",
+   "pergunta": "Bateria 4S no F450 com motor feito para 3S",
+   "esperados": [
+    "atlas:f450/compat/bat-2"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q19",
+   "conjunto": "base",
+   "pergunta": "Motor 2306 2450KV aguenta 6S?",
+   "esperados": [
+    "atlas:fpv/compat/mot-3-3"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q20",
+   "conjunto": "base",
+   "pergunta": "Qual a tensão mínima da bateria 1S em voo?",
+   "esperados": [
+    "atlas:microdrone/parts/bat"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q21",
+   "conjunto": "base",
+   "pergunta": "MOSFET esquentando no micro drone",
+   "esperados": [
+    "atlas:microdrone/compat/drv-2",
+    "atlas:microdrone/compat/mot-3"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q22",
+   "conjunto": "base",
+   "pergunta": "Qual protocolo do receptor ExpressLRS?",
+   "esperados": [
+    "atlas:fpv/parts/rx"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "model": "fpv"
+   }
+  },
+  {
+   "id": "q23",
+   "conjunto": "base",
+   "pergunta": "Como gravar o firmware do micro drone?",
+   "esperados": [
+    "atlas:microdrone/passos/3"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q24",
+   "conjunto": "base",
+   "pergunta": "Quando colocar as hélices no drone FPV?",
+   "esperados": [
+    "atlas:fpv/passos/5"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "q25",
+   "conjunto": "base",
+   "pergunta": "Por que usar motor coreless e não brushless?",
+   "esperados": [
+    "atlas:microdrone/especialista/2"
+   ],
+   "origem": "escrita à mão"
+  },
+  {
+   "id": "l03",
+   "conjunto": "leigo",
+   "pergunta": "Quando um drone de vídeo (FPV) queima depois de um aumento de tensão?",
+   "esperados": [
+    "atlas:fpv/falhas/5-2",
+    "atlas:fpv/parts/cap"
+   ],
+   "origem": "paráfrase de q03 pelo llama3.2, conferida"
+  },
+  {
+   "id": "l05",
+   "conjunto": "leigo",
+   "pergunta": "Qual tipo de capacitor é recomendado para colocar na entrada do ESC (Eletrônico de Controle de Velocidade)?",
+   "esperados": [
+    "atlas:fpv/parts/cap"
+   ],
+   "origem": "paráfrase de q05 pelo llama3.2, conferida"
+  },
+  {
+   "id": "l06",
+   "conjunto": "leigo",
+   "pergunta": "O parafuso do motor está colado nas bobinas.",
+   "esperados": [
+    "atlas:fpv/falhas/5-3"
+   ],
+   "origem": "paráfrase de q06 pelo llama3.2, conferida"
+  },
+  {
+   "id": "l07",
+   "conjunto": "leigo",
+   "pergunta": "Meu micro drone está perdendo potência ao longo do tempo, o que pode estar acontecendo?",
+   "esperados": [
+    "atlas:microdrone/falhas/5-1"
+   ],
+   "origem": "paráfrase de q07 pelo llama3.2, conferida"
+  },
+  {
+   "id": "l08",
+   "conjunto": "leigo",
+   "pergunta": "O que acontece quando eu acelero os motores com um drone e ele começa a reiniciar?",
+   "esperados": [
+    "atlas:microdrone/especialista/4"
+   ],
+   "origem": "paráfrase de q08 pelo llama3.2, conferida"
+  },
+  {
+   "id": "l11",
+   "conjunto": "leigo",
+   "pergunta": "Qual tipo de cabo é usado para conectar a bateria ao módulo de energia no F450?",
+   "esperados": [
+    "atlas:f450/ligacoes/1"
+   ],
+   "origem": "paráfrase de q11 pelo llama3.2, conferida"
+  },
+  {
+   "id": "l12",
+   "conjunto": "leigo",
+   "pergunta": "Qual processador é usado no drone Pixhawk 6C?",
+   "esperados": [
+    "atlas:f450/parts/fc"
+   ],
+   "origem": "paráfrase de q12 pelo llama3.2, conferida"
+  },
+  {
+   "id": "l13",
+   "conjunto": "leigo",
+   "pergunta": "Quanto tempo o drone F450 consegue voar com uma bateria de 5000 mAh?",
+   "esperados": [
+    "atlas:f450/parts/bat"
+   ],
+   "origem": "paráfrase de q13 pelo llama3.2, conferida"
+  },
+  {
+   "id": "l14",
+   "conjunto": "leigo",
+   "pergunta": "Quando um drone tem um servo com folga, ele faz o avião oscilar?",
+   "esperados": [
+    "atlas:asa/falhas/4-1"
+   ],
+   "origem": "paráfrase de q14 pelo llama3.2, conferida"
+  },
+  {
+   "id": "l16",
+   "conjunto": "leigo",
+   "pergunta": "Precisa registrar o drone com a ANAC?",
+   "esperados": [
+    "atlas:fpv/especialista/4"
+   ],
+   "origem": "paráfrase de q16 pelo llama3.2, conferida"
+  },
+  {
+   "id": "l21",
+   "conjunto": "leigo",
+   "pergunta": "Como posso evitar que o MOSFET do meu micro drone esquente demais?",
+   "esperados": [
+    "atlas:microdrone/compat/drv-2",
+    "atlas:microdrone/compat/mot-3"
+   ],
+   "origem": "paráfrase de q21 pelo llama3.2, conferida"
+  },
+  {
+   "id": "l24",
+   "conjunto": "leigo",
+   "pergunta": "Quando posso colocar as hélices no meu drone FPV?",
+   "esperados": [
+    "atlas:fpv/passos/5"
+   ],
+   "origem": "paráfrase de q24 pelo llama3.2, conferida"
+  }
+ ],
+ "recusadas_do_ollama": {
+  "q01": "curva fechada não é girar no lugar",
+  "q02": "vibrar virou barulho",
+  "q04": "6S virou 6V",
+  "q09": "igual à original",
+  "q10": "igual à original",
+  "q15": "centro de gravidade virou ponto mais leve",
+  "q17": "vibrar virou ruído",
+  "q18": "pergunta sem sentido",
+  "q19": "6S virou 6V",
+  "q20": "perdeu o 1S",
+  "q22": "mudou a pergunta",
+  "q23": "gravar virou backup",
+  "q25": "por que virou quem usa"
+ },
+ "linha_de_base": {
+  "data": "2026-12-12",
+  "indice": "0.1.0",
+  "base": {
+   "bm25": [
+    1.0,
+    0.94
+   ],
+   "vetor": [
+    0.98,
+    0.86
+   ],
+   "hibrido": [
+    0.98,
+    0.913
+   ]
+  },
+  "leigo": {
+   "bm25": [
+    0.833,
+    0.75
+   ],
+   "vetor": [
+    0.792,
+    0.681
+   ],
+   "hibrido": [
+    0.792,
+    0.708
+   ]
+  },
+  "nota": "recall@5 e MRR; o mínimo fica um pouco abaixo da linha de base para pegar regressão sem travar por ruído"
+ }
+}

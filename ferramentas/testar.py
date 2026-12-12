@@ -15,6 +15,8 @@ Uso:
     python ferramentas/testar.py --maquinas pmsm,bldc    só algumas
     python ferramentas/testar.py --maquinas f450 --grafos
         também grava o AssemblyGraph de cada máquina testada em .tmp/grafos/<id>.json
+    python ferramentas/testar.py --so-indice
+        só o índice de busca: confere o contrato, roda as perguntas de avaliacao/ e grava .tmp/indice.json
     python ferramentas/testar.py --fotos pmsm/desenho/corte,bldc/dinamica
         também salva capturas em .tmp/fotos/ (id/seção[/vista[/azimute_elevação]],
         vista: montado, explodido, corte, camadas)
@@ -42,6 +44,9 @@ RAIZ = Path(__file__).resolve().parent.parent
 PAGINA = RAIZ / "index.html"
 FOTOS = RAIZ / ".tmp" / "fotos"
 GRAFOS = RAIZ / ".tmp" / "grafos"
+INDICE_TMP = RAIZ / ".tmp" / "indice.json"
+AVALIACAO = RAIZ / "avaliacao" / "perguntas-drones.json"
+MODOS = ("bm25", "vetor", "hibrido")
 EDGE = [
     os.environ.get("ATLAS_EDGE", ""),
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
@@ -105,9 +110,10 @@ ROTEIRO = r"""
     res[m.id] = r;
   }
   pega("projetos", () => setSec("projetos"));
+  __INDICE_JS__
   const pre = document.createElement("pre");
   pre.id = "resultado-teste";
-  pre.textContent = JSON.stringify({ erros, res, total: MACHINES.length });
+  pre.textContent = JSON.stringify({ erros, res, total: MACHINES.length, indice, busca });
   document.body.appendChild(pre);
 })();
 </script>
@@ -124,6 +130,104 @@ FOTO = r"""
 </script>
 """
 VISTAS_FOTO = ("", "montado", "explodido", "corte", "camadas")
+
+# índice de busca: exporta e roda cada pergunta da avaliação nos três modos (vale para o teste completo e o rápido)
+INDICE_JS = r"""let indice = null, busca = null;
+  pega("índice de busca", () => {
+    indice = indiceExportado();
+    const ps = __PERGUNTAS__;
+    busca = ps.perguntas.map((q) => ({ id: q.id, modos: Object.fromEntries(["bm25", "vetor", "hibrido"].map((md) =>
+      [md, buscar(q.pergunta, { colecao: q.colecao || null, filtros: q.filtros || {}, k: ps.k, modo: md }).map((r) => r.id)])) }));
+  });"""
+ROTEIRO_INDICE = r"""
+<script>
+(() => {
+  const erros = [];
+  addEventListener("error", (e) => erros.push(`janela: ${e.message}`));
+  const pega = (onde, fn) => { try { fn(); } catch (e) { erros.push(`${onde}: ${(e && e.stack) || e}`.slice(0, 600)); } };
+  __INDICE_JS__
+  const pre = document.createElement("pre");
+  pre.id = "resultado-teste";
+  pre.textContent = JSON.stringify({ erros, res: {}, total: MACHINES.length, indice, busca });
+  document.body.appendChild(pre);
+})();
+</script>
+"""
+
+
+def perguntas() -> dict:
+    if AVALIACAO.is_file():
+        return json.loads(AVALIACAO.read_text(encoding="utf-8"))
+    return {"k": 5, "minimo": {"recall": 0, "mrr": 0}, "perguntas": []}
+
+
+def com_indice(roteiro: str) -> str:
+    return roteiro.replace("__INDICE_JS__", INDICE_JS.replace("__PERGUNTAS__", json.dumps(perguntas(), ensure_ascii=False)))
+
+
+def relatorio_indice(dados: dict, privado_ok: bool = False) -> int:
+    """Confere o índice exportado e mede a busca nas perguntas da avaliação. Devolve o número de falhas."""
+    ind, busca, ps = dados.get("indice"), dados.get("busca"), perguntas()
+    if not ind:
+        print("  ÍNDICE não exportado")
+        return 1
+    INDICE_TMP.parent.mkdir(parents=True, exist_ok=True)
+    INDICE_TMP.write_text(json.dumps(ind, ensure_ascii=False, indent=1), encoding="utf-8")
+    INDICE_TMP.with_name("busca.json").write_text(json.dumps(busca, ensure_ascii=False, indent=1), encoding="utf-8")
+    falhas = [f"índice: {e}" for e in contratos.validar(ind)][:12]
+    if ind["built_from"]["private_chunks"] and not privado_ok:
+        falhas.append("índice: a página pública tem trechos de manual (privados)")
+    ids = {t["id"] for c in ind["collections"].values() for t in c}
+    for q in ps["perguntas"]:
+        for e in q["esperados"]:
+            if e not in ids:
+                falhas.append(f"avaliação {q['id']}: o trecho esperado {e!r} não existe no índice")
+    col = ind["collections"]
+    print(f"Índice {ind['version']}: {len(col['documentos'])} documentos e {len(col['falhas'])} falhas de "
+          f"{', '.join(ind['built_from']['atlas_machines'])}; {ind['built_from']['private_chunks']} trecho(s) privado(s).")
+    if busca and ps["perguntas"]:
+        k, por_id = ps["k"], {b["id"]: b["modos"] for b in busca}
+        conjuntos = sorted({q["conjunto"] for q in ps["perguntas"]})
+        quantas = {c: sum(q["conjunto"] == c for q in ps["perguntas"]) for c in conjuntos}
+        print(f"  {'modo':<8}" + "".join(f"  {f'{c} ({quantas[c]})':<22}" for c in conjuntos))
+        print(f"  {'':<8}" + "".join(f"  {'recall@' + str(k):<10} {'MRR':<11}" for _ in conjuntos))
+        medidas = {}
+        for md in MODOS:
+            linha = f"  {md:<8}"
+            for c in conjuntos:
+                qs = [q for q in ps["perguntas"] if q["conjunto"] == c]
+                rec = sum(len(set(por_id[q["id"]][md][:k]) & set(q["esperados"])) / len(q["esperados"]) for q in qs) / len(qs)
+                mrr = sum(next((1 / (i + 1) for i, x in enumerate(por_id[q["id"]][md][:k]) if x in q["esperados"]), 0) for q in qs) / len(qs)
+                medidas[(c, md)] = (rec, mrr)
+                linha += f"  {rec:<10.3f} {mrr:<11.3f}"
+            print(linha)
+        for c in conjuntos:
+            minimo = ps["minimo"].get(c, {"recall": 0, "mrr": 0})
+            r, m = medidas[(c, "hibrido")]
+            if r < minimo["recall"] or m < minimo["mrr"]:
+                falhas.append(f"avaliação ({c}): híbrido abaixo do mínimo (recall {r:.3f} < {minimo['recall']} ou MRR {m:.3f} < {minimo['mrr']})")
+        erradas = [q["id"] for q in ps["perguntas"] if not set(por_id[q["id"]]["hibrido"][:k]) & set(q["esperados"])]
+        if erradas:
+            print(f"  sem acerto no top-{k} (híbrido): {', '.join(erradas)}")
+    for f in falhas:
+        print(f"  {f}")
+    return len(falhas)
+
+
+def so_indice() -> int:
+    with tempfile.TemporaryDirectory(prefix="atlas-indice-") as t:
+        tmp = Path(t)
+        pag = pagina_com(tmp, "indice.html", com_indice(ROTEIRO_INDICE))
+        r = rodar_edge(["--dump-dom", pag.as_uri()], tmp / "perfil")
+    m = re.search(r'<pre id="resultado-teste">(.*?)</pre>', r.stdout, re.S)
+    if not m:
+        print("O roteiro do índice não terminou.")
+        print(sintaxe() or r.stderr[-2000:])
+        return 1
+    dados = json.loads(html.unescape(m.group(1)))
+    for e in dados["erros"]:
+        print(f"  ERRO {e}")
+    return len(dados["erros"]) + relatorio_indice(dados) and 1
 
 
 def edge() -> str:
@@ -168,7 +272,7 @@ def sintaxe() -> str:
 def testar(filtro: list[str], grafos: bool = False) -> int:
     with tempfile.TemporaryDirectory(prefix="atlas-teste-") as t:
         tmp = Path(t)
-        pag = pagina_com(tmp, "teste.html", ROTEIRO.replace("__FILTRO__", json.dumps(filtro)))
+        pag = pagina_com(tmp, "teste.html", com_indice(ROTEIRO.replace("__FILTRO__", json.dumps(filtro))))
         r = rodar_edge(["--dump-dom", pag.as_uri()], tmp / "perfil")
     m = re.search(r'<pre id="resultado-teste">(.*?)</pre>', r.stdout, re.S)
     if not m:
@@ -200,11 +304,18 @@ def testar(filtro: list[str], grafos: bool = False) -> int:
     for e in dados["erros"][:30]:
         print(f"  ERRO {e}")
     cadeia = contratos.conferir_exemplos(dados["res"].get("f450", {}).get("grafo"))
+    n_fb, falhas_fb = contratos.conferir_feedback()
+    cadeia += falhas_fb
     for e in cadeia:
         print(f"  CONTRATO {e}")
     falhas += len(cadeia)
+    falhas += relatorio_indice(dados)
+    import indexar  # aqui, porque o indexar usa este módulo
+    print("Manuais locais (caminho privado, com um manual de mentira):")
+    falhas += indexar.autoteste()
     print(f"Contratos: {len(contratos.exemplos())} exemplos e {len(contratos.QUEBRADOS)} variações quebradas"
-          f"{' + cadeia com o grafo do F450' if 'f450' in dados['res'] else ''}; {len(cadeia)} falha(s).")
+          f"{' + cadeia com o grafo do F450' if 'f450' in dados['res'] else ''}, {n_fb} registro(s) de feedback;"
+          f" {len(cadeia)} falha(s).")
     print(f"{len(dados['res'])} de {dados['total']} máquinas testadas; {falhas} falha(s).")
     return 1 if falhas else 0
 
@@ -244,9 +355,12 @@ def main() -> int:
     ap.add_argument("--grande", action="store_true", help="nas capturas, a figura ocupa a janela inteira")
     ap.add_argument("--so-fotos", action="store_true", help="só tira as capturas, sem rodar o teste")
     ap.add_argument("--grafos", action="store_true", help="grava o AssemblyGraph de cada máquina em .tmp/grafos/")
+    ap.add_argument("--so-indice", action="store_true", help="só o índice de busca e a avaliação (rápido)")
     args = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if args.so_indice:
+        return so_indice()
     codigo = 0 if args.so_fotos else testar([x for x in args.maquinas.split(",") if x], args.grafos)
     if args.fotos:
         codigo = fotos([x for x in args.fotos.split(",") if x], args.grande) or codigo

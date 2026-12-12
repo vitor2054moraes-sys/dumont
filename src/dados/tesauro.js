@@ -1,0 +1,33 @@
+// ------------------------------------------------------------------ tesauro de oficina (busca do índice)
+// Cada grupo reúne termos que valem o mesmo numa consulta: quem pergunta "drone treme" acha o trecho que diz
+// "vibração". Na consulta, o termo digitado pesa 1 e os outros do grupo pesam 0,5. Os termos passam pela mesma
+// normalização da busca (minúsculas, sem acento, sem plural).
+// Origem: escrito à mão. Onde aparece "llama3.2:", aqueles termos foram sugeridos pelo Ollama local
+// (ferramentas/ollama.py sinonimos) e conferidos um a um; o que ele sugeriu errado ficou de fora.
+const TESAURO = [
+  ["hélice", "prop", "propeller", "pá"],
+  ["bateria", "lipo", "pack"],
+  ["esc", "variador", "controlador de velocidade"],
+  ["bússola", "compass", "magnetômetro"],
+  ["controladora", "pixhawk", "placa de voo"],
+  ["receptor", "rx", "rádio"],
+  ["chassi", "frame", "quadro"],
+  ["gira", "girando", "rodando", "guinada", "yaw"],
+  ["vibração", "vibra", "treme", "tremendo", "oscila", "oscilação", "chacoalha"],
+  ["esquenta", "aquece", "quente", "superaquece", "temperatura", "calor",
+    "esquentando", "aquecendo", "aquecimento", "aquecido"],            // llama3.2: aquecendo, aquecimento, aquecido
+  ["queima", "queimou", "queimado", "torrou"],
+  ["solto", "frouxo", "folga", "bambo"],
+  ["trincada", "rachada", "quebrada"],
+  ["sobe", "subindo", "subir"],
+  ["cai", "caindo", "queda"],
+  ["fio", "cabo", "fiação"],
+  ["solda", "soldar", "soldado"],
+  ["calibrar", "calibração", "calibre", "calibrado", "ajustar"],      // llama3.2: ajustar
+  ["reinicia", "reiniciar", "reseta", "reset", "reinício", "reboot"], // as do llama3.2 (reaviva, reanima) estavam erradas
+  ["colocar", "coloque", "coloca", "instalar", "fixar"],              // llama3.2: instalar, fixar
+  ["gravar", "grave", "gravação", "flashear"],                        // as do llama3.2 (gravidez, gravidade) estavam erradas
+  ["testar", "teste", "verificar", "conferir", "inspecionar"],        // llama3.2: verificar, inspecionar
+  ["trava", "travou", "travado", "travada", "travamento"],            // llama3.2: travada, travamento
+  ["barulho", "ruído", "barulhento"],                                 // llama3.2: ruído, barulhento
+];

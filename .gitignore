@@ -8,3 +8,6 @@ __pycache__/
 !.env.example
 credentials.json
 token.json
+# manuais de fabricante (direito autoral) e a página local que os leva: só neste computador
+fontes/manuais/
+index-local.html
