@@ -3,7 +3,8 @@
 Abre uma cópia do index.html com um roteiro de teste no fim da página. O roteiro passa
 por cada máquina: as 4 vistas do desenho, 4 ângulos de câmera, todas as seções, os
 5 níveis de profundidade, cada peça e cada peça equivalente (recalculando o modelo e
-rodando a simulação da aba Dinâmica), os extremos dos controles e a miniatura.
+rodando a simulação da aba Dinâmica), os extremos dos controles, a miniatura, o desenho de cada
+peça na ficha e a ficha de cada peça das placas.
 Qualquer exceção, métrica sem número (fora de um caso marcado como "Incompatível")
 ou simulação com valor inválido conta como falha.
 
@@ -50,7 +51,7 @@ ROTEIRO = r"""
   const res = {};
   const invalido = (pts) => !pts.length || pts.some((q) => q.some((v) => !Number.isFinite(v)));
   for (const m of MACHINES.filter((x) => !filtro.length || filtro.includes(x.id))) {
-    const r = { vazias: [], trocas: 0 };
+    const r = { vazias: [], trocas: 0, semDesenho: [], pecasPlaca: 0 };
     pega(`${m.id} abrir`, () => setMachine(m.id, "desenho"));
     for (const [v] of VISTAS) pega(`${m.id} vista ${v}`, () => { setView(v); FIG.t = FIG.target; FIG.measure(); FIG.apply(true); });
     pega(`${m.id} vista montado`, () => { setView("montado"); FIG.t = 0; FIG.apply(true); });
@@ -58,7 +59,12 @@ ROTEIRO = r"""
     for (const [sec] of SECOES) pega(`${m.id} seção ${sec}`, () => setSec(sec));
     pega(`${m.id} profundidade`, () => { setSec("desenho"); for (let d = 1; d <= 5; d++) setDepth(d); });
     for (const p of m.parts) {
-      pega(`${m.id} peça ${p.id}`, () => { selectPart(p.id); selectPart(p.id); });
+      pega(`${m.id} peça ${p.id}`, () => {
+        selectPart(p.id);
+        const f = document.querySelector("#info .peca-img svg");
+        if (!f || !f.getAttribute("viewBox")) r.semDesenho.push(p.id);
+        selectPart(p.id);
+      });
       for (let i = 0; i < p.opts.length; i++) pega(`${m.id} ${p.id}[${i}]`, () => {
         swap(p.id, i); r.trocas++;
         const md = MODEL, comErro = md.W.some((w) => w[0] === "erro");
@@ -72,6 +78,16 @@ ROTEIRO = r"""
       for (const k of ["min", "max"]) { const D = MODEL.dyn; if (invalido(D.run(Object.fromEntries(D.controles.map((c) => [c.id, c[k]]))).pts)) r.vazias.push(`dinâmica com todos os controles no ${k}`); }
     });
     pega(`${m.id} miniatura`, () => { delete THUMBS[m.id]; thumbSvg(m); });
+    if (PCBS[PCB_OF[m.id]]) pega(`${m.id} peças da placa`, () => {
+      setSec("pcb");
+      for (const part of PCBS[PCB_OF[m.id]].parts) {
+        S.pcb.part = part.ref; renderInfo(); r.pecasPlaca++;
+        const card = document.querySelector("#info .card"), h = card && card.querySelector("h3");
+        if (!h || !h.textContent.trim() || /undefined|NaN|null/.test(card.textContent) || !card.querySelector(".pcb-peca"))
+          r.vazias.push(`placa ${part.ref}: ficha sem nome, com valor vazio ou sem desenho`);
+      }
+      S.pcb.part = null; setSec("desenho");
+    });
     res[m.id] = r;
   }
   pega("projetos", () => setSec("projetos"));
@@ -150,7 +166,10 @@ def testar(filtro: list[str]) -> int:
     falhas = len(dados["erros"])
     for mid, info in dados["res"].items():
         estado = "ok" if not info["vazias"] else f"{len(info['vazias'])} problema(s)"
-        print(f"  {mid:<12} {info['trocas']:>3} trocas de peça  {estado}")
+        placa = f", {info['pecasPlaca']:>2} peças da placa" if info.get("pecasPlaca") else ""
+        print(f"  {mid:<12} {info['trocas']:>3} trocas de peça{placa:<22}  {estado}")
+        if info.get("semDesenho"):
+            print(f"      sem desenho próprio na ficha: {', '.join(info['semDesenho'])}")
         for v in info["vazias"][:12]:
             print(f"      - {v}")
         falhas += len(info["vazias"])

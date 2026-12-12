@@ -15,8 +15,9 @@ Todo arquivo de `src/` precisa estar no modelo (a montagem recusa arquivo solto)
 | `modelos/` | cálculos e simulações; `_registro.js` liga o `tipo` da máquina ao modelo; `_motores.js` tem os números complexos, a conversão rpm↔rad/s e a máquina síncrona em eixos dq usada pela relutância e pelo PMSM |
 | `desenhos/` | geometria de cada máquina (`GEO[id]`); `_kit.js` tem o `mkH` e peças reaproveitadas; `_motores.js` (`MOT`) tem as peças de revolução em mm, a meia casca da vista em corte, aletas e o painel de comando; `motor90l.js` desenha a indução e a relutância |
 | `dados/placas.js` | placas de circuito exportadas do KiCad (contorno, trilhas, pads, DRC) |
+| `dados/componentes.js` | o que é cada peça das placas: `componentePCB(peça)` devolve nome, características, encapsulamento legível e dica de conserto; `CHIPS` tem os números das folhas de dados dos chips usados (o que vale só pelo tamanho da peça sai marcado como "típico") |
 | `dados/firmware.js` | código de cada projeto (aba Código) |
-| `interface/` | estado, figura animada, abas, painel lateral, diagrama, lista de peças, dinâmica, eventos |
+| `interface/` | estado, figura animada, abas, painel lateral, diagrama, lista de peças, dinâmica, eventos; `peca-imagem.js` desenha só a peça escolhida na ficha (a do desenho 3D, no ângulo atual; a da placa, vista de cima com os pinos numerados) |
 
 A ordem importa só para constantes (`const`): `MACHINES` antes das máquinas, `GEO` antes dos desenhos, `MODELS`
 depois dos modelos. Funções declaradas com `function` podem ser usadas antes de aparecerem.

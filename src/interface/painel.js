@@ -38,6 +38,7 @@ function renderInfo() {
   }
   if (d < 5) o.push(`<button class="deeper" data-d="${d + 1}">Ir mais fundo: ${NIVEIS[d]} →</button>`);
   $("#info").innerHTML = o.join("");
+  pecaImagem();
 }
 
 function tile(x) { return `<div class="tile"><div class="tv">${num(x.valor, x.dig)}<small>${esc(x.un)}</small></div><div class="tn">${esc(x.nome)}</div></div>`; }
@@ -59,6 +60,7 @@ function partCard(m, id, d) {
   const spec = Object.entries(opt.s || {});
   spec.push(["Massa", opt.m >= 1000 ? `${num(opt.m / 1000, 1)} kg` : `${num(opt.m, opt.m < 1 ? 2 : 1)} g${p.qtd > 1 ? ` (× ${p.qtd} = ${num(opt.m * p.qtd, 1)} g)` : ""}`]);
   o.push(`<table class="spec">${spec.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>`);
+  o.push(`<figure class="peca-img" data-peca="${esc(id)}"></figure>`);
   if (opt.nota) o.push(`<p class="note">${esc(opt.nota)}</p>`);
   const ligs = m.ligacoes.filter((l) => l[0] === id || l[2] === id);
   if (ligs.length) {

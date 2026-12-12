@@ -13,8 +13,12 @@ function pcbInfo(m) {
   if (part) {
     const pads = part.pads.filter((p) => p[9]).sort((a, b) => (+a[9] || 0) - (+b[9] || 0));
     const seen = new Set();
-    o.push(`<section class="card"><div class="card-h"><span>${part.side === "B" ? "verso da placa" : "frente da placa"}</span><button class="x" data-ref="${esc(part.ref)}" aria-label="Fechar">×</button></div><h3>${esc(part.ref)} · ${esc(part.value)}</h3>${part.desc ? `<p>${esc(part.desc)}</p>` : ""}
-      <table class="spec"><tr><th>Encapsulamento</th><td>${esc(part.fp)}</td></tr><tr><th>Posição</th><td>x ${num(part.x, 1)} · y ${num(part.y, 1)} mm · ${num(part.rot, 0)}°</td></tr><tr><th>Altura</th><td>${num(part.h, 1)} mm</td></tr></table>
+    const k = componentePCB(part);
+    const linha = ([n, v, tipico]) => `<tr><th>${esc(n)}</th><td>${esc(v)}${tipico ? ' <small class="tipico">típico</small>' : ""}</td></tr>`;
+    o.push(`<section class="card"><div class="card-h"><span>${part.side === "B" ? "verso da placa" : "frente da placa"}</span><button class="x" data-ref="${esc(part.ref)}" aria-label="Fechar">×</button></div><h3>${esc(k.nome)}</h3><div class="opt-now">${esc(part.ref)} · ${esc(part.value)}${k.fab ? ` · ${esc(k.fab)}` : ""}</div>${part.desc ? `<p>${esc(part.desc)}</p>` : ""}
+      <table class="spec">${k.linhas.map(linha).join("")}${k.enc !== part.fp ? `<tr><th>Encapsulamento</th><td>${esc(k.enc)}</td></tr>` : ""}<tr><th>Montagem</th><td>${esc(k.montagem)}${k.pinos > 1 ? ` · ${k.pinos} terminais` : ""}</td></tr><tr><th>Altura</th><td>${num(part.h, 1)} mm</td></tr><tr><th>Posição</th><td>x ${num(part.x, 1)} · y ${num(part.y, 1)} mm · ${num(part.rot, 0)}°</td></tr><tr><th>Nome no KiCad</th><td class="mono">${esc(part.fp)}</td></tr></table>
+      <figure class="peca-img pcb">${pcbPecaSvg(part)}<figcaption>vista de cima, em escala · ${num(part.box[2], 1)} × ${num(part.box[3], 1)} mm com os pads</figcaption></figure>
+      ${k.dica ? `<p class="note">${esc(k.dica)}</p>` : ""}
       <h4>Pinos e nets</h4><div class="pins">${pads.filter((p) => { const k = p[9] + p[8]; if (seen.has(k)) return false; seen.add(k); return true; }).map((p) => `<button class="netb" data-net="${esc(p[8])}" ${S.pcb.net === p[8] ? 'aria-current="true"' : ""}><b>${esc(p[9])}</b>${esc(p[8] || "—")}</button>`).join("")}</div></section>`);
   }
   if (S.pcb.net) {

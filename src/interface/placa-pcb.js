@@ -45,7 +45,7 @@ function pcb2d(B) {
     const mine = (part.side === "B") === P.baixo;
     const [x0, y0, w, h] = part.box;
     const fs = clamp(Math.min(w, h) * 0.32, 0.55, 1.6);
-    o.push(`<g class="silk${mine ? "" : " other"}" data-ref="${esc(part.ref)}" ${S.pcb.part === part.ref ? "data-sel" : ""}><path d="${polyPath(part.body)}"/><text x="${f2(part.x)}" y="${f2(part.y + fs * 0.35)}" font-size="${f2(fs)}" ${P.baixo ? `transform="translate(${f2(2 * part.x)} 0) scale(-1 1)"` : ""}>${esc(part.ref)}</text></g>`);
+    o.push(`<g class="silk${mine ? "" : " other"}" data-ref="${esc(part.ref)}" ${S.pcb.part === part.ref ? "data-sel" : ""}><title>${esc(part.ref)} · ${esc(componentePCB(part).nome)}</title><path d="${polyPath(part.body)}"/><text x="${f2(part.x)}" y="${f2(part.y + fs * 0.35)}" font-size="${f2(fs)}" ${P.baixo ? `transform="translate(${f2(2 * part.x)} 0) scale(-1 1)"` : ""}>${esc(part.ref)}</text></g>`);
   }
   const vb = `${f2(bx - pad)} ${f2(by - pad)} ${f2(bw + 2 * pad)} ${f2(bh + 2 * pad)}`;
   const flip = P.baixo ? `transform="translate(${f2(2 * bx + bw)} 0) scale(-1 1)"` : "";
@@ -103,7 +103,7 @@ function pcb3dSvg(B) {
     const lay = part.side === "B" ? -2e9 : 0;
     const big = Math.min(part.box[2], part.box[3]);
     const label = part.side === "F" && big > 2.2 ? H.text([(part.x - cx) * U, -(part.y - cy) * U], (z0 + h) * U + 0.5, part.ref, { size: clamp(big * 0.3, 0.6, 2.2) * U, tone: "lo" }) : "";
-    L.push([lay + d, `<g class="pt3${part.side === "B" ? " back" : ""}" data-ref="${esc(part.ref)}" ${S.pcb.part === part.ref ? "data-sel" : ""}>${H.prism(ring(body), z0 * U, h * U, { tone: h > 4 ? "mid" : "hi", convex: body.length <= 6 })}${label}</g>`]);
+    L.push([lay + d, `<g class="pt3${part.side === "B" ? " back" : ""}" data-ref="${esc(part.ref)}" ${S.pcb.part === part.ref ? "data-sel" : ""}><title>${esc(part.ref)} · ${esc(componentePCB(part).nome)}</title>${H.prism(ring(body), z0 * U, h * U, { tone: h > 4 ? "mid" : "hi", convex: body.length <= 6 })}${label}</g>`]);
   }
   L.sort((a, b) => a[0] - b[0]);
   return `<svg class="iso-svg pcb3d-svg${S.pcb.net ? " has-net" : ""}" viewBox="0 0 760 500" role="img" aria-label="Placa ${esc(B.title)} em 3D. Arraste para girar." tabindex="0">${L.map((x) => x[1]).join("")}</svg>`;
