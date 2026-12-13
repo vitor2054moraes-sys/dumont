@@ -114,17 +114,28 @@ Mudou o formato do trecho ou a forma de buscar:
 4. só aceitar se o recall e o MRR não caírem, principalmente no conjunto leigo;
 5. anotar a nova linha de base no arquivo de perguntas.
 
-## Ollama: só tarefa simples, sempre conferida
+## IA de apoio: só tarefa simples, sempre conferida
 
-`ferramentas/ollama.py` usa o modelo local, sem custo e sem internet, para sugerir sinônimos do tesauro e paráfrases
-das perguntas. Ele só sugere:
+Desde 13/12/2026 a IA de apoio é o **Nemotron 3 Ultra** da NVIDIA, pela API hospedada (`ferramentas/nemotron.py`).
+Ele substitui o Ollama local, que saiu do projeto. Vale o mesmo princípio de antes: a IA só sugere, e o Claude
+orquestra e confere.
 
-- a resposta vai para `.tmp/ollama/`;
-- nada entra no projeto sem conferência item por item;
-- a origem fica anotada.
+- A resposta vai para `.tmp/nemotron/`, com os pedidos, o modelo e `conferido: false`.
+- Nada entra no projeto sem conferência item por item, e a origem fica anotada.
+- Cada pedido manda deixar vazio o que o modelo não souber. Sugestão fora do formato (HTML, símbolo, frase longa) é
+  descartada pela própria ferramenta.
+- Só sai dado público do projeto. Antes de cada pedido, o texto passa pelos padrões de e-mail e CPF e pelos termos
+  privados da guarda do git; se algum aparecer, nada é enviado. Manual de fabricante nunca vai.
+- O nome do modelo vem da própria API (`/v1/models`), não de um palpite. A chave fica no `.env` (`NVIDIA_API_KEY`),
+  fora do git, e a ferramenta nunca a imprime.
+- `python ferramentas/nemotron.py --autoteste` confere tudo isso com um servidor de mentira local, sem chave e sem
+  internet. O `testar.py` roda esse autoteste.
 
-Na primeira rodada, o modelo acertou mais ou menos metade e errou feio no resto: "gravar" virou "gravidez", "6S"
-virou "6V". Isso mostra por que a conferência é obrigatória.
+**O que já veio do Ollama** (sinônimos do tesauro marcados com `llama3.2:` e as paráfrases do conjunto leigo) foi
+conferido um a um e fica no projeto, com a origem anotada. Na primeira rodada ele acertou mais ou menos metade e errou
+feio no resto: "gravar" virou "gravidez", "6S" virou "6V".
+
+### Pesquisa de modelos de drone
 
 Em 13/12/2026, o adm pediu para ver se o Ollama consegue pesquisar os drones mais acessíveis (`ollama.py listar`).
 **Não consegue:** ele não tem internet e só repete o que decorou no treino. Os dois modelos (llama3.2 e llama3.1)
@@ -135,4 +146,26 @@ Vitus e Potensic T18, todos antigos ou fora de linha. A busca na web, conferida,
 - Potensic Atom SE e Atom 2;
 - Holy Stone HS175D.
 
-Lista de modelo atual sai de fonte de verdade, nunca do Ollama.
+Lista de modelo atual sai de fonte de verdade, nunca de uma IA. Para a Potensic e a Holy Stone não há manual oficial
+em PDF conhecido, então elas ficam fora do índice. Os manuais da DJI esperam a autorização da DJI (o PDF proíbe
+extrair o texto).
+
+## Glossário inglês→português (em preparo)
+
+A documentação aberta está em inglês e as perguntas vêm em português. Por isso o conjunto `aberto` mede baixo
+(recall@5 0,354). O plano, pedido pelo adm em 13/12/2026 ("coloque uma IA para isso, o Claude orquestra"), tem cinco
+passos:
+
+1. `nemotron.py glossario --mostrar` lista os termos em inglês que mais aparecem nos trechos abertos. São palavras e
+   pares de palavras, fora as palavras vazias e o que o tesauro já tem. Os termos saem da documentação, **nunca das
+   perguntas da avaliação**.
+2. O Nemotron sugere como se diz cada termo em português do Brasil.
+3. O Claude confere cada sugestão. Ficam de fora:
+   - palavra genérica ("way", "good");
+   - nome próprio (Mission Planner, QGroundControl);
+   - tradução duvidosa.
+4. O que passar vira grupo do tesauro (`["hélice", "propeller"]`), com a origem anotada. A busca já soma o termo do
+   outro idioma com peso 0,5, sem código novo, e funciona igual no artifact, na cópia pública e na página local.
+5. A medida tem de subir no conjunto `aberto` sem cair abaixo do mínimo no `base` e no `leigo`.
+
+O passo 2 espera a chave da NVIDIA no `.env`.

@@ -645,6 +645,9 @@ def testar(filtro: list[str], grafos: bool = False) -> int:
     import indexar  # aqui, porque o indexar usa este módulo
     print("Manuais locais (caminho privado, com um manual de mentira):")
     falhas += indexar.autoteste()
+    import nemotron
+    print("Ferramenta do Nemotron (servidor de mentira local, sem chave nem internet):")
+    falhas += nemotron.autoteste()
     print(f"Contratos: {len(contratos.exemplos())} exemplos e {len(contratos.QUEBRADOS)} variações quebradas"
           f"{' + cadeia com o grafo do F450' if 'f450' in dados['res'] else ''}, {n_fb} registro(s) de feedback;"
           f" {len(cadeia)} falha(s).")
