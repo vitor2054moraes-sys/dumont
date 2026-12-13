@@ -105,7 +105,9 @@ def trechos_do_manual(arq: Path) -> list[dict]:
 
 
 def conferir(trechos: list[dict]) -> list[str]:
-    doc = {"contract": "Index", "version": "0.2.0",
+    # a versão vem do próprio contrato, para não descasar quando o índice sobe de versão
+    versao = json.loads((RAIZ / "contratos" / "indice.schema.json").read_text(encoding="utf-8"))["properties"]["version"]["const"]
+    doc = {"contract": "Index", "version": versao,
            "built_from": {"atlas_machines": [], "private_chunks": len(trechos), "open_chunks": 0, "vector_dim": 512},
            "collections": {"documentos": trechos, "falhas": []}}
     return contratos.validar(doc)

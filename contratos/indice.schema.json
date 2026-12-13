@@ -2,13 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "indice.schema.json",
   "title": "Index",
-  "description": "O índice de busca exportado (0.2.0: documentação aberta, ids aberto:): os trechos das duas coleções com os metadados. Os vetores não vão aqui: são recalculados dos textos (hashing determinístico). Mudou o schema, sobe a versão, regenera e roda a avaliação de novo.",
+  "description": "O índice de busca exportado (0.2.0: documentação aberta, ids aberto:; 0.2.1: tesauro com o glossário inglês→português, mesmo formato de trecho): os trechos das duas coleções com os metadados. Os vetores não vão aqui: são recalculados dos textos (hashing determinístico). Mudou o schema, sobe a versão, regenera e roda a avaliação de novo.",
   "type": "object",
   "required": ["contract", "version", "built_from", "collections"],
   "additionalProperties": false,
   "properties": {
     "contract": { "const": "Index" },
-    "version": { "description": "Versão própria do Index (os outros contratos seguem a de comum.schema.json).", "const": "0.2.0" },
+    "version": { "description": "Versão própria do Index (os outros contratos seguem a de comum.schema.json).", "const": "0.2.1" },
     "built_from": {
       "type": "object",
       "required": ["atlas_machines", "private_chunks", "open_chunks", "vector_dim"],

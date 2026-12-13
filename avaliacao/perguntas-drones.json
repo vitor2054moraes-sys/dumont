@@ -13,8 +13,8 @@
    "mrr": 0.7
   },
   "aberto": {
-   "recall": 0.3,
-   "mrr": 0.35
+   "recall": 0.38,
+   "mrr": 0.4
   }
  },
  "perguntas": [
@@ -461,18 +461,18 @@
  },
  "linha_de_base": {
   "data": "2026-12-13",
-  "indice": "0.2.0",
+  "indice": "0.2.1",
   "aberto": {
    "bm25": [
-    0.354,
-    0.417
+    0.427,
+    0.448
    ],
    "vetor": [
-    0.312,
+    0.344,
     0.375
    ],
    "hibrido": [
-    0.312,
+    0.344,
     0.438
    ]
   },
@@ -483,11 +483,11 @@
    ],
    "vetor": [
     0.94,
-    0.873
+    0.827
    ],
    "hibrido": [
-    1.0,
-    0.893
+    0.98,
+    0.9
    ]
   },
   "leigo": {
@@ -505,21 +505,51 @@
    ]
   },
   "anterior": {
-   "data": "2026-12-12",
-   "indice": "0.1.0",
+   "data": "2026-12-13",
+   "indice": "0.2.0",
+   "aberto": {
+    "bm25": [
+     0.354,
+     0.417
+    ],
+    "vetor": [
+     0.312,
+     0.375
+    ],
+    "hibrido": [
+     0.312,
+     0.438
+    ]
+   },
    "base": {
     "bm25": [
      1.0,
      0.94
+    ],
+    "vetor": [
+     0.94,
+     0.873
+    ],
+    "hibrido": [
+     1.0,
+     0.893
     ]
    },
    "leigo": {
     "bm25": [
-     0.833,
+     0.875,
      0.75
+    ],
+    "vetor": [
+     0.792,
+     0.694
+    ],
+    "hibrido": [
+     0.792,
+     0.708
     ]
    }
   },
-  "nota": "recall@5 e MRR; o mínimo fica um pouco abaixo da linha de base para pegar regressão sem travar por ruído. O conjunto aberto é baixo porque a pergunta é em português e o texto em inglês: só o tesauro faz a ponte."
+  "nota": "recall@5 e MRR; o mínimo fica um pouco abaixo da linha de base para pegar regressão sem travar por ruído. O conjunto aberto é baixo porque a pergunta é em português e o texto em inglês: o tesauro faz a ponte, e na 0.2.1 ganhou o glossário conferido (docs/glossario.md). Na 0.2.1 o modo padrão (bm25) não caiu em nada; nos modos vetor e híbrido o conjunto base caiu um pouco (vetor MRR 0,873 → 0,827; híbrido recall 1,000 → 0,980)."
  }
 }

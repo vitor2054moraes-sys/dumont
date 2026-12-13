@@ -1,4 +1,4 @@
-# Índice de busca (Fase 3, versão 0.2.0)
+# Índice de busca (Fase 3, versão 0.2.1)
 
 O índice é o que a etapa de Diagnóstico vai consultar: trechos de texto com metadados, em duas coleções, e uma busca
 que roda na própria página, sem servidor e sem instalar nada.
@@ -59,7 +59,7 @@ São 37 perguntas, cada uma com o trecho que deve aparecer:
   arquivo. **Este conjunto não serve para ajustar o tesauro nem a busca**, só para medir; senão o número deixa de ser
   honesto.
 
-Linha de base em 12/12/2026, índice 0.1.0 (recall@5 / MRR; a 0.2.0 está no arquivo de perguntas):
+Linha de base em 12/12/2026, índice 0.1.0 (recall@5 / MRR; a 0.2.0 e a 0.2.1 estão no arquivo de perguntas):
 
 | Modo | base | leigo |
 |---|---|---|
@@ -89,7 +89,8 @@ fica no arquivo, um pouco abaixo da linha de base.
 - **Avaliação:** o conjunto `aberto` tem 8 perguntas escritas à mão em português. Ele mede baixo (recall@5 0,354 e
   MRR 0,417 no BM25), porque a única ponte entre as línguas é o tesauro (grupos português ↔ inglês). Base e leigo não
   caíram com os 134 trechos novos; o recall do leigo até subiu, de 0,833 para 0,875. Melhorar a ponte entre as línguas
-  (por exemplo, traduzir a pergunta) fica para depois, medido no mesmo conjunto.
+  (por exemplo, traduzir a pergunta) fica para depois, medido no mesmo conjunto. Na 0.2.1, o glossário conferido
+  (abaixo) subiu o conjunto para recall@5 0,427 e MRR 0,448.
 
 ## Manuais de fabricante: só neste computador
 
@@ -150,22 +151,39 @@ Lista de modelo atual sai de fonte de verdade, nunca de uma IA. Para a Potensic 
 em PDF conhecido, então elas ficam fora do índice. Os manuais da DJI esperam a autorização da DJI (o PDF proíbe
 extrair o texto).
 
-## Glossário inglês→português (em preparo)
+## Glossário inglês→português (0.2.1)
 
-A documentação aberta está em inglês e as perguntas vêm em português. Por isso o conjunto `aberto` mede baixo
-(recall@5 0,354). O plano, pedido pelo adm em 13/12/2026 ("coloque uma IA para isso, o Claude orquestra"), tem cinco
-passos:
+A documentação aberta está em inglês e as perguntas vêm em português. Pedido do adm em 13/12/2026: "coloque uma IA para
+isso, o Claude orquestra". A ponte é um glossário: o Nemotron sugere, o Claude confere e o tesauro usa.
 
-1. `nemotron.py glossario --mostrar` lista os termos em inglês que mais aparecem nos trechos abertos. São palavras e
+1. `nemotron.py glossario --mostrar` lista os 150 termos em inglês que mais aparecem nos trechos abertos. São palavras e
    pares de palavras, fora as palavras vazias e o que o tesauro já tem. Os termos saem da documentação, **nunca das
    perguntas da avaliação**.
-2. O Nemotron sugere como se diz cada termo em português do Brasil.
-3. O Claude confere cada sugestão. Ficam de fora:
-   - palavra genérica ("way", "good");
-   - nome próprio (Mission Planner, QGroundControl);
-   - tradução duvidosa.
-4. O que passar vira grupo do tesauro (`["hélice", "propeller"]`), com a origem anotada. A busca já soma o termo do
-   outro idioma com peso 0,5, sem código novo, e funciona igual no artifact, na cópia pública e na página local.
-5. A medida tem de subir no conjunto `aberto` sem cair abaixo do mínimo no `base` e no `leigo`.
+2. O Nemotron 3 Ultra (`nvidia/nemotron-3-ultra-550b-a55b`) sugeriu como se diz cada termo em português do Brasil.
+   Foram 6 pedidos, em 47 s, com o raciocínio desligado e temperatura 0.
+3. O Claude conferiu termo por termo: **51 de 150 aceitos**. A decisão de cada um, com o motivo, está em
+   [glossario.md](glossario.md). Ficaram de fora:
+   - **par de palavras:** o tesauro desmonta o grupo em palavras soltas, que passam a valer o mesmo, então "battery
+     failsafe" ligaria "bateria" a "failsafe" em toda pergunta;
+   - **palavra genérica:** "time", "good", "value";
+   - **nome próprio ou sigla:** Mission Planner, QGroundControl, GPS;
+   - **o que já estava coberto:** "propellers", "escs";
+   - **tradução ambígua:** "ligar" (conectar ou acionar), "carga" (load ou carga da bateria), "eixo" (axis ou eixo do
+     motor), "controller" (controladora de voo ou ESC);
+   - **tradução errada:** "cabeceira" para heading.
 
-O passo 2 espera a chave da NVIDIA no `.env`.
+   Uma palavra só entra se o Nemotron a sugeriu para algum termo do grupo. O Claude escolhe entre as sugestões e não
+   acrescenta palavra própria.
+4. O que passou virou 37 grupos novos do tesauro. Mais 3 grupos que já existiam ganharam palavras (bússola, calibrar,
+   testar). A origem está anotada em `src/dados/tesauro.js`.
+5. Medida no mesmo índice, recall@5 / MRR, antes e depois:
+
+   | Modo | aberto | base | leigo |
+   |---|---|---|---|
+   | **bm25 (padrão)** | 0,354 / 0,417 → **0,427 / 0,448** | 1,000 / 0,940 → igual | 0,875 / 0,750 → igual |
+   | vetor | 0,312 / 0,375 → 0,344 / 0,375 | 0,940 / 0,873 → 0,940 / 0,827 | igual |
+   | híbrido | 0,312 / 0,438 → 0,344 / 0,438 | 1,000 / 0,893 → 0,980 / 0,900 | igual |
+
+   No modo padrão nada caiu, e a pergunta a03 passou a acertar. Nos modos vetor e híbrido o conjunto base caiu um
+   pouco: as palavras em inglês somadas à pergunta diluem o vetor. O mínimo do `aberto` subiu para 0,38 / 0,40, para
+   pegar uma regressão.

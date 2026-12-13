@@ -7,7 +7,7 @@
 // de ranking (RRF). Todos com filtro por metadados e um tesauro de oficina.
 // O índice é DERIVADO: sai dos dados das máquinas a cada carga da página (e dos trechos privados, se a página local
 // os tiver), nunca é editado à mão. Contrato do trecho: contratos/indice.schema.json.
-const INDICE_VERSAO = "0.2.0";
+const INDICE_VERSAO = "0.2.1";
 const INDICE_DIM = 512;
 const GRUPOS_INDICE = ["Drones"];
 

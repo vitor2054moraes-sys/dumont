@@ -18,7 +18,7 @@ anterior; o Diagnóstico recebe também os sintomas relatados. O Feedback é o r
 | Diagnosis | `diagnosis.schema.json` | Sintomas e hipóteses de causa, cada uma com o teste que confirma ou descarta. |
 | Recommendation | `recommendation.schema.json` | Ações nas trilhas consertar, manter e melhorar, com passos, peças, dificuldade e tempo. |
 | SafetyCheck | `safety-check.schema.json` | Perigos de cada ação e o veredito: `allow`, `warn` ou `block`. Ação bloqueada não aparece. |
-| Index | `indice.schema.json` | Os trechos do índice de busca, com metadados e licença ([indice.md](indice.md)). Versão própria: 0.2.0 (documentação aberta, ids `aberto:`, `attribution`). |
+| Index | `indice.schema.json` | Os trechos do índice de busca, com metadados e licença ([indice.md](indice.md)). Versão própria: 0.2.1 (documentação aberta, ids `aberto:`, `attribution`). |
 | Feedback | `feedback.schema.json` | O que aconteceu depois: resolveu ou não, qual hipótese era a causa, o que funcionou. Os registros ficam em `feedback/`, só no projeto local. |
 
 Os tipos comuns ficam em `comum.schema.json`.
