@@ -17,10 +17,16 @@ Todo arquivo de `src/` precisa estar no modelo (a montagem recusa arquivo solto)
 | `dados/placas.js` | placas de circuito exportadas do KiCad (contorno, trilhas, pads, DRC) |
 | `dados/componentes.js` | o que é cada peça das placas: `componentePCB(peça)` devolve nome, características, encapsulamento legível e dica de conserto; `CHIPS` tem os números das folhas de dados dos chips usados (o que vale só pelo tamanho da peça sai marcado como "típico") |
 | `dados/firmware.js` | código de cada projeto (aba Código) |
-| `dados/tesauro.js` | grupos de termos de oficina que valem o mesmo na busca ("treme" = "vibração") |
+| `dados/tesauro.js` | grupos de termos de oficina que valem o mesmo na busca ("treme" = "vibração"), com pontes português ↔ inglês |
+| `dados/contratos.js` | GERADO por `ferramentas/contratos.py --js`: os schemas dos contratos que a página confere (o teste falha se estiver velho) |
+| `dados/docs-abertos.js` | GERADO por `ferramentas/docs_abertos.py`: trechos da documentação aberta do ArduPilot (CC BY-SA 3.0) e do PX4 (CC BY 4.0), com licença e atribuição (ver [indice.md](indice.md) e `TERCEIROS.md`) |
 | `pipeline/indice.js` | índice de busca: trechos das máquinas (e dos manuais, na página local), BM25 + vetor de hashing + tesauro, `buscar(texto, opções)` (ver [indice.md](indice.md)) |
+| `pipeline/contratos.js` | o validador dos contratos na página: o mesmo subconjunto de JSON Schema e as mesmas regras do `ferramentas/contratos.py` (ver [contratos.md](contratos.md)) |
+| `pipeline/seguranca.js` | checagem de segurança v0: regras determinísticas que bloqueiam ação perigosa antes de ela aparecer (ver [consertar.md](consertar.md)) |
+| `pipeline/limitador.js` | limitador de pedidos ao Claude (janela + espera que dobra a cada falha), a lógica do kit-seguranca copiada |
+| `pipeline/consertar.js` | Fase 4: identificação pela foto, diagnóstico e recomendação a partir do rascunho do Claude, montados e conferidos pela página |
 | `pipeline/grafo-montagem.js` | `grafoMontagem(máquina, escolhas)`: converte os dados da máquina e a vista explodida no contrato AssemblyGraph (ver [contratos.md](contratos.md)) |
-| `interface/` | estado, figura animada, abas, painel lateral, diagrama, lista de peças, dinâmica, eventos; `peca-imagem.js` desenha só a peça escolhida na ficha (a do desenho 3D, no ângulo atual; a da placa, vista de cima com os pinos numerados) |
+| `interface/` | estado, figura animada, abas, painel lateral, diagrama, lista de peças, dinâmica, seção Consertar (`consertar.js`: foto sem EXIF, relato, resultado conferido), eventos; `peca-imagem.js` desenha só a peça escolhida na ficha (a do desenho 3D, no ângulo atual; a da placa, vista de cima com os pinos numerados) |
 
 A ordem importa só para constantes (`const`): `MACHINES` antes das máquinas, `GEO` antes dos desenhos, `MODELS`
 depois dos modelos. Funções declaradas com `function` podem ser usadas antes de aparecerem.

@@ -9,6 +9,9 @@ Tarefas:
       formas e sinônimos de oficina de cada palavra (para o tesauro da busca)
   python ferramentas/ollama.py parafrasear avaliacao/perguntas-drones.json
       cada pergunta "base" reescrita como alguém leigo escreveria (para o conjunto "leigo" da avaliação)
+  python ferramentas/ollama.py listar "drones baratos para iniciante"
+      uma lista curta (marca e modelo) do que o modelo LEMBRA do treino. Ele não tem internet: a lista pode estar
+      velha ou inventada, e cada item precisa ser conferido numa fonte de verdade antes de qualquer uso
 
 Opções: --modelo (padrão llama3.2), --semente (padrão 7). Temperatura 0: a mesma entrada dá a mesma sugestão.
 """
@@ -17,6 +20,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -27,9 +31,9 @@ SAIDA = RAIZ / ".tmp" / "ollama"
 URL = "http://localhost:11434/api/generate"
 
 
-def perguntar(prompt: str, modelo: str, semente: int) -> str:
+def perguntar(prompt: str, modelo: str, semente: int, limite: int = 80) -> str:
     corpo = json.dumps({"model": modelo, "prompt": prompt, "stream": False,
-                        "options": {"temperature": 0, "seed": semente, "num_predict": 80}}).encode()
+                        "options": {"temperature": 0, "seed": semente, "num_predict": limite}}).encode()
     req = urllib.request.Request(URL, data=corpo, headers={"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=300) as r:
@@ -74,9 +78,16 @@ def parafrasear(arquivo: Path, modelo: str, semente: int) -> list[dict]:
     return itens
 
 
+def listar(tema: str, modelo: str, semente: int) -> list[dict]:
+    prompt = (f"Liste até 10 itens sobre: {tema}. Um por linha, só 'Marca Modelo' e o preço aproximado em reais "
+              "entre parênteses, sem explicação. Se não souber o preço, escreva (preço ?).")
+    linhas = [re.sub(r"^(\d+[.)]|[-*•])\s*", "", x.strip()) for x in perguntar(prompt, modelo, semente, 300).splitlines()]
+    return [{"item": x} for x in linhas if len(x) > 2 and not x.endswith(":")][:10]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("tarefa", choices=["sinonimos", "parafrasear"])
+    ap.add_argument("tarefa", choices=["sinonimos", "parafrasear", "listar"])
     ap.add_argument("entrada", nargs="+", help="palavras (sinonimos) ou o arquivo de perguntas (parafrasear)")
     ap.add_argument("--modelo", default="llama3.2")
     ap.add_argument("--semente", type=int, default=7)
@@ -87,6 +98,10 @@ def main() -> int:
         itens = sinonimos(a.entrada, a.modelo, a.semente)
         for it in itens:
             print(f"  {it['palavra']}: {', '.join(it['sugestao'])}")
+    elif a.tarefa == "listar":
+        itens = listar(" ".join(a.entrada), a.modelo, a.semente)
+        for it in itens:
+            print(f"  {it['item']}")
     else:
         itens = parafrasear(RAIZ / a.entrada[0], a.modelo, a.semente)
         for it in itens:

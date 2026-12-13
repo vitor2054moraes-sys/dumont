@@ -8,7 +8,7 @@ const CAMADAS = {
 const NIVEIS = ["Visão geral", "Sistemas", "Peças", "Engenharia", "Especialista"];
 const SECOES = [
   ["projetos", "Projetos"], ["desenho", "Desenho 3D"], ["ligacoes", "Ligações"], ["pecas", "Peças"],
-  ["dinamica", "Dinâmica"], ["pcb", "Placa PCB"], ["codigo", "Código"],
+  ["dinamica", "Dinâmica"], ["pcb", "Placa PCB"], ["codigo", "Código"], ["consertar", "Consertar"],
 ];
 const VISTAS = [["montado", "Montado"], ["explodido", "Explodido"], ["corte", "Corte"], ["camadas", "Camadas"]];
 const FIG_SECS = ["desenho"];

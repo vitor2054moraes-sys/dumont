@@ -141,9 +141,30 @@ a{color:var(--c-uart)}
 .ch .lg2{font:500 11px var(--anatomy-mono);fill:var(--c-uart)}
 .ch .ref{stroke:var(--anatomy-red);stroke-dasharray:4 4;stroke-width:1}
 .dnotes{font-size:13px;color:var(--anatomy-strong);padding-left:18px}
+.conserto{max-width:780px;margin:0 auto;padding:22px 20px 56px;display:grid;gap:16px;font-size:13.5px;line-height:1.5}
+.cs-intro{margin:0;color:var(--anatomy-muted)}
+.cs-passo{padding:16px;border-radius:10px;background:var(--anatomy-card);box-shadow:0 0 0 1px var(--line)}
+.cs-passo h2{margin:0 0 10px;font:600 11px var(--anatomy-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--anatomy-muted)}
+.cs-passo h2:not(:first-child){margin-top:18px}
+.cs-trilha{margin:14px 0 4px;font-size:13px;color:var(--anatomy-strong)}
+.cs-passo textarea{width:100%;box-sizing:border-box;background:var(--soft);color:var(--anatomy-strong);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font:inherit;resize:vertical}
+.cs-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cs-btn{padding:6px 12px;border-radius:7px;border:1px solid var(--anatomy-mid);color:var(--anatomy-strong);font-size:12.5px;position:relative}
+.cs-btn[data-forte]{background:var(--anatomy-strong);color:var(--anatomy-page);border-color:var(--anatomy-strong)}
+.cs-btn:disabled{opacity:.45;cursor:default}
+.cs-link{padding:2px 8px;font-size:12px}
+.cs-arquivo{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.cs-img{display:block;max-width:100%;max-height:280px;margin:12px 0 0;border-radius:8px;box-shadow:0 0 0 1px var(--line)}
+.cs-lista{margin:6px 0 0;padding-left:20px;display:grid;gap:12px}
+.cs-passos{margin:6px 0;padding-left:20px;display:grid;gap:3px}
+.cs-meta,.cs-rot{font:500 11px var(--anatomy-mono);color:var(--anatomy-muted)}
+.cs-teste,.cs-antes{margin-top:4px;font-size:12.5px}
+.cs-mit{margin-top:3px;font-size:12px;color:var(--anatomy-muted)}
+.cs-bloq{margin-top:4px;font-size:12.5px;padding:6px 8px;border-left:3px solid var(--anatomy-red);background:var(--soft);border-radius:5px}
+.cs-fontes{margin-top:4px;font-size:11.5px;color:var(--anatomy-muted);overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){.pt{transition:none}}
 
-@media (pointer:coarse){.tab,.dp,.sec,.vw,.grp,.orbit button,.proj-chip,.chip,.alt,.lay,.btn,.netb{min-height:44px}.btable select{font-size:16px;min-height:40px}}
+@media (pointer:coarse){.tab,.dp,.sec,.vw,.grp,.orbit button,.proj-chip,.chip,.alt,.lay,.btn,.netb,.cs-btn{min-height:44px}.btable select{font-size:16px;min-height:40px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--c-uart);outline-offset:2px}
 

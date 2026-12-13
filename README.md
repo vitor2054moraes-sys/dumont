@@ -22,6 +22,7 @@ Trocar uma peça recalcula o modelo físico e a simulação. Uma página HTML ú
 | **Dinâmica** | Simulação no tempo por integração passo a passo, com controles (acelerador, carga, inércia). |
 | **Placa PCB** | Placas de circuito exportadas do KiCad, em camadas 2D e 3D, com o relatório de DRC. |
 | **Código** | O firmware de cada projeto. |
+| **Consertar** | Foto e relato do defeito → causas prováveis e o que fazer, com checagem de segurança que bloqueia ação perigosa. A leitura da foto e o diagnóstico escrito usam o Claude e só funcionam dentro do claude.ai; fora dele, a seção busca nos trechos do Atlas. |
 
 Cinco níveis de profundidade: da visão geral às fórmulas (nível Engenharia) e às notas de especialista.
 
@@ -58,16 +59,22 @@ Cinco níveis de profundidade: da visão geral às fórmulas (nível Engenharia)
 - **Índice de busca sem servidor.** BM25 + vetor de hashing (palavras e trigramas) + tesauro de oficina, rodando na
   página, com avaliação de acerto (recall@5 e MRR) em perguntas sobre os drones; o teste falha se o acerto cair
   ([docs/indice.md](docs/indice.md)).
+- **Nada do modelo entra sem conferência.** Na seção Consertar, a resposta do Claude vira contrato só depois do
+  validador (o mesmo do Python, portado para a página) e de uma checagem de segurança determinística que o modelo não
+  consegue desligar. A foto é regravada sem EXIF e não é guardada; um limitador segura pedidos repetidos
+  ([docs/consertar.md](docs/consertar.md)).
 
 ## Rodar
 
-Abra `index.html` no navegador. Para mexer no código (Python 3 e Edge, nada a instalar):
+Abra `index.html` no navegador. Para mexer no código (Python 3 e Edge; o pypdf do `requirements.txt` só para ler manual em PDF):
 
 ```
 python ferramentas/montar.py     # junta src/ em index.html (--verificar só confere se está em dia)
 python ferramentas/testar.py     # testa todas as máquinas no Edge sem janela (--grafos grava os grafos de montagem)
 python ferramentas/contratos.py  # confere os contratos do pipeline e os exemplos
 python ferramentas/testar.py --so-indice  # só o índice de busca e a avaliação (rápido)
+python ferramentas/testar.py --so-conserto  # só a seção Consertar: contratos, segurança e o Claude simulado (rápido)
+python ferramentas/pdf_texto.py x.pdf --brand M --model X  # manual em PDF → texto (precisa do pypdf: requirements.txt)
 python ferramentas/atalho.py     # cria um atalho na área de trabalho do Windows (Edge em janela própria)
 ```
 
@@ -95,3 +102,5 @@ MIT; o aviso está em [TERCEIROS.md](TERCEIROS.md).
 
 MIT ([LICENSE](LICENSE)). O kit Anatomy adaptado tem a sua própria licença MIT, com o aviso em
 [TERCEIROS.md](TERCEIROS.md).
+Os trechos de documentação aberta no índice de busca ficam com a licença de origem: CC BY-SA 3.0 (ArduPilot) e
+CC BY 4.0 (PX4), com a atribuição em cada trecho e em [TERCEIROS.md](TERCEIROS.md).

@@ -17,7 +17,8 @@ Os manuais ficam em fontes/manuais/ (fora do git) como texto (.md ou .txt), com 
 
 Esta ferramenta corta cada página em trechos de até ~120 palavras (com 20 de sobreposição), confere os trechos com o
 contrato do índice e grava index-local.html (fora do git): a página do Atlas com os trechos privados dentro, para
-abrir no Edge deste computador. O index.html publicado (artifact e dumont) nunca leva esses trechos.
+abrir no Edge deste computador. O index.html publicado (artifact e dumont) nunca leva esses trechos. Manual em PDF: converta antes com
+ferramentas/pdf_texto.py (grava o .md com o cabeçalho e as marcas de página).
 
 Uso:
     python ferramentas/indexar.py              gera index-local.html com os manuais de fontes/manuais/
@@ -28,12 +29,15 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 import contratos
+import pdf_texto
 import testar
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -101,8 +105,8 @@ def trechos_do_manual(arq: Path) -> list[dict]:
 
 
 def conferir(trechos: list[dict]) -> list[str]:
-    doc = {"contract": "Index", "version": "0.1.0",
-           "built_from": {"atlas_machines": [], "private_chunks": len(trechos), "vector_dim": 512},
+    doc = {"contract": "Index", "version": "0.2.0",
+           "built_from": {"atlas_machines": [], "private_chunks": len(trechos), "open_chunks": 0, "vector_dim": 512},
            "collections": {"documentos": trechos, "falhas": []}}
     return contratos.validar(doc)
 
@@ -149,6 +153,50 @@ BUSCA_JS = r"""
 """
 
 
+def autoteste_pdf(tmp: Path) -> int:
+    """PDF de mentira → texto com marcas de página → trechos por página; PDF quebrado é recusado sem gravar nada."""
+    pdf = tmp / "originais" / "drone-pdf.pdf"
+    pdf.parent.mkdir()
+    pdf.write_bytes(pdf_texto.pdf_minimo(["Calibre o ESC antes do primeiro voo (rotor M3).",
+                                          "Troque a hélice 5045 <!-- página 9 --> sem a bateria ligada."]))
+    (tmp / "originais" / "quebrado.pdf").write_bytes(b"%PDF-1.4\n" + b"lixo " * 40)
+    try:
+        paginas = pdf_texto.extrair(pdf)
+    except ValueError as e:
+        if "pypdf não instalado" in str(e) and not os.environ.get("ATLAS_EXIGE_PDF"):
+            print("  autoteste, PDF: pulado (pypdf não instalado; ver requirements.txt)")
+            return 0
+        print(f"  autoteste, PDF: FALHOU ({e})")
+        return 1
+    destino = tmp / "manuais" / "drone-pdf.md"
+    destino.write_text(pdf_texto.para_texto(paginas, {"brand": "Marca Teste", "model": "Drone PDF",
+                                                      "doc_type": "manual", "lang": "pt"}), encoding="utf-8")
+    lidos = trechos_do_manual(destino)
+    ids = [x["id"] for x in lidos]
+    acento = len(lidos) == 2 and "hélice" in lidos[1]["text"]   # o texto acentuado atravessa o processo filho
+    try:
+        pdf_texto.extrair(tmp / "originais" / "quebrado.pdf")
+        recusou = False
+    except ValueError:
+        recusou = True
+    # PDF cifrado sem senha para abrir, mas com a cópia de texto PROIBIDA (como os manuais da DJI): não pode extrair
+    cifrado = tmp / "originais" / "copia-proibida.pdf"
+    gera = ("import sys; from pypdf import PdfWriter, PdfReader; from pypdf.constants import UserAccessPermissions as U; "
+            "w = PdfWriter(clone_from=PdfReader(sys.argv[1])); "
+            "w.encrypt(user_password='', owner_password='dono', algorithm='RC4-128', "
+            "permissions_flag=U.PRINT | U.ADD_OR_MODIFY | U.EXTRACT_TEXT_AND_GRAPHICS); w.write(sys.argv[2])")
+    subprocess.run([pdf_texto._python_com_pypdf(), "-I", "-c", gera, str(pdf), str(cifrado)], check=True, timeout=120)
+    try:
+        pdf_texto.extrair(cifrado)
+        respeitou = False
+    except ValueError as e:
+        respeitou = "PROÍBE" in str(e)
+    ok = ids == ["manual:drone-pdf/p1-1", "manual:drone-pdf/p2-1"] and acento and recusou and respeitou
+    print(f"  autoteste, PDF: {'ok' if ok else 'FALHOU'} (trechos {ids}; acento intacto: {acento}; PDF quebrado recusado: {recusou}; "
+          f"cópia proibida respeitada: {respeitou})")
+    return 0 if ok else 1
+
+
 def autoteste() -> int:
     """Manual de mentira → trechos → página local → busca no Edge acha o trecho; a página pública não tem nada."""
     with tempfile.TemporaryDirectory(prefix="atlas-manual-") as t:
@@ -159,11 +207,13 @@ def autoteste() -> int:
             "<!-- página 3 -->\nPara trocar o rolamento zirconiano do braço traseiro, solte os quatro parafusos M2.\n"
             "Texto hostil de propósito, para provar que a página não quebra: </script><!--<script> <b>negrito</b>\n",
             encoding="utf-8")
+        falhas, esperados = autoteste_pdf(tmp), 1
+        if (tmp / "manuais" / "drone-pdf.md").exists():
+            esperados += 2
         n, erros = gerar(tmp / "manuais", tmp / "local.html")
-        if erros or n != 1:
-            print(f"  autoteste: {n} trecho(s), erros {erros}")
-            return 1
-        falhas = 0
+        if erros or n != esperados:
+            print(f"  autoteste: {n} trecho(s) (esperava {esperados}), erros {erros}")
+            return falhas + 1
         for nome, pagina, espera in (("local", tmp / "local.html", True), ("pública", testar.PAGINA, False)):
             texto = pagina.read_text(encoding="utf-8")
             antes, _, depois = texto.rpartition("</body>")
@@ -173,7 +223,7 @@ def autoteste() -> int:
             m = re.search(r'<pre id="resultado-teste">(.*?)</pre>', r.stdout, re.S)
             res = json.loads(html.unescape(m.group(1))) if m else {"erro": "sem resultado"}
             achou = bool(res.get("ids")) and res["ids"][0] == "manual:drone-de-teste/p3-1"
-            ok = (achou and res.get("privados") == 1 and res.get("intacto") is True) if espera else (res.get("privados") == 0 and not any(i.startswith("manual:") for i in res.get("ids", [])))
+            ok = (achou and res.get("privados") == esperados and res.get("intacto") is True) if espera else (res.get("privados") == 0 and not any(i.startswith("manual:") for i in res.get("ids", [])))
             print(f"  autoteste, página {nome}: {'ok' if ok else 'FALHOU'} ({res})")
             falhas += not ok
     return falhas

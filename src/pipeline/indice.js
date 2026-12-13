@@ -1,11 +1,13 @@
 // ------------------------------------------------------------------ pipeline · índice de busca (Fase 3)
-// Duas coleções: "documentos" (peças, ligações, montagem, notas do nível Especialista; manuais, no projeto local) e
+// Duas coleções: "documentos" (peças, ligações, montagem, notas do nível Especialista; documentação aberta do
+// ArduPilot e do PX4; manuais de fabricante, só no projeto local) e
 // "falhas" (falhas típicas e as incompatibilidades que os modelos apontam ao trocar uma peça).
-// Busca híbrida: BM25 nas palavras (bom para part number) + cosseno num vetor de hashing (palavras e trigramas de
-// letras, 512 posições, com IDF), somados por fusão de ranking (RRF), com filtro por metadados e um tesauro de oficina.
+// Três modos: BM25 nas palavras (o PADRÃO, decisão do adm em 12/12/2026: mediu melhor nos dois conjuntos), cosseno
+// num vetor de hashing (palavras e trigramas de letras, 512 posições, com IDF) e o híbrido, os dois somados por fusão
+// de ranking (RRF). Todos com filtro por metadados e um tesauro de oficina.
 // O índice é DERIVADO: sai dos dados das máquinas a cada carga da página (e dos trechos privados, se a página local
 // os tiver), nunca é editado à mão. Contrato do trecho: contratos/indice.schema.json.
-const INDICE_VERSAO = "0.1.0";
+const INDICE_VERSAO = "0.2.0";
 const INDICE_DIM = 512;
 const GRUPOS_INDICE = ["Drones"];
 
@@ -101,13 +103,29 @@ function trechosAtlas(m) {
   return t;
 }
 
+// ---- documentação aberta (ArduPilot, PX4): src/dados/docs-abertos.js guarda o que se repete uma vez por página;
+// aqui o trecho volta inteiro, com a licença e a atribuição dele (o texto NÃO está sob a MIT do Atlas)
+function trechosAbertos() {
+  if (typeof DOCS_ABERTOS === "undefined") return [];
+  const n = {};
+  return DOCS_ABERTOS.trechos.map(([i, text]) => {
+    const p = DOCS_ABERTOS.paginas[i];
+    n[p.base] = (n[p.base] || 0) + 1;
+    const id = `${p.base}/${n[p.base]}`;
+    return { id, collection: "documentos", brand: p.brand, model: p.model, category: "Drones", components: [],
+      components_source: "manual", doc_type: "open_doc", page: null, source_url: p.url,
+      source: { type: "manual", ref: id, url: p.url }, license: p.license, attribution: p.attribution, lang: "en", text };
+  });
+}
+
 // ---- índice
 let INDICE = null;
 function indiceBusca() {
   if (INDICE) return INDICE;
   const extra = typeof TRECHOS_PRIVADOS !== "undefined" ? TRECHOS_PRIVADOS : [];
+  const abertos = trechosAbertos();
   const maquinas = MACHINES.filter((m) => GRUPOS_INDICE.includes(m.grupo));
-  const trechos = [...maquinas.flatMap(trechosAtlas), ...extra];
+  const trechos = [...maquinas.flatMap(trechosAtlas), ...abertos, ...extra];
   // além do texto, contam as peças e o nome da máquina (ou marca e modelo do manual): "do F450" acha os trechos do F450
   const nomeDe = Object.fromEntries(maquinas.map((m) => [m.id, m.nome]));
   const docs = trechos.map((t) => ({ t, ws: palavras(`${t.text} ${t.components.join(" ")} ${nomeDe[t.model] || t.model || ""} ${t.brand || ""}`) }));
@@ -127,7 +145,7 @@ function indiceBusca() {
     return v;
   };
   docs.forEach((d, i) => { d.v = vetorDe(trs[i]); });
-  INDICE = { versao: INDICE_VERSAO, docs, df, N, media: soma / Math.max(1, N), vetorDe, maquinas: maquinas.map((m) => m.id), privados: extra.length };
+  INDICE = { versao: INDICE_VERSAO, docs, df, N, media: soma / Math.max(1, N), vetorDe, maquinas: maquinas.map((m) => m.id), privados: extra.length, abertos: abertos.length };
   return INDICE;
 }
 // tesauro: grupos de termos que valem o mesmo na consulta (peso menor para o sinônimo)
@@ -137,7 +155,7 @@ function expandir(ws) {
   return q;
 }
 let TESAURO_GRUPOS = null;
-function buscar(texto, { colecao = null, filtros = {}, k = 5, modo = "hibrido" } = {}) {
+function buscar(texto, { colecao = null, filtros = {}, k = 5, modo = "bm25" } = {}) {
   const I = indiceBusca();
   if (!TESAURO_GRUPOS) TESAURO_GRUPOS = TESAURO.map((g) => [...new Set(g.flatMap(palavras))]);
   const q = expandir(palavras(texto));
@@ -174,6 +192,6 @@ function buscar(texto, { colecao = null, filtros = {}, k = 5, modo = "hibrido" }
 function indiceExportado() {
   const I = indiceBusca();
   const col = (c) => I.docs.map((d) => d.t).filter((t) => t.collection === c);
-  return { contract: "Index", version: INDICE_VERSAO, built_from: { atlas_machines: I.maquinas, private_chunks: I.privados, vector_dim: INDICE_DIM },
+  return { contract: "Index", version: INDICE_VERSAO, built_from: { atlas_machines: I.maquinas, private_chunks: I.privados, open_chunks: I.abertos, vector_dim: INDICE_DIM },
     collections: { documentos: col("documentos"), falhas: col("falhas") } };
 }

@@ -1,15 +1,20 @@
 {
  "version": "0.1.0",
  "k": 5,
- "descricao": "Perguntas sobre os drones do Atlas com o trecho que deve aparecer. base = escritas à mão; leigo = paráfrase em linguagem do dia a dia (sugerida pelo Ollama local e conferida uma a uma).",
+ "descricao": "Perguntas sobre os drones do Atlas com o trecho que deve aparecer. base = escritas à mão; leigo = paráfrase em linguagem do dia a dia (sugerida pelo Ollama local e conferida uma a uma); aberto = perguntas sobre a documentação aberta (ArduPilot, PX4), escritas à mão.",
+ "modo_padrao": "bm25",
  "minimo": {
   "base": {
-   "recall": 0.95,
-   "mrr": 0.88
+   "recall": 0.96,
+   "mrr": 0.9
   },
   "leigo": {
-   "recall": 0.75,
-   "mrr": 0.65
+   "recall": 0.8,
+   "mrr": 0.7
+  },
+  "aberto": {
+   "recall": 0.3,
+   "mrr": 0.35
   }
  },
  "perguntas": [
@@ -245,6 +250,90 @@
    "origem": "escrita à mão"
   },
   {
+   "id": "a01",
+   "conjunto": "aberto",
+   "pergunta": "Qual é a ordem dos motores e o sentido de giro de cada um num quadricóptero com ArduPilot?",
+   "esperados": [
+    "aberto:ardupilot/connect-escs-and-motors/2",
+    "aberto:ardupilot/connect-escs-and-motors/3"
+   ],
+   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes)"
+  },
+  {
+   "id": "a02",
+   "conjunto": "aberto",
+   "pergunta": "Como saber se a hélice é horária ou anti-horária (pusher)?",
+   "esperados": [
+    "aberto:ardupilot/connect-escs-and-motors/9"
+   ],
+   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes)"
+  },
+  {
+   "id": "a03",
+   "conjunto": "aberto",
+   "pergunta": "Como testar se cada motor gira para o lado certo antes de voar?",
+   "esperados": [
+    "aberto:ardupilot/connect-escs-and-motors/10",
+    "aberto:ardupilot/connect-escs-and-motors/12",
+    "atlas:f450/passos/4"
+   ],
+   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes); trechos do Atlas acrescentados depois de lidos (respondem a pergunta)"
+  },
+  {
+   "id": "a04",
+   "conjunto": "aberto",
+   "pergunta": "Como configurar o failsafe de bateria fraca para o drone voltar ou pousar sozinho?",
+   "esperados": [
+    "aberto:ardupilot/failsafe-battery/1",
+    "aberto:ardupilot/failsafe-battery/2",
+    "aberto:ardupilot/failsafe-battery/9"
+   ],
+   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes)"
+  },
+  {
+   "id": "a05",
+   "conjunto": "aberto",
+   "pergunta": "Como ver no log se a vibração está alta demais?",
+   "esperados": [
+    "aberto:ardupilot/measuring-vibration/2",
+    "aberto:ardupilot/measuring-vibration/3"
+   ],
+   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes)"
+  },
+  {
+   "id": "a06",
+   "conjunto": "aberto",
+   "pergunta": "Como acertar o centro de gravidade da asa antes do primeiro voo?",
+   "esperados": [
+    "aberto:ardupilot/center-of-gravity/1",
+    "aberto:ardupilot/center-of-gravity/2",
+    "atlas:asa/especialista/3",
+    "atlas:asa/passos/3"
+   ],
+   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes); trechos do Atlas acrescentados depois de lidos (respondem a pergunta)"
+  },
+  {
+   "id": "a07",
+   "conjunto": "aberto",
+   "pergunta": "Onde calibrar a bússola no PX4 e por que longe de metal?",
+   "esperados": [
+    "aberto:px4/compass/6",
+    "aberto:px4/compass/7",
+    "aberto:px4/compass/1",
+    "atlas:f450/especialista/2"
+   ],
+   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes); trechos do Atlas acrescentados depois de lidos (respondem a pergunta)"
+  },
+  {
+   "id": "a08",
+   "conjunto": "aberto",
+   "pergunta": "A calibração do ESC no PX4 disse que deu certo mas os motores não respondem igual",
+   "esperados": [
+    "aberto:px4/esc-calibration/12"
+   ],
+   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes)"
+  },
+  {
    "id": "l03",
    "conjunto": "leigo",
    "pergunta": "Quando um drone de vídeo (FPV) queima depois de um aumento de tensão?",
@@ -371,36 +460,66 @@
   "q25": "por que virou quem usa"
  },
  "linha_de_base": {
-  "data": "2026-12-12",
-  "indice": "0.1.0",
+  "data": "2026-12-13",
+  "indice": "0.2.0",
+  "aberto": {
+   "bm25": [
+    0.354,
+    0.417
+   ],
+   "vetor": [
+    0.312,
+    0.375
+   ],
+   "hibrido": [
+    0.312,
+    0.438
+   ]
+  },
   "base": {
    "bm25": [
     1.0,
     0.94
    ],
    "vetor": [
-    0.98,
-    0.86
+    0.94,
+    0.873
    ],
    "hibrido": [
-    0.98,
-    0.913
+    1.0,
+    0.893
    ]
   },
   "leigo": {
    "bm25": [
-    0.833,
+    0.875,
     0.75
    ],
    "vetor": [
     0.792,
-    0.681
+    0.694
    ],
    "hibrido": [
     0.792,
     0.708
    ]
   },
-  "nota": "recall@5 e MRR; o mínimo fica um pouco abaixo da linha de base para pegar regressão sem travar por ruído"
+  "anterior": {
+   "data": "2026-12-12",
+   "indice": "0.1.0",
+   "base": {
+    "bm25": [
+     1.0,
+     0.94
+    ]
+   },
+   "leigo": {
+    "bm25": [
+     0.833,
+     0.75
+    ]
+   }
+  },
+  "nota": "recall@5 e MRR; o mínimo fica um pouco abaixo da linha de base para pegar regressão sem travar por ruído. O conjunto aberto é baixo porque a pergunta é em português e o texto em inglês: só o tesauro faz a ponte."
  }
 }

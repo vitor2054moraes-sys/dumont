@@ -23,6 +23,7 @@ server, no dependencies.**
 | **Dynamics** | Time-domain simulation by step-by-step integration, with controls (throttle, load, inertia). |
 | **PCB** | Circuit boards exported from KiCad, in 2D and 3D layers, with the DRC report. |
 | **Code** | Each project's firmware. |
+| **Consertar** (repair) | A photo and a description of the fault → likely causes and what to do, with a safety check that blocks dangerous actions. Reading the photo and writing the diagnosis use Claude and only work inside claude.ai; elsewhere the section searches the Atlas excerpts. |
 
 Five depth levels, from overview to formulas (Engineering level) and specialist notes.
 
@@ -58,16 +59,22 @@ Five depth levels, from overview to formulas (Engineering level) and specialist 
 - **Serverless search index.** BM25 + a hashing vector (words and character trigrams) + a workshop thesaurus, running
   in the page, with a retrieval evaluation (recall@5 and MRR) on drone questions; the test fails if accuracy drops
   ([docs/indice.md](docs/indice.md), Portuguese).
+- **Nothing from the model gets in unchecked.** In the repair section, Claude's answer only becomes a contract after
+  the validator (the Python one, ported to the page) and a deterministic safety check the model cannot switch off. The
+  photo is re-encoded without EXIF and never stored; a rate limiter holds back repeated requests
+  ([docs/consertar.md](docs/consertar.md), Portuguese).
 
 ## Running it
 
-Open `index.html` in a browser. To work on the code (Python 3 and Edge, nothing to install):
+Open `index.html` in a browser. To work on the code (Python 3 and Edge; the pypdf in `requirements.txt` only to read PDF manuals):
 
 ```
 python ferramentas/montar.py     # builds index.html from src/ (--verificar only checks it is up to date)
 python ferramentas/testar.py     # tests every machine in headless Edge (--grafos saves the assembly graphs)
 python ferramentas/contratos.py  # checks the pipeline contracts and examples
 python ferramentas/testar.py --so-indice  # only the search index and its evaluation (fast)
+python ferramentas/testar.py --so-conserto  # only the repair section: contracts, safety and a simulated Claude (fast)
+python ferramentas/pdf_texto.py x.pdf --brand M --model X  # PDF manual → text (needs pypdf: requirements.txt)
 python ferramentas/atalho.py     # creates a Windows desktop shortcut (Edge in its own window)
 ```
 
@@ -95,3 +102,5 @@ notice is in [TERCEIROS.md](TERCEIROS.md).
 
 MIT ([LICENSE](LICENSE)). The adapted Anatomy kit keeps its own MIT license, with the notice in
 [TERCEIROS.md](TERCEIROS.md).
+The open-documentation excerpts in the search index keep their original licenses: CC BY-SA 3.0 (ArduPilot) and
+CC BY 4.0 (PX4), with the attribution in each excerpt and in [TERCEIROS.md](TERCEIROS.md).

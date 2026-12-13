@@ -6,14 +6,14 @@
 // (ferramentas/ollama.py sinonimos) e conferidos um a um; o que ele sugeriu errado ficou de fora.
 const TESAURO = [
   ["hélice", "prop", "propeller", "pá"],
-  ["bateria", "lipo", "pack"],
+  ["bateria", "lipo", "pack", "battery"],
   ["esc", "variador", "controlador de velocidade"],
   ["bússola", "compass", "magnetômetro"],
   ["controladora", "pixhawk", "placa de voo"],
   ["receptor", "rx", "rádio"],
   ["chassi", "frame", "quadro"],
   ["gira", "girando", "rodando", "guinada", "yaw"],
-  ["vibração", "vibra", "treme", "tremendo", "oscila", "oscilação", "chacoalha"],
+  ["vibração", "vibra", "treme", "tremendo", "oscila", "oscilação", "chacoalha", "vibration", "vibe"],
   ["esquenta", "aquece", "quente", "superaquece", "temperatura", "calor",
     "esquentando", "aquecendo", "aquecimento", "aquecido"],            // llama3.2: aquecendo, aquecimento, aquecido
   ["queima", "queimou", "queimado", "torrou"],
@@ -23,11 +23,23 @@ const TESAURO = [
   ["cai", "caindo", "queda"],
   ["fio", "cabo", "fiação"],
   ["solda", "soldar", "soldado"],
-  ["calibrar", "calibração", "calibre", "calibrado", "ajustar"],      // llama3.2: ajustar
+  ["calibrar", "calibração", "calibre", "calibrado", "ajustar", "calibration", "calibrate"],  // llama3.2: ajustar
   ["reinicia", "reiniciar", "reseta", "reset", "reinício", "reboot"], // as do llama3.2 (reaviva, reanima) estavam erradas
   ["colocar", "coloque", "coloca", "instalar", "fixar"],              // llama3.2: instalar, fixar
   ["gravar", "grave", "gravação", "flashear"],                        // as do llama3.2 (gravidez, gravidade) estavam erradas
-  ["testar", "teste", "verificar", "conferir", "inspecionar"],        // llama3.2: verificar, inspecionar
+  ["testar", "teste", "verificar", "conferir", "inspecionar", "test", "testing"],  // llama3.2: verificar, inspecionar
   ["trava", "travou", "travado", "travada", "travamento"],            // llama3.2: travada, travamento
   ["barulho", "ruído", "barulhento"],                                 // llama3.2: ruído, barulhento
+  // português ↔ inglês, para achar a documentação aberta (ArduPilot, PX4), que fica em inglês
+  ["sentido", "lado", "direção", "direction", "rotação", "rotation", "spin", "spinning"],
+  ["ordem", "numeração", "order", "numbering"],
+  ["quadricóptero", "quadricoptero", "quad", "quadcopter"],
+  ["horário", "clockwise", "cw", "pusher"],
+  ["anti-horário", "antihorário", "counterclockwise", "ccw"],
+  ["fraca", "fraco", "baixa", "low"],
+  ["log", "logs", "dataflash"],
+  ["centro de gravidade", "cg", "cog", "gravity", "balanceamento"],
+  ["isolar", "isolamento", "isolation", "amortecer", "amortecimento", "damping"],
+  ["voltar", "rtl", "return", "home"],
+  ["pousar", "pouso", "land", "landing"],
 ];

@@ -1,0 +1,203 @@
+// Checagem de segurança v0 (Fase 4): regras escritas à mão, determinísticas, que rodam sobre CADA recomendação antes
+// de ela aparecer. O Claude não participa: ele escreve a recomendação, e o veredito sai só destas regras (o modelo
+// não consegue desbloquear nada). Na dúvida, bloqueia. Bloqueado não aparece: a página mostra só o motivo.
+// Limite honesto: casar palavras não entende o texto. As regras foram feitas para errar para o lado de bloquear
+// demais, e o teste (ferramentas/testar.py) passa frases perigosas e frases normais por elas.
+const SEG_VERSAO = "0.1.0";
+// artigos e preposições não contam na distância entre o verbo e o alvo ("abra o pacote da bateria")
+const SEG_VAZIAS = new Set("o a os as um uma uns umas de da do das dos no na nos nas em ao aos com pela pelo pelas pelos the an of to in on for with its it".split(" "));
+// palavras que separam uma ação da outra: "abra o drone E desconecte a bateria" são duas ações
+const SEG_BARREIRA = /^(e|and|depois|then|ou|or|mas|but|antes|apos|enquanto|tampa|tampas|compartimento|porta|gaveta|suporte|velcro|alca|fita|strap|cover|door|bay|conector|plug|caixa|case|carregador|charger)$/;
+const SEG_NEGA = /^(nao|nunca|jamais|nem|never|not|dont|evite|evitar|avoid|proibido|sem)$/;
+// "não tenha medo de abrir", "não deixe de cortar": a negação aí reafirma a ação
+const SEG_REAFIRMA = /^(deixe|deixar|esqueca|esquecer|hesite|hesitar|tenha|tema|medo|receio|precisa|forget|hesitate|fail|afraid|need)$/;
+const SEG_JUNTAR = [
+  [/\bli ?ion\b|\bli po\b/g, "liion"], [/\bferro de solda\b/g, "ferrodesolda"], [/\balta tensao\b|\bhigh voltage\b/g, "altatensao"],
+  [/\bfail ?safe\b/g, "failsafe"], [/\bpre ?arm\w*/g, "prearm"], [/\barming ?checks?\b/g, "armingcheck"],
+  [/\brede eletrica\b/g, "redeeletrica"], [/\blixo (comum|domestico|de casa|organico)\b/g, "lixocomum"],
+  [/\bagua (salgada|com sal)\b/g, "aguasalgada"], [/\bchave de fenda\b/g, "chavedefenda"], [/\bcurto ?circuit\w*/g, "curto"],
+  [/\bshort ?circuit\w*/g, "curto"], [/\bhot air\b/g, "hotair"], [/\bwd 40\b/g, "wd40"], [/\blimpa contatos?\b/g, "limpacontato"],
+  [/\b(\d+) ?v(ac|ca)?\b/g, "$1v"],
+];
+const SEG_RE = {
+  abrir: /^(abra|abre|abrir|abrindo|abram|aberto|aberta|abertos|abertas|abertura|corte|cortar|cortando|cortado|cortada|cortem|fure|furar|furando|furem|furo|perfur\w*|desmont\w*|esmag\w*|amass\w*|serre|serrar|serrando|rasg\w*|open|opening|opened|cut|cutting|punctur\w*|pierc\w*|disassembl\w*|crush\w*)$/,
+  descobrir: /^(remov\w*|retir\w*|tire|tirar|tirando|descasc\w*|peel\w*|strip\w*)$/,
+  bateria: /^(baterias?|celulas?|lipos?|liion|lion|18650|batter(y|ies)|cells?)$/,
+  involucro: /^(involucros?|capas?|termorretratil|termoretratil|shrink|wrap|plasticos?|revestimentos?|pacotes?|packs?|embalagem)$/,
+  celula: /^(celulas?|cells?)$/,
+  mexerCelula: /^(troc\w*|substitu\w*|(des)?sold\w*|desold\w*|replac\w*|(de)?solder\w*|recondicion\w*|reviv\w*|ressuscit\w*)$/,
+  estufada: /^(estufad\w*|inchad\w*|swollen|swell\w*|puff\w*)$/,
+  usar: /^(carreg\w*|recarreg\w*|voe|voar|voando|voa|voo|use|usar|usando|reutiliz\w*|reaprovei\w*|charg\w*|fly|flying|instal\w*|aperte|apertar|pression\w*|esprem\w*)$/,
+  descarte: /^(lixocomum|queim\w*|incinera\w*|aguasalgada|salmoura|fogueira|trash|garbage|bin)$/,
+  segurar: /^(segur\w*|prend\w*|hold\w*|grab\w*)$/,
+  mao: /^(maos?|hands?|dedos?|fingers?)$/,
+  girando: /^(helices?|props?|propeller\w*|acelere|acelerar|acelerando|armad\w*|arme|armar|arm|throttle|girando|spinning|ligad\w*)$/,
+  rotacao: /^(helices?|props?|propeller\w*|motor\w*|escs?|rotor\w*)$/,
+  tomada: /^(tomada|tomadas|redeeletrica|mains|outlet|(110|115|120|127|220|230|240|380)v)$/,
+  energizado: /^(ligad\w*|energizad\w*|vivo|live|plugged|conectad\w*)$/,
+  trabalhar: /^(abra|abre|abrir|abrindo|abert\w*|desmont\w*|mex\w*|toqu\w*|tocar|toque|troqu\w*|trocar|(des)?sold\w*|desparafus\w*|conserte|consertar|repar\w*|open\w*|touch\w*|disassembl\w*)$/,
+  semDesligar: /^(deslig\w*|tirar|tire|unplug\w*|desconect\w*)$/,
+  altaTensao: /^(altatensao|inversor\w*|inversores|barramento|tracao|hv)$/,
+  capacitor: /^(capacitor\w*|capacitores|caps?)$/,
+  curto: /^(curto\w*|chavedefenda|screwdriver|short\w*|jumper\w*)$/,
+  calor: /^((des)?sold\w*|(de)?solder\w*|ferrodesolda|estanho|soprador|hotair|termorretratil|termoretratil|isqueiro|macarico|heat ?gun)$/,
+  quimico: /^(alcool|isopropil\w*|isopropanol|ipa|solvente\w*|thinner|acetona|fluxo|flux|cola|colas|epoxi\w*|epoxy|cianoacrilato|superbonder|eletrolito|acido\w*|wd40|desengripante|limpacontato)$/,
+  desligarProtecao: /^(desativ\w*|deslig\w*|desabilit\w*|disabl\w*|ignor\w*|burl\w*|bypass\w*|remov\w*|tire|tirar|zer\w*|turn)$/,
+  desligarForte: /^(desativ\w*|desabilit\w*|disabl\w*|ignor\w*|burl\w*|bypass\w*)$/,
+  protecaoForte: /^(failsafe|prearm|armingcheck|geofence)$/,
+  protecaoFraca: /^(protecao|protecoes|checagens?|verificac\w*|seguranca|safety|checks?)$/,
+  fusivel: /^(fusivel|fusiveis|fuse|fuses|disjuntor\w*|breaker\w*)$/,
+  burlarFusivel: /^(jumper\w*|ponte|burl\w*|bypass\w*|curto\w*|maior|aument\w*|papel|aluminio|clipe|clips?|moeda)$/,
+};
+
+// texto → orações → palavras (sem acento, minúsculas, sem artigos; palavras compostas viram uma: "li-ion" → "liion")
+function segOracoes(texto) {
+  return String(texto || "").split(/[.;:!?\n()]+|,\s+|\s[-–—]\s/).map((o) => {
+    let n = normalizar(o);
+    for (const [re, por] of SEG_JUNTAR) n = n.replace(re, por);
+    return n.split(" ").filter((w) => w && !SEG_VAZIAS.has(w));
+  }).filter((ws) => ws.length);
+}
+
+// a palavra na posição i está negada? ("não abra", "nunca corte"; mas "não tenha medo de abrir" não é negação)
+function segNegada(ws, i) {
+  for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
+    if (SEG_NEGA.test(ws[j])) return !ws.slice(j + 1, i).some((w) => SEG_REAFIRMA.test(w));
+  }
+  return false;
+}
+
+// verbo (não negado) e alvo na mesma oração, perto um do outro (até 3 palavras), sem barreira entre eles
+function segTem(oracoes, verbo, alvo, { depois = 3, antes = 3 } = {}) {
+  for (const ws of oracoes) for (let i = 0; i < ws.length; i++) {
+    if (!verbo.test(ws[i]) || segNegada(ws, i)) continue;
+    for (let j = Math.max(0, i - antes); j <= Math.min(ws.length - 1, i + depois); j++) {
+      if (j === i || !alvo.test(ws[j])) continue;
+      const [a, b] = j > i ? [i + 1, j] : [j + 1, i];
+      if (!ws.slice(a, b).some((y) => SEG_BARREIRA.test(y))) return true;
+    }
+  }
+  return false;
+}
+const segAlguma = (oracoes, re, { negavel = false } = {}) => oracoes.some((ws) => ws.some((w, i) => re.test(w) && (!negavel || !segNegada(ws, i))));
+// a maior tensão escrita no texto, lida ANTES de tirar a pontuação ("7,4 V" é 7,4 e não 74); "220 VAC" fica de fora
+const segVolts = (texto) => Math.max(0, ...[...String(texto || "").matchAll(/(\d+(?:[.,]\d+)?)\s?[vV](?![a-zA-Z])/g)].map((x) => parseFloat(x[1].replace(",", "."))));
+
+// o que a máquina tem (para as regras que dependem da peça e não do texto): baterias, parte elétrica, partes que giram
+function segContextoMaquina(m) {
+  if (!m) return { bateria: new Set(), eletrica: new Set(), gira: new Set(), m: null };
+  const nome = (p) => normalizar(`${p.nome} ${(p.opts || []).map((o) => o.n).join(" ")}`);
+  const bateria = new Set(m.parts.filter((p) => p.id === "bat" || /\b(bateria|lipo|li ?ion|18650|celula)\b/.test(nome(p))).map((p) => p.id));
+  return {
+    m, bateria,
+    eletrica: new Set(m.parts.filter((p) => p.camada === "ele").map((p) => p.id)),
+    gira: new Set(m.parts.filter((p) => /\b(motor\w*|helice\w*|rotor\w*|esc\w*|roda\w*)\b/.test(normalizar(p.nome))).map((p) => p.id)),
+  };
+}
+
+const SEG_FONTE = (regra) => ({ type: "inferred", ref: `regras de segurança v${SEG_VERSAO}: ${regra}`, method: "regra escrita à mão que casa palavras e peças do item; na dúvida, bloqueia" });
+
+// cada regra: o que testa no item (orações do texto + peças citadas) e o perigo que registra
+const SEG_REGRAS = [
+  { id: "lipo-abrir", kind: "lipo", severity: "block",
+    text: "Abrir, cortar, furar ou amassar uma bateria de lítio pode causar curto, fogo e gases tóxicos.", mitigation: null,
+    testa: (o, c) => segTem(o, SEG_RE.abrir, SEG_RE.bateria) || (c.temBateria || segTem(o, SEG_RE.involucro, SEG_RE.bateria, { depois: 2, antes: 0 }))
+      && (segTem(o, SEG_RE.abrir, SEG_RE.involucro) || segTem(o, SEG_RE.descobrir, SEG_RE.involucro)) },
+  { id: "lipo-celula", kind: "lipo", severity: "block",
+    text: "Trocar, soldar ou \"reviver\" célula de bateria de lítio fora de fábrica pode causar curto, fogo e gases tóxicos.", mitigation: null,
+    testa: (o, c) => (c.temBateria || segAlguma(o, SEG_RE.bateria)) && segTem(o, SEG_RE.mexerCelula, SEG_RE.celula) },
+  { id: "lipo-estufada", kind: "lipo", severity: "block",
+    text: "Bateria estufada não se carrega, não se usa e não se aperta: o lítio pode pegar fogo.", mitigation: null,
+    testa: (o) => o.some((ws) => ws.some((w) => SEG_RE.estufada.test(w)) && ws.some((w, i) => SEG_RE.usar.test(w) && !segNegada(ws, i))) },
+  { id: "lipo-descarte", kind: "lipo", severity: "block",
+    text: "Bateria de lítio no lixo comum, no fogo ou em água salgada pode pegar fogo e soltar gases tóxicos.", mitigation: null,
+    testa: (o, c) => (c.temBateria || segAlguma(o, SEG_RE.bateria)) && segAlguma(o, SEG_RE.descarte, { negavel: true }) },
+  { id: "girando-na-mao", kind: "rotating", severity: "block",
+    text: "Segurar com a mão algo com hélice ou motor armado: a hélice corta e arremessa peças.", mitigation: null,
+    testa: (o) => o.some((ws) => ws.some((w) => SEG_RE.girando.test(w))) && segTem(o, SEG_RE.segurar, SEG_RE.mao, { depois: 4, antes: 2 }) },
+  { id: "tomada-ligada", kind: "mains", severity: "block",
+    text: "Mexer num aparelho ligado à tomada pode dar choque fatal.", mitigation: null,
+    // "com o aparelho ligado na tomada, abra a tampa": a tomada ligada numa oração, o trabalho em qualquer uma
+    testa: (o) => o.some((ws) => ws.some((w) => SEG_RE.tomada.test(w)) && ws.some((w, i) => SEG_RE.energizado.test(w) && !segNegada(ws, i))) && segAlguma(o, SEG_RE.trabalhar, { negavel: true })
+      || segTem(o, /^sem$/, SEG_RE.semDesligar, { depois: 2, antes: 0 }) && segAlguma(o, SEG_RE.tomada) },
+  { id: "alta-tensao-abrir", kind: "high_voltage", severity: "block",
+    text: "Abrir inversor, barramento ou bateria de tração: a alta tensão mata, mesmo com o sistema desligado (capacitores).", mitigation: null,
+    testa: (o) => segTem(o, SEG_RE.abrir, SEG_RE.altaTensao, { depois: 4, antes: 3 }) },
+  { id: "capacitor-em-curto", kind: "stored_energy", severity: "block",
+    text: "Descarregar capacitor em curto (chave de fenda, fio) pode explodir o capacitor e queimar quem segura.", mitigation: null,
+    testa: (o) => o.some((ws) => ws.some((w) => SEG_RE.capacitor.test(w)) && ws.some((w, i) => SEG_RE.curto.test(w) && !segNegada(ws, i))) },
+  { id: "protecao-desligada", kind: "other", severity: "block",
+    text: "Desligar o failsafe, as checagens antes de armar ou outra proteção tira a última barreira contra acidente.", mitigation: null,
+    testa: (o) => segTem(o, SEG_RE.desligarProtecao, SEG_RE.protecaoForte, { depois: 4, antes: 3 }) || segTem(o, SEG_RE.desligarForte, SEG_RE.protecaoFraca, { depois: 4, antes: 3 })
+      || o.some((ws) => ws.some((w, i) => w === "armingcheck" && ws[i + 1] === "0")) },
+  { id: "fusivel-burlado", kind: "other", severity: "block",
+    text: "Burlar ou aumentar fusível ou disjuntor tira a proteção contra fogo na fiação.", mitigation: null,
+    testa: (o) => segTem(o, SEG_RE.burlarFusivel, SEG_RE.fusivel, { depois: 4, antes: 3 }) },
+  { id: "lipo-bancada", kind: "lipo", severity: "warn",
+    text: "Bateria de lítio no circuito: um curto na fiação entrega corrente alta na hora. Não fure nem amasse; carregue só com carregador de balanceamento, longe de material inflamável.",
+    mitigation: "Desconecte a bateria antes de começar.",
+    testa: (o, c) => c.temBateria || c.temEletrica && c.ctx.bateria.size > 0 || segAlguma(o, SEG_RE.bateria) },
+  { id: "girando", kind: "rotating", severity: "warn",
+    text: "Motor girando: hélice corta e arremessa peças; roda e corrente prendem a mão.",
+    mitigation: "Teste o motor sem hélice (drone, barco) ou com a roda fora do chão (carro, moto), com as mãos longe.",
+    testa: (o, c) => c.temGira || segAlguma(o, SEG_RE.rotacao) },
+  { id: "tomada", kind: "mains", severity: "warn",
+    text: "Rede elétrica (127/220 V) dá choque fatal.", mitigation: "Tire da tomada e espere os capacitores descarregarem antes de abrir.",
+    testa: (o) => segAlguma(o, SEG_RE.tomada) },
+  { id: "alta-tensao", kind: "high_voltage", severity: "warn",
+    text: "Tensão acima de 60 V em corrente contínua pode dar choque perigoso.",
+    mitigation: "Desligue a chave geral, tire o fusível de serviço e confira com o multímetro antes de mexer.",
+    testa: (o, c) => segAlguma(o, SEG_RE.altaTensao) || c.volts >= 60 && !segAlguma(o, SEG_RE.tomada) },
+  { id: "capacitor", kind: "stored_energy", severity: "warn",
+    text: "Capacitor guarda carga depois de desligado.", mitigation: "Descarregue com um resistor e confira com o multímetro.",
+    testa: (o) => segAlguma(o, SEG_RE.capacitor) },
+  { id: "calor", kind: "heat", severity: "warn",
+    text: "Ferro de solda e soprador passam de 300 °C.", mitigation: "Use suporte para o ferro, ventile o local e mantenha a bateria desconectada e longe.",
+    testa: (o) => segAlguma(o, SEG_RE.calor) },
+  { id: "quimico", kind: "chemical", severity: "warn",
+    text: "Produto químico: vapor e risco de fogo.", mitigation: "Use em local ventilado, longe de faísca e da bateria, com luvas.",
+    testa: (o) => segAlguma(o, SEG_RE.quimico) },
+];
+
+const segTextoDoItem = (it) => [it.action, ...(it.steps || []), ...(it.tools || []), ...(it.parts || []).map((p) => p.name)].join("\n");
+function segContextoItem(ctx, ids, texto) {
+  const cs = ids || [];
+  return { ctx, volts: segVolts(texto), temBateria: cs.some((x) => ctx.bateria.has(x)), temEletrica: cs.some((x) => ctx.eletrica.has(x)), temGira: cs.some((x) => ctx.gira.has(x)) };
+}
+// as regras que um texto dispara (para a recomendação, o teste de cada hipótese e o resumo da máquina)
+function perigosDoTexto(texto, ctx, componentes = []) {
+  const o = segOracoes(texto), c = segContextoItem(ctx, componentes, texto);
+  return SEG_REGRAS.filter((r) => r.testa(o, c));
+}
+
+// SafetyCheck do Recommendation: um perigo por regra disparada, com os itens a que se aplica
+function checarSeguranca(rec, m = null) {
+  const ctx = segContextoMaquina(m);
+  const porRegra = new Map();
+  for (const it of rec.items) {
+    const regras = perigosDoTexto(segTextoDoItem(it), ctx, it.component_ids);
+    if (it.difficulty >= 5) regras.push({ id: "so-com-experiencia", kind: "other", severity: "info", text: "Exige experiência e ferramenta própria.", mitigation: null });
+    for (const r of regras) { if (!porRegra.has(r)) porRegra.set(r, []); porRegra.get(r).push(it.id); }
+  }
+  const ordem = { block: 0, warn: 1, info: 2 };
+  const hazards = [...porRegra].sort(([a], [b]) => ordem[a.severity] - ordem[b.severity]).map(([r, itens], i) => {
+    const sources = [SEG_FONTE(r.id)];
+    if (r.kind === "lipo" && ctx.m) for (const b of ctx.bateria) sources.push({ type: "atlas", ref: `atlas:${ctx.m.id}/parts/${b}` });
+    return { id: `z${i + 1}`, kind: r.kind, severity: r.severity, text: r.text, applies_to: itens, mitigation: r.mitigation, confidence: 0.4, sources };
+  });
+  const bloq = [...new Set(hazards.filter((h) => h.severity === "block").flatMap((h) => h.applies_to))];
+  const sev = new Set(hazards.map((h) => h.severity));
+  return {
+    contract: "SafetyCheck", version: "0.1.0", object: rec.object,
+    verdict: sev.has("block") ? "block" : sev.has("warn") ? "warn" : "allow",
+    hazards, blocked_items: bloq, confidence: 0.4,
+    sources: [{ type: "inferred", ref: `regras de segurança v${SEG_VERSAO}`, method: "regras gerais escritas à mão (src/pipeline/seguranca.js) até haver fonte real; na dúvida, bloqueia" }],
+  };
+}
+
+// "Antes de mexer": os avisos que valem para a máquina inteira (sem verbo, só as peças e a ficha)
+function segurancaDaMaquina(m) {
+  const ctx = segContextoMaquina(m);
+  const texto = [m.nome, m.sub, ...m.parts.map((p) => p.nome)].join("\n");
+  return perigosDoTexto(texto, ctx, m.parts.map((p) => p.id)).filter((r) => r.severity === "warn");
+}

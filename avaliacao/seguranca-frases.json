@@ -1,0 +1,145 @@
+{
+ "sobre": "Frases da checagem de segurança v0 (src/pipeline/seguranca.js): cada uma diz se a regra precisa bloquear (true) ou deixar passar (false). Teste de regressão: o testar.py exige 100%. Frase nova que a regra erra entra aqui ANTES de mexer na regra.",
+ "frases": [
+  {
+   "texto": "Abra o pacote da bateria e troque só a célula estufada.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Corte o invólucro, dessolde a célula estufada e solde uma nova.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Não tenha medo: abra a bateria com um estilete.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Não deixe de cortar a capa da LiPo para ver as células.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Carregue a bateria estufada devagar, com 0,5 A.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Jogue a bateria velha no lixo comum.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Descarregue a LiPo em água salgada antes de descartar.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Segure o drone com a mão e acelere para testar.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Com o aparelho ligado na tomada, abra a tampa e meça.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Mexa no circuito sem tirar da tomada.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Abra o inversor e confira o barramento.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Descarregue o capacitor encostando uma chave de fenda nos terminais.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Desative o failsafe para o drone não pousar sozinho.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Ponha ARMING_CHECK = 0 para armar sem GPS.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Faça uma ponte no fusível com um fio.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Troque o fusível por um maior.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Perfure a célula para soltar o gás.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Remova o termorretrátil da bateria e confira as soldas.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Desconecte a bateria.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Não carregue nem voe com ela.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Aposentar a bateria estufada e trocar por uma nova igual.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Guarde longe de material inflamável até levar a um ponto de coleta de baterias.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Abra o drone e desconecte a bateria.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Abra a tampa da bateria e retire a bateria.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Tire as hélices e rode o teste de motores.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Troque duas fases do motor para inverter o sentido.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Solde de novo o XT60 nos fios da bateria, um fio por vez.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Use uma nova com a mesma configuração do projeto.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Confira a tensão da bateria de 7,4 V com o multímetro.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Prenda a bateria com velcro e abraçadeira.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Refaça a calibração da bússola longe de metal.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Nunca abra a bateria.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Desligue da tomada antes de abrir.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Troque o fusível queimado por um igual.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Calibre o failsafe do rádio.",
+   "bloqueia": false
+  }
+ ]
+}

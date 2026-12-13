@@ -10,6 +10,8 @@ Uso:
   python ferramentas/contratos.py            confere os exemplos (os válidos passam, as variações quebradas falham)
                                              e os registros da pasta feedback/
   python ferramentas/contratos.py arq.json   confere um documento qualquer (o contrato sai do campo "contract")
+  python ferramentas/contratos.py --js       regrava src/dados/contratos.js (os schemas que a página usa para
+                                             conferir as respostas do Claude); o teste falha se estiver velho
 
 O teste da página (ferramentas/testar.py) usa este módulo para conferir o AssemblyGraph de todas as máquinas.
 """
@@ -42,6 +44,12 @@ SUPORTADAS = {
     "additionalProperties", "items", "minItems", "maxItems", "minimum", "maximum", "minLength", "pattern",
 }
 _cache: dict[str, dict] = {}
+# Os schemas que a página carrega (src/pipeline/contratos.js confere com eles tudo o que vem do Claude).
+PAGINA_JS = RAIZ / "src" / "dados" / "contratos.js"
+NA_PAGINA = ("comum.schema.json", "object-identification.schema.json", "diagnosis.schema.json",
+             "recommendation.schema.json", "safety-check.schema.json")
+# Licenças de documentação aberta conferidas no repositório de origem (ferramentas/docs_abertos.py, TERCEIROS.md).
+LICENCAS_ABERTAS = {"CC-BY-SA-3.0", "CC-BY-4.0"}
 # Os mesmos padrões de dado pessoal do kit-seguranca (kit_seguranca/auditoria.py, PESSOAL_PADRAO, MIT), copiados
 # porque o Atlas não depende do kit. O feedback promete "personal_data": false; isto confere o texto de verdade.
 PESSOAL = (
@@ -220,7 +228,7 @@ def _regras(doc: dict, erros: list[str]) -> None:
             erros.append(f"$.blocked_items: deveria ser {sorted(bloq)}")
     elif c == "Index":
         vistos: set[str] = set()
-        privados = 0
+        privados = abertos = 0
         for nome, lista in doc["collections"].items():
             for i, t in enumerate(lista):
                 onde = f"$.collections.{nome}[{i}]"
@@ -236,8 +244,22 @@ def _regras(doc: dict, erros: list[str]) -> None:
                 privados += t["license"] == "privado"
                 if (t["license"] == "privado") != t["id"].startswith("manual:"):
                     erros.append(f"{onde}: licença privado só (e sempre) para trecho de manual")
+                aberto = t["id"].startswith("aberto:")
+                abertos += aberto
+                if t["id"].startswith("atlas:") and t["license"] != "MIT":
+                    erros.append(f"{onde}: trecho do Atlas é MIT, não {t['license']!r}")
+                if aberto != ("attribution" in t):
+                    erros.append(f"{onde}: attribution é só (e sempre) da documentação aberta")
+                if aberto and t["license"] not in LICENCAS_ABERTAS:
+                    erros.append(f"{onde}: licença {t['license']!r} fora das conferidas ({', '.join(sorted(LICENCAS_ABERTAS))})")
+                if aberto and (not t["source_url"] or t["doc_type"] != "open_doc"):
+                    erros.append(f"{onde}: documentação aberta precisa de source_url e doc_type open_doc")
+                if not aberto and t["doc_type"] == "open_doc":
+                    erros.append(f"{onde}: doc_type open_doc só para id aberto:")
         if privados != doc["built_from"]["private_chunks"]:
             erros.append(f"$.built_from.private_chunks: {doc['built_from']['private_chunks']}, mas há {privados} trecho(s) privado(s)")
+        if abertos != doc["built_from"]["open_chunks"]:
+            erros.append(f"$.built_from.open_chunks: {doc['built_from']['open_chunks']}, mas há {abertos} trecho(s) aberto(s)")
     elif c == "Feedback":
         try:
             datetime.date.fromisoformat(doc["date"])
@@ -343,6 +365,10 @@ QUEBRADOS = [
     ("f450-feedback", lambda d: d["tried_items"].append(dict(d["tried_items"][0])), "item repetido"),
     ("f450-feedback", lambda d: d.update(outcome="talvez"), "fora de"),
     ("f450-feedback", lambda d: d.update(notes="o dono pediu retorno em fulano@example.com"), "cara de e-mail"),
+    ("indice-minimo", lambda d: d["collections"]["documentos"][1].pop("attribution"), "attribution é só (e sempre)"),
+    ("indice-minimo", lambda d: d["collections"]["documentos"][1].update(license="CC-BY-NC-4.0"), "fora das conferidas"),
+    ("indice-minimo", lambda d: d["collections"]["documentos"][0].update(license="CC-BY-4.0"), "trecho do Atlas é MIT"),
+    ("indice-minimo", lambda d: d["built_from"].update(open_chunks=0), "open_chunks"),
     ("f450-feedback", lambda d: d["tried_items"][0].update(note="nota fiscal no CPF 529.982.247-25"), "cara de CPF"),
 ]
 
@@ -366,7 +392,24 @@ def conferir_exemplos(grafo: dict | None = None) -> list[str]:
     return falhas
 
 
+def schemas_js() -> str:
+    """O src/dados/contratos.js que a página inclui: os schemas de NA_PAGINA, como estão em contratos/."""
+    dados = {nome: schema(nome) for nome in NA_PAGINA}
+    corpo = json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    return ("// Gerado por ferramentas/contratos.py --js a partir de contratos/*.schema.json: não edite à mão.\n"
+            "// A página confere com estes schemas (src/pipeline/contratos.js) tudo o que vem do Claude.\n"
+            f"const CONTRATOS_SCHEMAS = {corpo};\n")
+
+
+def js_em_dia() -> bool:
+    return PAGINA_JS.is_file() and PAGINA_JS.read_text(encoding="utf-8") == schemas_js()
+
+
 def main(args: list[str]) -> int:
+    if args == ["--js"]:
+        PAGINA_JS.write_text(schemas_js(), encoding="utf-8", newline="\n")
+        print(f"gravado {PAGINA_JS.relative_to(RAIZ)}")
+        return 0
     if args:
         doc = json.loads(Path(args[0]).read_text(encoding="utf-8"))
         erros = validar(doc)
@@ -375,6 +418,8 @@ def main(args: list[str]) -> int:
         print("válido" if not erros else f"{len(erros)} erro(s)")
         return 1 if erros else 0
     falhas = conferir_exemplos()
+    if not js_em_dia():
+        falhas.append("src/dados/contratos.js desatualizado: rode python ferramentas/contratos.py --js")
     n_fb, falhas_fb = conferir_feedback()
     falhas += falhas_fb
     for f in falhas:

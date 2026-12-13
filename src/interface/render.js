@@ -66,7 +66,7 @@ function renderCorners() {
   const sec = S.sec;
   const hint = sec === "desenho"
     ? { montado: "Arraste para girar · clique numa peça", explodido: "Peças separadas · arraste para girar", corte: "Carenagens removidas · arraste para girar", camadas: "Ligue e desligue as camadas" }[S.view]
-    : { projetos: "Escolha um projeto", ligacoes: "Fios e sinais entre as peças", pecas: "Troque peças no painel", dinamica: "Mexa nos controles", pcb: S.pcb.modo === "3d" ? "Arraste para girar a placa" : "Clique numa trilha ou peça", codigo: "Firmware e configuração" }[sec];
+    : { projetos: "Escolha um projeto", ligacoes: "Fios e sinais entre as peças", pecas: "Troque peças no painel", dinamica: "Mexa nos controles", pcb: S.pcb.modo === "3d" ? "Arraste para girar a placa" : "Clique numa trilha ou peça", codigo: "Firmware e configuração", consertar: "Foto, sintoma e causas prováveis" }[sec];
   let read = "";
   const pid = hoverId || S.sel;
   if (pid && FIG.items && sec === "desenho") {
@@ -108,6 +108,7 @@ function renderStage(newMachine) {
     if (S.sec === "dinamica") stage.appendChild(dynamics(m));
     if (S.sec === "pcb") stage.appendChild(pcbView(m));
     if (S.sec === "codigo") stage.appendChild(codeView(m));
+    if (S.sec === "consertar") stage.appendChild(consertoView(m));
   }
   $("#legend").innerHTML = legendFor();
 }
@@ -124,6 +125,7 @@ function legendFor() {
   if (view === "corte") return `<span class="key">Carcaças, carenagens e tampas ficam ocultas para mostrar o interior.</span>`;
   if (view === "montado") return `<span class="key">Arraste a figura para girar (ou use ← → ↑ ↓). Passe o mouse sobre uma peça para ver o nome; clique para abrir a ficha.</span>`;
   if (view === "pcb") return `<span class="key"><i class="pl-F"></i>trilhas da frente</span><span class="key"><i class="pl-B"></i>trilhas do verso</span><span class="key"><i class="pl-P"></i>pads e vias</span><span class="key">Clique numa trilha para acender a net inteira; clique numa peça para ver a ficha.</span>`;
+  if (view === "consertar") return `<span class="key">O que o Claude escreve passa pelos contratos e pela checagem de segurança antes de aparecer; ação perigosa fica bloqueada. Sem o Claude, a busca mostra os trechos do Atlas.</span>`;
   if (view === "codigo") return `<span class="key">Os pinos do código são os da placa PCB deste projeto. Use “Copiar” e cole na Arduino IDE ou no configurador.</span>`;
   return "";
 }

@@ -1,4 +1,4 @@
-# Índice de busca (Fase 3, versão 0.1.0)
+# Índice de busca (Fase 3, versão 0.2.0)
 
 O índice é o que a etapa de Diagnóstico vai consultar: trechos de texto com metadados, em duas coleções, e uma busca
 que roda na própria página, sem servidor e sem instalar nada.
@@ -8,11 +8,13 @@ que roda na própria página, sem servidor e sem instalar nada.
 | Coleção | Trechos | De onde |
 |---|---|---|
 | `documentos` | resumo da máquina, cada peça com as opções e a ficha técnica, cada ligação, cada passo de montagem, cada nota do nível Especialista | dados das máquinas (`src/maquinas/`), licença MIT |
+| `documentos` | documentação aberta: ArduPilot (CC BY-SA 3.0) e PX4 (CC BY 4.0), 10 páginas, em inglês | `src/dados/docs-abertos.js`, gerado por `ferramentas/docs_abertos.py` (ver abaixo) |
 | `documentos` | manuais, vistas explodidas, folhas de dados de fabricante | `fontes/manuais/`, **só no projeto local** (ver abaixo) |
 | `falhas` | cada falha típica, separada uma a uma | notas "Falhas típicas" das máquinas |
 | `falhas` | cada incompatibilidade que o modelo acusa ao trocar uma peça pela alternativa | os avisos `W` dos modelos (`erro` ou `aviso`) |
 
-Hoje só as máquinas do grupo Drones (`GRUPOS_INDICE`) entram: 123 documentos e 31 falhas. As peças citadas no texto
+Hoje só as máquinas do grupo Drones (`GRUPOS_INDICE`) entram: 123 documentos e 31 falhas das máquinas, mais 134
+trechos de documentação aberta. As peças citadas no texto
 de uma falha são achadas pelo nome da peça e ficam marcadas `components_source: "inferred"`.
 
 Cada trecho segue `contratos/indice.schema.json`:
@@ -43,8 +45,9 @@ vetores não são guardados, porque o hashing é determinístico e eles são rec
 5. **Tesauro de oficina** (`src/dados/tesauro.js`): os termos do mesmo grupo entram na consulta com peso 0,5.
 6. **Filtros** por coleção, marca, modelo, categoria, peça e tipo de documento, aplicados antes do ranking.
 
-`buscar(texto, { colecao, filtros, k, modo })` devolve os k melhores trechos, com `modo` igual a `hibrido`, `bm25` ou
-`vetor`.
+`buscar(texto, { colecao, filtros, k, modo })` devolve os k melhores trechos, com `modo` igual a `bm25` (o padrão),
+`vetor` ou `hibrido`. O BM25 virou o padrão por decisão do adm em 12/12/2026, porque mediu igual ou melhor que o
+híbrido nos dois conjuntos (tabela abaixo). Os outros dois modos continuam medidos a cada teste.
 
 ## Avaliação (`avaliacao/perguntas-drones.json`)
 
@@ -56,7 +59,7 @@ São 37 perguntas, cada uma com o trecho que deve aparecer:
   arquivo. **Este conjunto não serve para ajustar o tesauro nem a busca**, só para medir; senão o número deixa de ser
   honesto.
 
-Linha de base em 12/12/2026 (recall@5 / MRR):
+Linha de base em 12/12/2026, índice 0.1.0 (recall@5 / MRR; a 0.2.0 está no arquivo de perguntas):
 
 | Modo | base | leigo |
 |---|---|---|
@@ -68,12 +71,30 @@ Nota: o tesauro ganhou termos depois de olhar as perguntas base que erravam. Por
 o conjunto leigo é a medida mais honesta. Neste corpus pequeno, a busca só por palavra mede melhor que a híbrida. O
 vetor deve ajudar mais quando entrarem os manuais.
 
-O teste falha se a busca híbrida cair abaixo do mínimo de cada conjunto, que fica no arquivo, um pouco abaixo da
-linha de base.
+O teste falha se o modo padrão (`modo_padrao` no arquivo, hoje `bm25`) cair abaixo do mínimo de cada conjunto, que
+fica no arquivo, um pouco abaixo da linha de base.
+
+## Documentação aberta (0.2.0)
+
+- **De onde:** `ferramentas/docs_abertos.py` baixa 10 páginas do ArduPilot e do PX4 num commit fixo. A licença de
+  cada projeto foi conferida no próprio repositório: ArduPilot CC BY-SA 3.0, PX4 CC BY 4.0.
+- **Como fica:** a ferramenta tira a formatação e grava `src/dados/docs-abertos.js`. Lá, o que se repete fica uma vez
+  por página (marca, modelo, link, licença e atribuição); a página monta o trecho inteiro de volta.
+- **Contrato:**
+  - o id começa com `aberto:` e o `doc_type` é `open_doc`;
+  - `attribution` é obrigatória;
+  - a licença tem de ser uma das conferidas (`LICENCAS_ABERTAS` no `contratos.py`);
+  - `built_from.open_chunks` conta os trechos.
+- **Atribuição:** em `TERCEIROS.md` e em cada trecho. O texto continua em inglês, sem tradução.
+- **Avaliação:** o conjunto `aberto` tem 8 perguntas escritas à mão em português. Ele mede baixo (recall@5 0,354 e
+  MRR 0,417 no BM25), porque a única ponte entre as línguas é o tesauro (grupos português ↔ inglês). Base e leigo não
+  caíram com os 134 trechos novos; o recall do leigo até subiu, de 0,833 para 0,875. Melhorar a ponte entre as línguas
+  (por exemplo, traduzir a pergunta) fica para depois, medido no mesmo conjunto.
 
 ## Manuais de fabricante: só neste computador
 
-- Ficam em `fontes/manuais/`, como texto com cabeçalho e marcas de página. A pasta está fora do git, e a sincronização
+- Ficam em `fontes/manuais/`, como texto com cabeçalho e marcas de página (PDF vira texto com
+  `ferramentas/pdf_texto.py`, num processo separado com limite de tempo e tamanho). A pasta está fora do git, e a sincronização
   com o `dumont` tira `fontes/`.
 - `python ferramentas/indexar.py` corta as páginas em trechos (até 120 palavras, 20 de sobreposição), confere com o
   contrato e grava `index-local.html`, também fora do git, com os trechos dentro.
@@ -104,3 +125,14 @@ das perguntas. Ele só sugere:
 
 Na primeira rodada, o modelo acertou mais ou menos metade e errou feio no resto: "gravar" virou "gravidez", "6S"
 virou "6V". Isso mostra por que a conferência é obrigatória.
+
+Em 13/12/2026, o adm pediu para ver se o Ollama consegue pesquisar os drones mais acessíveis (`ollama.py listar`).
+**Não consegue:** ele não tem internet e só repete o que decorou no treino. Os dois modelos (llama3.2 e llama3.1)
+acertaram as marcas (DJI, Holy Stone, Potensic, EMAX). Erraram os modelos: listaram DJI Spark, Mavic Mini, Walkera
+Vitus e Potensic T18, todos antigos ou fora de linha. A busca na web, conferida, apontou outros:
+- DJI Neo e Neo 2;
+- DJI Mini 4K e Mini 2 SE;
+- Potensic Atom SE e Atom 2;
+- Holy Stone HS175D.
+
+Lista de modelo atual sai de fonte de verdade, nunca do Ollama.

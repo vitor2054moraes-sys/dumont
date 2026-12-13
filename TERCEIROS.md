@@ -32,4 +32,29 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Documentação aberta no índice de busca (texto, não código)
+
+`src/dados/docs-abertos.js` é gerado por `ferramentas/docs_abertos.py` com trechos destas páginas, em inglês, como
+estão no original. A única mudança é tirar a formatação (RST/Markdown) e cortar em trechos; não há tradução. Cada
+trecho leva, no índice, a licença e a atribuição dele. **Estes trechos não estão sob a MIT do Atlas.**
+
+- **ArduPilot wiki**, de ArduPilot Dev Team, <https://github.com/ArduPilot/ardupilot_wiki>, no commit
+  `eab501c676fd12afd291b9d482d0b1b9d5576d4d`. Licença **CC BY-SA 3.0**
+  (<https://creativecommons.org/licenses/by-sa/3.0/>). Os trechos continuam sob CC BY-SA 3.0. Páginas:
+  - ESC Calibration;
+  - Connect ESCs and Motors;
+  - Compass Calibration;
+  - Battery Failsafe;
+  - Measuring Vibration;
+  - Center of Gravity (Plane).
+- **PX4 User Guide**, de PX4 Dev Team (Dronecode), <https://github.com/PX4/PX4-Autopilot> (pasta `docs/`), no commit
+  `1b9faa6b88c89b7ffd1c85e674d808e8ff0ba113`. Licença **CC BY 4.0** (<https://creativecommons.org/licenses/by/4.0/>).
+  Páginas:
+  - ESC Calibration;
+  - Compass Calibration;
+  - Vibration Isolation;
+  - Battery Estimation Tuning.
+
+O link de cada página está no próprio trecho (`source_url`).
+
 O resto do projeto (máquinas, modelos de cálculo, desenhos de cada máquina, interface e ferramentas) é próprio.

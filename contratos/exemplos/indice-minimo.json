@@ -1,0 +1,57 @@
+{
+  "contract": "Index",
+  "version": "0.2.0",
+  "built_from": {
+    "atlas_machines": [
+      "f450"
+    ],
+    "private_chunks": 0,
+    "open_chunks": 1,
+    "vector_dim": 512
+  },
+  "collections": {
+    "documentos": [
+      {
+        "id": "atlas:f450/especialista/2",
+        "collection": "documentos",
+        "brand": null,
+        "model": "f450",
+        "category": "Drones",
+        "components": [],
+        "components_source": "atlas",
+        "doc_type": "atlas",
+        "page": null,
+        "source_url": null,
+        "source": {
+          "type": "atlas",
+          "ref": "atlas:f450/especialista/2"
+        },
+        "license": "MIT",
+        "lang": "pt",
+        "text": "Calibrações obrigatórias: acelerômetro, bússola longe de metal, rádio e ESCs."
+      },
+      {
+        "id": "aberto:px4/compass/6",
+        "collection": "documentos",
+        "brand": "PX4",
+        "model": "Multicopter",
+        "category": "Drones",
+        "components": [],
+        "components_source": "manual",
+        "doc_type": "open_doc",
+        "page": null,
+        "source_url": "https://docs.px4.io/main/en/config/compass.html",
+        "source": {
+          "type": "manual",
+          "ref": "aberto:px4/compass/6",
+          "url": "https://docs.px4.io/main/en/config/compass.html"
+        },
+        "license": "CC-BY-4.0",
+        "attribution": "\"Compass Calibration\", PX4 Dev Team (Dronecode), https://docs.px4.io/main/en/config/compass.html. Licença CC BY 4.0.",
+        "lang": "en",
+        "text": "Compass Calibration — Preconditions: Choose a location away from large metal objects or magnetic fields."
+      }
+    ],
+    "falhas": []
+  }
+}

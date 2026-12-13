@@ -18,7 +18,7 @@ anterior; o Diagnóstico recebe também os sintomas relatados. O Feedback é o r
 | Diagnosis | `diagnosis.schema.json` | Sintomas e hipóteses de causa, cada uma com o teste que confirma ou descarta. |
 | Recommendation | `recommendation.schema.json` | Ações nas trilhas consertar, manter e melhorar, com passos, peças, dificuldade e tempo. |
 | SafetyCheck | `safety-check.schema.json` | Perigos de cada ação e o veredito: `allow`, `warn` ou `block`. Ação bloqueada não aparece. |
-| Index | `indice.schema.json` | Os trechos do índice de busca, com metadados e licença ([indice.md](indice.md)). |
+| Index | `indice.schema.json` | Os trechos do índice de busca, com metadados e licença ([indice.md](indice.md)). Versão própria: 0.2.0 (documentação aberta, ids `aberto:`, `attribution`). |
 | Feedback | `feedback.schema.json` | O que aconteceu depois: resolveu ou não, qual hipótese era a causa, o que funcionou. Os registros ficam em `feedback/`, só no projeto local. |
 
 Os tipos comuns ficam em `comum.schema.json`.
@@ -55,6 +55,14 @@ mesmas peças escolhidas dá o mesmo JSON.
 | `gaps` | o que os dados ainda não têm: fixação mecânica, parafusos, ferramentas, torque, criticidade, materiais | — |
 
 Os `gaps` são o que a Fase 3 (manuais e vistas explodidas reais) precisa preencher.
+
+## Na página (Fase 4)
+
+A seção Consertar confere na própria página tudo o que vem do Claude, com `src/pipeline/contratos.js`: o mesmo
+subconjunto de JSON Schema e as mesmas regras deste validador, sobre os schemas copiados em `src/dados/contratos.js`
+(gerado por `python ferramentas/contratos.py --js`; o teste falha se a cópia estiver velha). O teste roda os exemplos
+e as variações quebradas nos dois validadores e exige o mesmo veredito, pelo mesmo motivo. A checagem de segurança
+(SafetyCheck) sai de regras determinísticas, não do modelo ([consertar.md](consertar.md)).
 
 ## Como conferir
 

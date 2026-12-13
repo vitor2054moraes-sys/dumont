@@ -2,20 +2,21 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "indice.schema.json",
   "title": "Index",
-  "description": "O índice de busca exportado: os trechos das duas coleções com os metadados. Os vetores não vão aqui: são recalculados dos textos (hashing determinístico). Mudou o schema, sobe a versão, regenera e roda a avaliação de novo.",
+  "description": "O índice de busca exportado (0.2.0: documentação aberta, ids aberto:): os trechos das duas coleções com os metadados. Os vetores não vão aqui: são recalculados dos textos (hashing determinístico). Mudou o schema, sobe a versão, regenera e roda a avaliação de novo.",
   "type": "object",
   "required": ["contract", "version", "built_from", "collections"],
   "additionalProperties": false,
   "properties": {
     "contract": { "const": "Index" },
-    "version": { "$ref": "comum.schema.json#/$defs/version" },
+    "version": { "description": "Versão própria do Index (os outros contratos seguem a de comum.schema.json).", "const": "0.2.0" },
     "built_from": {
       "type": "object",
-      "required": ["atlas_machines", "private_chunks", "vector_dim"],
+      "required": ["atlas_machines", "private_chunks", "open_chunks", "vector_dim"],
       "additionalProperties": false,
       "properties": {
         "atlas_machines": { "$ref": "comum.schema.json#/$defs/ids" },
         "private_chunks": { "description": "Trechos de manual de fabricante (só no projeto local).", "type": "integer", "minimum": 0 },
+        "open_chunks": { "description": "Trechos de documentação aberta (licença e atribuição em cada um).", "type": "integer", "minimum": 0 },
         "vector_dim": { "type": "integer", "minimum": 64 }
       }
     },
@@ -35,18 +36,19 @@
       "required": ["id", "collection", "brand", "model", "category", "components", "components_source", "doc_type", "page", "source_url", "source", "license", "lang", "text"],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^(atlas|manual):[a-z0-9][a-z0-9/_.-]*$" },
+        "id": { "type": "string", "pattern": "^(atlas|manual|aberto):[a-z0-9][a-z0-9/_.-]*$" },
         "collection": { "enum": ["documentos", "falhas"] },
         "brand": { "type": ["string", "null"] },
         "model": { "description": "Máquina do Atlas (id) ou modelo do fabricante.", "type": ["string", "null"] },
         "category": { "type": ["string", "null"] },
         "components": { "description": "Peças de que o trecho trata (ids do AssemblyGraph).", "$ref": "comum.schema.json#/$defs/ids" },
         "components_source": { "description": "atlas = dado da peça; inferred = nome da peça achado no texto.", "enum": ["atlas", "inferred", "manual"] },
-        "doc_type": { "enum": ["manual", "exploded_view", "datasheet", "atlas", "failure_note", "recall"] },
+        "doc_type": { "enum": ["manual", "exploded_view", "datasheet", "atlas", "failure_note", "recall", "open_doc"] },
         "page": { "type": ["integer", "null"], "minimum": 1 },
         "source_url": { "type": ["string", "null"], "pattern": "^https://" },
         "source": { "$ref": "comum.schema.json#/$defs/source" },
         "license": { "description": "MIT = texto do próprio Atlas; um identificador SPDX para documentação aberta; privado = manual de fabricante, nunca vai para a cópia pública.", "type": "string", "minLength": 1 },
+        "attribution": { "description": "Obrigatória (e só) na documentação aberta: título, autoria, link, licença e a mudança feita.", "type": "string", "minLength": 20 },
         "lang": { "enum": ["pt", "en"] },
         "text": { "$ref": "comum.schema.json#/$defs/text" },
         "severity": { "description": "Só na coleção falhas: erro e aviso vêm dos modelos; null quando o Atlas não diz.", "enum": ["erro", "aviso", "info", null] }

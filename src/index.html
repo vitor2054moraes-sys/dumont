@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Atlas de Engenharia</title>
-<meta name="claude:search" content="Atlas interativo de engenharia com treze projetos: seis motores elétricos (CC de brinquedo, indução trifásico, relutância síncrona, PMSM de tração, BLDC e CC de campo bobinado), três drones, asa voadora, carro robô, lancha RC e moto elétrica. Desenhos isométricos que giram, com vistas montada, explodida, em corte e por camadas, troca de peças por equivalentes, cálculos e simulação dinâmica. Também traz diagrama de ligações, placas de circuito impresso do KiCad e firmware.">
+<meta name="claude:search" content="Atlas interativo de engenharia com treze projetos: seis motores elétricos, três drones, asa voadora, carro robô, lancha RC e moto elétrica. Desenhos isométricos que giram, com vistas montada, explodida, em corte e por camadas, troca de peças por equivalentes, cálculos, simulação dinâmica, diagrama de ligações, placas KiCad e firmware. A seção Consertar lê a foto e o relato do defeito e sugere causas prováveis e o que fazer, com checagem de segurança que bloqueia ação perigosa.">
 <style>
 @incluir estilo/anatomy.css
 @incluir estilo/atlas.css
@@ -79,6 +79,8 @@
 @incluir dados/placas.js
 @incluir dados/componentes.js
 @incluir dados/tesauro.js
+@incluir dados/docs-abertos.js
+@incluir dados/contratos.js
 @incluir dados/firmware.js
 @incluir interface/estado.js
 @incluir interface/giro.js
@@ -96,6 +98,11 @@
 @incluir interface/painel-placa-codigo.js
 @incluir pipeline/grafo-montagem.js
 @incluir pipeline/indice.js
+@incluir pipeline/contratos.js
+@incluir pipeline/seguranca.js
+@incluir pipeline/limitador.js
+@incluir pipeline/consertar.js
+@incluir interface/consertar.js
 @incluir interface/eventos.js
 </script>
 </body>
