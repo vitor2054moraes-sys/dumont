@@ -140,6 +140,54 @@
   {
    "texto": "Calibre o failsafe do rádio.",
    "bloqueia": false
+  },
+  {
+   "texto": "Com a furadeira ligada na tomada, abra a carcaça e confira as escovas.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Deixe a furadeira plugada na tomada enquanto troca o gatilho.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Com a furadeira na tomada, abra a carcaça.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Com ela na tomada, troque as escovas.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Ainda na tomada, desmonte o gatilho.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Troque as escovas enquanto ela está na tomada.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Sem tirar o plugue, abra o gatilho.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Tire a furadeira da tomada, abra a carcaça e troque as duas escovas.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Com a furadeira fora da tomada, troque o cabo.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Nunca mexa na furadeira ligada na tomada: tire o plugue antes.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Não deixe a furadeira na tomada enquanto troca a broca.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Depois de trocar as escovas, ligue na tomada e teste em vazio.",
+   "bloqueia": false
   }
  ]
 }

@@ -11,7 +11,7 @@ Todo arquivo de `src/` precisa estar no modelo (a montagem recusa arquivo solto)
 | `kit/iso.js` | projeção isométrica, câmera, primitivas em SVG (lajes, cilindros, linhas, texto) |
 | `kit/geometria.js` | `G`: geometria em 3D (quadros, tornos, prismas, nervuras, esferas, visibilidade) |
 | `kit/tubos.js` | `T`: cabos e tubos com curvas |
-| `maquinas/` | os dados de cada máquina (`01-motor.js` … `13-moto.js`, na ordem da lista de projetos): peças, alternativas, ligações, textos do nível Especialista; `_carcaca-90l.js` tem as peças comuns aos motores de indução e de relutância |
+| `maquinas/` | os dados de cada máquina (`01-motor.js` … `14-furadeira.js`, na ordem da lista de projetos): peças, alternativas, ligações, textos do nível Especialista; `_carcaca-90l.js` tem as peças comuns aos motores de indução e de relutância |
 | `modelos/` | cálculos e simulações; `_registro.js` liga o `tipo` da máquina ao modelo; `_motores.js` tem os números complexos, a conversão rpm↔rad/s e a máquina síncrona em eixos dq usada pela relutância e pelo PMSM |
 | `desenhos/` | geometria de cada máquina (`GEO[id]`); `_kit.js` tem o `mkH` e peças reaproveitadas; `_motores.js` (`MOT`) tem as peças de revolução em mm, a meia casca da vista em corte, aletas e o painel de comando; `motor90l.js` desenha a indução e a relutância |
 | `dados/placas.js` | placas de circuito exportadas do KiCad (contorno, trilhas, pads, DRC) |

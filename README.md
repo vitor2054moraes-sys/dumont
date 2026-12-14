@@ -1,7 +1,8 @@
 # Dumont · Atlas de Engenharia
 
-**Atlas interativo de máquinas elétricas por dentro: 13 projetos (seis motores, três drones, asa fixa, carro robô,
-lancha RC e moto elétrica) em desenho 3D isométrico que gira, com vistas montada, explodida, em corte e por camadas.
+**Atlas interativo de máquinas elétricas por dentro: 14 projetos (seis motores, três drones, asa fixa, carro robô,
+lancha RC, moto elétrica e furadeira de impacto) em desenho 3D isométrico que gira, com vistas montada, explodida, em
+corte e por camadas.
 Trocar uma peça recalcula o modelo físico e a simulação. Uma página HTML única, sem servidor e sem dependência.**
 
 [![CI](https://github.com/vitor2054moraes-sys/dumont/actions/workflows/ci.yml/badge.svg)](https://github.com/vitor2054moraes-sys/dumont/actions/workflows/ci.yml)
@@ -30,12 +31,13 @@ Cinco níveis de profundidade: da visão geral às fórmulas (nível Engenharia)
 |---|---|---|
 | ![Moto elétrica por camadas: quadro e rodas em cinza, bateria e motor no cubo em laranja, carenagem em roxo](docs/imagens/camadas.png) | ![PMSM de tração: rotação e potência no eixo ao longo do tempo, com o enfraquecimento de campo acima da rotação base](docs/imagens/dinamica.png) | ![Motor de indução: diagrama da rede trifásica ao acionamento, à caixa de ligação e às bobinas, com a tabela de cabos](docs/imagens/ligacoes.png) |
 
-## Os 13 projetos
+## Os 14 projetos
 
 - **Motores:** CC escovado (de brinquedo), indução trifásico de gaiola (1,5 kW, carcaça IEC 90L), síncrono de
   relutância, PMSM de tração (≈100 kW de pico, 400 V), BLDC e CC de campo bobinado (tração em 48 V).
 - **Drones:** micro drone com ESP32, FPV 5", quadricóptero com GPS (F450) e asa fixa.
 - **Veículos:** carro robô 4WD, lancha RC deep-V e moto elétrica de 72 V com motor no cubo.
+- **Ferramentas:** furadeira de impacto com fio (650 W, motor universal, 127 ou 220 V).
 
 ## Por dentro
 
@@ -46,16 +48,17 @@ Cinco níveis de profundidade: da visão geral às fórmulas (nível Engenharia)
   como a meia casca do corte e os ímãs na face do rotor.
 - **Modelos físicos simplificados, com as fórmulas à mostra.** Indução: circuito equivalente por fase, com barra
   profunda e saturação. Relutância e PMSM: máquina síncrona em eixos dq, com limites de corrente e de tensão e
-  enfraquecimento de campo. CC e BLDC: equação da armadura com a resistência interna da fonte. Drones, carro, lancha
-  e moto: empuxo, arrasto e consumo.
+  enfraquecimento de campo. CC e BLDC: equação da armadura com a resistência interna da fonte. Furadeira: motor
+  universal (série, em CA) com saturação, redutor e percussão. Drones, carro, lancha e moto: empuxo, arrasto e
+  consumo.
 - **Teste de ponta a ponta sem instalar nada.** `ferramentas/testar.py` abre a página no Edge sem janela e passa por
-  todas as máquinas, as 4 vistas, 4 ângulos de câmera, todas as seções, os 5 níveis e cada uma das 309 trocas de
+  todas as máquinas, as 4 vistas, 4 ângulos de câmera, todas as seções, os 5 níveis e cada uma das 338 trocas de
   peça. Qualquer exceção, número inválido ou simulação com valor inválido conta como falha. A CI roda o mesmo teste no
   Windows.
 - **Contratos JSON para o pipeline de reparo.** Cada etapa (identificação, decomposição, diagnóstico, recomendação,
   checagem de segurança) tem schema, confiança de 0 a 1 e fonte (manual, RAG, visão, Atlas ou inferido, e o inferido
   diz como). Um conversor determinístico tira o grafo de montagem de cada máquina dos dados e da vista explodida, e o
-  teste confere os 13 grafos com um validador próprio ([docs/contratos.md](docs/contratos.md)).
+  teste confere os 14 grafos com um validador próprio ([docs/contratos.md](docs/contratos.md)).
 - **Índice de busca sem servidor.** BM25 + vetor de hashing (palavras e trigramas) + tesauro de oficina, rodando na
   página, com avaliação de acerto (recall@5 e MRR) em perguntas sobre os drones; o teste falha se o acerto cair
   ([docs/indice.md](docs/indice.md)).

@@ -3813,6 +3813,130 @@ MACHINES.push({
   ],
 });
 
+// ---------------------------------------------------------------------------
+// Furadeira de impacto de 13 mm com fio (motor universal). Números de catálogo conferidos nas fichas dos
+// fabricantes (ver refs): Bosch GSB 13 RE 0 601 13D 5G1 (650 W absorvidos, 301 W entregues, 1,8 N·m nominal,
+// 0–2.800 rpm, 0–44.800 impactos/min, 1,8 kg, mandril 1,5–13 mm, madeira 25 / aço 10 / alvenaria 15 mm) e
+// Makita HP1630 (710 W, 0–3.200 rpm, 0–48.000 impactos/min, cabo de 2,0 m, 2,1 kg).
+// O que não está em ficha nenhuma é ESTIMADO e diz isso no texto: a redução (≈1:10, a partir da rotação típica de
+// motor universal, 20–40 mil rpm em vazio), os números internos do motor (calibrados para reproduzir a ficha da
+// Bosch: veja modelos/universal.js) e as massas de cada peça (escolhidas para somar ≈1,8 kg, o peso da ficha, sem a
+// broca e o punho auxiliar).
+MACHINES.push({
+  id: "furadeira",
+  grupo: "Ferramentas",
+  nome: "Furadeira de impacto",
+  sub: "13 mm com fio, motor universal de 650 W, 127 V ou 220 V",
+  tipo: "universal",
+  ideia: "Um motor universal (o motor série com escovas, que gira em corrente alternada) roda a dezenas de milhares de rpm; um par de engrenagens reduz para 2.800 rpm no mandril. No modo impacto, dois discos de catraca batem 16 vezes a cada volta: são quase 45 mil golpes por minuto, e é isso que quebra o concreto na ponta da broca.",
+  resumo: "É a ferramenta elétrica mais comum de casa e de obra. Dentro da carcaça de plástico há um motor universal (estator de 2 polos, induzido com comutador e duas escovas de carvão), uma ventoinha que resfria o motor, a redução por engrenagens, a catraca de impacto e o eixo-árvore com o mandril. No punho fica o gatilho: um controle de fase com TRIAC que dosa a rotação, com a alavanca de reversão. Ela vem enrolada para 127 V ou para 220 V, e ligar na tomada errada é a forma mais rápida de queimar uma.",
+  fluxo: ["Tomada 127/220 V", "Cabo e plugue", "Gatilho (TRIAC)", "Campo série", "Escovas e comutador", "Induzido", "Redução", "Catraca de impacto", "Mandril e broca"],
+  parts: [
+    { id: "rede", nome: "Tomada (rede elétrica)", camada: "ele", qtd: 1, dg: [0, 1], func: "A rede de 60 Hz. O motor tem de ser enrolado para a tensão da tomada: no Brasil há 127 V e 220 V.",
+      opts: [
+        { n: "Tomada 127 V, 60 Hz", m: 0, v: { V: 127 }, s: { Tensão: "127 V eficazes", Frequência: "60 Hz" } },
+        { n: "Tomada 220 V, 60 Hz", m: 0, v: { V: 220 }, s: { Tensão: "220 V eficazes", Frequência: "60 Hz" } },
+      ] },
+    { id: "cabo", nome: "Cabo e plugue", camada: "ele", qtd: 1, dg: [1, 1], func: "Cabo de duas vias que sai pelo pé do punho, com protetor de borracha. É o ponto que mais dobra e o primeiro a partir por dentro.",
+      opts: [{ n: "Cabo de 2 vias, 2 m, plugue de 2 pinos", m: 120, v: { R: 0.1 }, s: { Comprimento: "2,0 m (Makita HP1630)", Plugue: "2 pinos (ferramenta de isolação dupla, sem terra)", Resistência: "≈0,1 Ω ida e volta (estimada)" } }] },
+    { id: "cap", nome: "Capacitor antirruído", camada: "eln", qtd: 1, dg: [1, 2], func: "Ligado entre fase e neutro na entrada do gatilho. Segura o ruído elétrico das faíscas das escovas, que chegaria à rede e ao rádio.",
+      opts: [{ n: "Capacitor de filme classe X2", m: 8, v: {}, s: { Tipo: "filme, classe X2 (feito para ficar na rede)", Valor: "≈0,1–0,22 µF (típico)" } }] },
+    { id: "gat", nome: "Gatilho com variador e reversão", camada: "eln", qtd: 1, dg: [2, 1], func: "Chave do punho. O gatilho dosa a tensão eficaz no motor por controle de fase (TRIAC); a alavanca ao lado inverte o sentido de giro e o botão trava o gatilho apertado.",
+      opts: [
+        { n: "Gatilho eletrônico com TRIAC, reversão e trava", m: 45, v: { varia: true }, s: { Controle: "fase, com TRIAC", Reversão: "alavanca (inverte o campo)", Trava: "botão para trabalho contínuo" } },
+        { n: "Interruptor liga/desliga com reversão (sem variador)", m: 35, v: { varia: false }, s: { Controle: "liga ou desliga", Reversão: "alavanca" }, nota: "A broca parte a toda: em azulejo e em metal ela escorrega antes de morder." },
+      ] },
+    { id: "campo", nome: "Estator e bobinas de campo", camada: "ele", qtd: 1, dg: [3, 0], func: "Pacote de chapas com 2 polos e uma bobina em cada um, em série com o induzido. Campo e induzido vêm enrolados para a mesma tensão: numa troca, vão os dois juntos.",
+      opts: [
+        { n: "Estator de 2 polos enrolado para 127 V", m: 230, v: { Vn: 127 }, s: { Polos: "2", Ligação: "em série com o induzido", Enrolamento: "127 V" } },
+        { n: "Estator de 2 polos enrolado para 220 V", m: 230, v: { Vn: 220 }, s: { Polos: "2", Ligação: "em série com o induzido", Enrolamento: "220 V (mais voltas de fio mais fino)" }, nota: "Mesma potência com ≈58% da corrente do de 127 V." },
+      ] },
+    { id: "arm", nome: "Induzido (armadura)", camada: "ele", qtd: 1, dg: [4, 1], func: "Rotor de chapas com as bobinas soldadas no comutador. Na ponta da frente o eixo é o pinhão da redução.",
+      // números internos do enrolamento de 127 V, calibrados para reproduzir a ficha da Bosch GSB 13 RE;
+      // o modelo os converte para o de 220 V (voltas × 220/127)
+      opts: [{ n: "Induzido de chapas com comutador", m: 300, v: { Km: 0.06201, Ik: 1.856, R: 6.0, X: 9.73, Tf: 0.0263, kv: 2.363e-5, J: 4e-5 }, s: { "Rotação em vazio": "≈28.000 rpm (estimada)", Resistência: "≈6 Ω com o campo, no de 127 V (estimada)", Isolação: "verniz nas bobinas" } }] },
+    { id: "comut", nome: "Comutador", camada: "ele", qtd: 1, dg: [4, 2], func: "Anel de lâminas de cobre isoladas com mica, na ponta de trás do induzido. As escovas passam de lâmina em lâmina e a corrente de cada bobina inverte no momento certo.",
+      opts: [{ n: "Lâminas de cobre isoladas com mica", m: 20, v: {}, s: { Material: "cobre e mica" } }] },
+    { id: "esc", nome: "Escovas de carvão", camada: "ele", qtd: 2, dg: [3, 2], func: "Dois blocos de grafite empurrados por molas contra o comutador. São a peça que se gasta: vêm aos pares e se trocam juntas.",
+      opts: [
+        { n: "Carvão de grafite com mola", m: 6, v: { Vb: 2.0 }, s: { Material: "grafite", "Queda total": "≈2 V (típica)" } },
+        { n: "Carvão com corte automático", m: 6, v: { Vb: 2.0, corte: true }, s: { Material: "grafite", "Queda total": "≈2 V (típica)", Proteção: "pino isolante que interrompe o contato no fim da vida" }, nota: "Quando o carvão gasta até o limite, a furadeira para sozinha antes de a mola riscar o comutador." },
+      ] },
+    { id: "vent", nome: "Ventoinha", camada: "mec", qtd: 1, func: "Hélice de plástico no eixo do induzido. Faz o ar passar pelo motor entrando e saindo pelas grades da carcaça; com as grades entupidas de pó, o motor esquenta.",
+      opts: [{ n: "Ventoinha de plástico no eixo", m: 15, v: {}, s: { Material: "plástico", Função: "resfriar o motor" } }] },
+    { id: "red", nome: "Redução por engrenagens", camada: "mec", qtd: 1, func: "Engrenagens entre o pinhão do eixo do motor e o eixo-árvore: a rotação cai e o torque sobe na mesma proporção, menos o que se perde no atrito dos dentes.",
+      opts: [
+        { n: "Redução simples ≈1:10 (2.800 rpm)", m: 90, v: { N: 10, eta: 0.9 }, s: { Relação: "≈1:10 (estimada)", "Rotação no mandril": "0–2.800 rpm (Bosch GSB 13 RE)", Rendimento: "≈90% (estimado)" } },
+        { n: "Redução ≈1:8,75 (3.200 rpm)", m: 90, v: { N: 8.75, eta: 0.9 }, s: { Relação: "≈1:8,75 (estimada)", "Rotação no mandril": "0–3.200 rpm (Makita HP1630)", Rendimento: "≈90% (estimado)" }, nota: "Mais rotação e menos torque: rende em madeira e em furo pequeno." },
+      ] },
+    { id: "imp", nome: "Catraca de impacto", camada: "mec", qtd: 1, func: "Dois discos com dentes de catraca: um gira com o eixo-árvore, o outro fica preso na carcaça. Com o seletor em impacto, empurrar a broca contra a parede encosta um no outro, e cada dente que passa é um golpe para a frente.",
+      opts: [
+        { n: "Catraca de 16 dentes", m: 60, v: { dentes: 16 }, s: { Dentes: "16 (44.800 golpes ÷ 2.800 rpm, ficha Bosch)", Seletor: "furar ou furar com impacto" } },
+        { n: "Catraca de 15 dentes", m: 60, v: { dentes: 15 }, s: { Dentes: "15 (48.000 golpes ÷ 3.200 rpm, ficha Makita)", Seletor: "furar ou furar com impacto" } },
+      ] },
+    { id: "eixo", nome: "Eixo-árvore", camada: "mec", qtd: 1, func: "Eixo de saída, apoiado na caixa de engrenagens. Tem folga para recuar alguns milímetros no modo impacto e rosca na ponta para o mandril.",
+      opts: [{ n: "Eixo de aço com rosca 1/2″-20 UNF", m: 110, v: {}, s: { Rosca: "1/2″-20 UNF (Bosch GSB 13 RE)", Material: "aço" } }] },
+    { id: "mand", nome: "Mandril", camada: "mec", qtd: 1, func: "Três castanhas que fecham em volta da broca.",
+      opts: [
+        { n: "Mandril com chave 1,5–13 mm", m: 210, v: { chave: true }, s: { Capacidade: "1,5–13 mm (Bosch, Makita)", Aperto: "chave de coroa" } },
+        { n: "Mandril de aperto rápido 1,5–13 mm", m: 190, v: { chave: false }, s: { Capacidade: "1,5–13 mm", Aperto: "com a mão" }, nota: "Troca a broca sem chave; com broca grossa no impacto, confira o aperto de vez em quando." },
+      ] },
+    { id: "broca", nome: "Broca", camada: "mec", qtd: 1, func: "A ferramenta que corta. O tipo vem do material: vídea (metal duro) para concreto e tijolo, aço rápido para metal, broca de madeira para madeira.",
+      opts: [
+        { n: "Broca de vídea 8 mm (concreto e tijolo)", m: 20, v: { D: 8, mat: "alvenaria" }, s: { Ponta: "pastilha de metal duro (vídea)", Uso: "concreto e tijolo, com impacto" } },
+        { n: "Broca de aço rápido 6 mm (metal)", m: 10, v: { D: 6, mat: "metal" }, s: { Material: "aço rápido (HSS)", Uso: "aço, alumínio, sem impacto" } },
+        { n: "Broca chata 25 mm (madeira)", m: 40, v: { D: 25, mat: "madeira" }, s: { Tipo: "chata (pá)", Uso: "madeira, sem impacto" } },
+        { n: "Broca de vídea 16 mm (concreto)", m: 60, v: { D: 16, mat: "alvenaria" }, s: { Ponta: "pastilha de metal duro (vídea)", Uso: "concreto, com impacto" } },
+        { n: "Broca de aço rápido 13 mm (metal)", m: 45, v: { D: 13, mat: "metal" }, s: { Material: "aço rápido (HSS)", Uso: "aço, sem impacto" } },
+      ] },
+    { id: "carc", nome: "Carcaça do motor e punho", camada: "mec", qtd: 1, shell: true, func: "Duas metades de plástico parafusadas que formam o corpo e o punho. Ficam entre a mão e as partes vivas: é a segunda camada da isolação dupla.",
+      opts: [{ n: "Plástico com fibra de vidro, isolação dupla", m: 350, v: {}, s: { Material: "poliamida com fibra de vidro (típico)", Isolação: "classe II (dupla), sem fio terra" } }] },
+    { id: "caixa", nome: "Caixa de engrenagens", camada: "mec", qtd: 1, shell: true, func: "A cabeça da furadeira: segura o eixo-árvore, as engrenagens e a catraca, com graxa dentro.",
+      opts: [{ n: "Alumínio fundido", m: 260, v: {}, s: { Material: "alumínio fundido (típico)", Lubrificação: "graxa" } }] },
+    { id: "punho", nome: "Punho auxiliar", camada: "est", qtd: 1, func: "Cabo lateral preso no colar da caixa de engrenagens, com o limitador de profundidade. Com duas mãos, o tranco de uma broca que prende não gira a furadeira.",
+      opts: [
+        { n: "Punho auxiliar com limitador de profundidade", m: 120, v: { punho: true }, s: { Fixação: "abraçadeira no colar", Limitador: "haste graduada" } },
+        { n: "Sem punho auxiliar", m: 0, v: { punho: false }, s: {}, nota: "Só para furo pequeno em madeira." },
+      ] },
+  ],
+  ligacoes: [
+    ["rede", "fase e neutro", "cabo", "plugue de 2 pinos", "fase", "tomada de 127 V ou 220 V"],
+    ["cabo", "2 vias", "gat", "entrada", "fase", "cabo de 2 vias, 2 m"],
+    ["cap", "2 terminais", "gat", "entrada (fase e neutro)", "fase", "soldado no gatilho"],
+    ["gat", "saída do TRIAC", "campo", "bobina 1", "potencia", "fio do estator"],
+    ["campo", "bobina 2", "gat", "contatos da reversão", "potencia", "fio do estator"],
+    ["gat", "contatos da reversão", "esc", "escovas A e B", "potencia", "fios até os porta-escovas"],
+    ["esc", "contato", "comut", "lâminas", "potencia", "contato deslizante"],
+    ["comut", "lâminas", "arm", "bobinas", "potencia", "soldadas no comutador"],
+  ],
+  especialista: [
+    ["Equações", "Motor série em corrente alternada, em valores eficazes: V² = (E + I·R + V_escovas)² + (I·X)², com E = K·Φ·ω e K·Φ = K_m·I/(I + I_k), porque o ferro satura. Torque no motor T = K·Φ·I menos o atrito e as perdas que crescem com a rotação; no mandril, o torque vezes N·η e a rotação dividida por N. A reatância X das bobinas é o que o motor perde por funcionar em corrente alternada."],
+    ["Por que gira em corrente alternada", "Campo e induzido estão em série: quando a corrente inverte, os dois invertem juntos, e o torque (campo × corrente) continua no mesmo sentido. Daí o nome universal. O estator é de chapas finas para não esquentar com o fluxo que inverte 120 vezes por segundo em 60 Hz."],
+    ["Gatilho e rotação", "O gatilho é um controle de fase com TRIAC: ele atrasa o disparo em cada meio ciclo da rede e deixa passar só parte da onda. Quanto mais fundo o gatilho, mais cedo o disparo e mais tensão eficaz chega ao motor. Sem realimentação, a rotação cai com a carga. O cálculo usa a tensão eficaz proporcional ao gatilho, uma simplificação."],
+    ["Como o impacto funciona", "Golpes por minuto = rotação × dentes da catraca. Nas fichas: Bosch GSB 13 RE, 2.800 rpm × 16 = 44.800; Makita HP1630, 3.200 rpm × 15 = 48.000. O golpe é pequeno e depende de quem empurra. O martelete (rotomartelo) é outra máquina: um pistão empurra ar contra um batedor e o golpe é muito mais forte."],
+    ["Isolação dupla", "Como a maioria das furadeiras com fio, ela não tem fio terra: as partes vivas têm uma isolação própria e a carcaça de plástico é a segunda (classe II, o símbolo de dois quadrados). Carcaça trincada ou cabo com a capa cortada acabam com essa proteção."],
+    ["Falhas típicas", "Escova de carvão gasta (faísca grande, perde força e para de vez), comutador queimado ou com degrau (faísca em anel em volta dele), gatilho com contato carbonizado (funciona só numa posição ou falha ao apertar), induzido em curto (cheiro de verniz queimado e faísca forte mesmo com escova nova), cabo partido na saída do punho (liga e desliga ao mexer no cabo), rolamento ou engrenagem gasta (ronco e graxa quente), catraca de impacto gasta (o impacto quase não bate) e mandril com folga (a broca gira torta)."],
+    ["Para ir além", "As furadeiras a bateria trocam o motor universal por um motor brushless (BLDC, também neste atlas): sem escova para gastar e com controle eletrônico que segura a rotação na carga."],
+  ],
+  passos: [
+    "Tire da tomada antes de trocar a broca, abrir a carcaça, mexer no cabo ou trocar as escovas.",
+    "Confira na etiqueta se a furadeira é de 127 V ou de 220 V antes de ligar.",
+    "Escolha a broca pelo material: vídea no concreto e no tijolo (com impacto), aço rápido no metal e broca de madeira na madeira (as duas sem impacto).",
+    "Aperte a broca no mandril com a chave, girando nos três furos.",
+    "Monte o punho auxiliar e ajuste o limitador de profundidade.",
+    "Comece com o gatilho de leve e aumente quando a broca morder.",
+    "Inverta o sentido de giro só com o motor parado.",
+    "Troque as duas escovas juntas quando chegarem à marca de desgaste.",
+  ],
+  refs: [
+    ["Bosch GSB 13 RE (650 W): ficha técnica", "https://www.bosch-professional.com/ec/es/products/gsb-13-re-060113D5G1"],
+    ["Bosch GSB 13 RE (750 W): ficha técnica", "https://www.bosch-professional.com/co/es/products/gsb-13re-06012B80G3"],
+    ["Makita HP1630: ficha técnica", "https://makita.in/product/hp1630/"],
+    ["Wikipedia: Universal motor", "https://en.wikipedia.org/wiki/Universal_motor"],
+    ["IEEE: Universal motors", "https://technav.ieee.org/topic/universal-motors/"],
+    ["Fine Woodworking: Universal electric motors", "https://www.finewoodworking.com/2005/01/01/universal-electric-motors"],
+  ],
+});
 // Atlas de Engenharia: cálculos e simulações dinâmicas.
 // Cada modelo recebe a máquina e a escolha atual de peças e devolve métricas,
 // avisos de compatibilidade e um simulador no tempo.
@@ -4870,7 +4994,122 @@ function dcfieldModel(machine, choice) {
   if (cf.tipo === "sep" && ct.sepex) W.push(["info", "O SepEx regenera na descida e na frenagem reforçando o campo: a armadura vira gerador e devolve corrente à bateria."]);
   return { sel: s, massa: massOf(s), M, W, dyn };
 }
-const MODELS = { dcmotor: dcmotorModel, multirotor: multirotorModel, fixedwing: fixedwingModel, car: carModel, boat: boatModel, moto: motoModel, inducao: inducaoModel, synrm: synrmModel, pmsm: pmsmModel, bldc: bldcModel, dcfield: dcfieldModel };
+// ---------------------------------------------------------------- motor universal (furadeira de impacto)
+// Motor série em corrente alternada, em valores eficazes (a onda de 60 Hz não aparece ciclo a ciclo):
+// V² = (E + I·R + V_escovas)² + (I·X)², E = K·Φ(I)·ω, K·Φ = K_m·I/(I + I_k). Perdas mecânicas: T_f + k_v·ω.
+// Os números do induzido são do enrolamento de 127 V, calibrados para reproduzir a ficha da Bosch GSB 13 RE
+// (650 W absorvidos, 301 W entregues, 1,8 N·m nominal, 2.800 rpm em vazio, com a redução estimada de 1:10).
+// O de 220 V tem 220/127 vezes as voltas: K_m × k, I_k ÷ k, R e X × k².
+const FURADEIRA_T_NOMINAL = 1.8; // N·m no mandril: "torque de giro nominal" da ficha Bosch GSB 13 RE (650 W)
+// capacidade de furo da ficha Bosch GSB 13 RE (650 W), em mm
+const FURADEIRA_CAPACIDADE = { madeira: 25, metal: 10, alvenaria: 15 };
+const FURADEIRA_MATERIAL = { madeira: "madeira", metal: "aço", alvenaria: "alvenaria" };
+
+function universalModel(machine, choice) {
+  const s = pick(machine, choice);
+  const Vr = s.rede.v.V, Vn = s.campo.v.Vn, k = Vn / 127;
+  const a = s.arm.v, Vb = s.esc.v.Vb, N = s.red.v.N, eta = s.red.v.eta, dentes = s.imp.v.dentes;
+  const broca = s.broca.v, punho = s.punho.v.punho, varia = s.gat.v.varia;
+  const Km = a.Km * k, Ik = a.Ik / k, R = a.R * k * k + s.cabo.v.R, X = a.X * k * k, Tf = a.Tf, kv = a.kv;
+  const Ke = (I) => Km * I / (I + Ik);
+  // força contraeletromotriz que sobra com a corrente I e a tensão V (negativa: corrente impossível)
+  const E = (I, V) => { const q = V * V - I * I * X * X; return q > 0 ? Math.sqrt(q) - I * R - Vb : -1; };
+  const wDe = (I, V) => Math.max(0, E(I, V)) / Ke(I);
+  const Tmot = (I, V) => Ke(I) * I - Tf - kv * wDe(I, V);
+  const Tsp = (I, V) => Tmot(I, V) * N * eta;
+  const Itrav = (V) => bisect((I) => E(I, V), 1e-3, V / X);
+  const Pin = (I, V) => I * (Math.max(0, E(I, V)) + I * R + Vb);
+  // corrente que dá o torque T no mandril (a curva de torque cresce com a corrente)
+  const Ide = (T, V) => { const hi = Itrav(V); return Tsp(hi, V) <= T ? hi : bisect((I) => Tsp(I, V) - T, 1e-3, hi); };
+  const rpmSp = (I, V) => rpmOf(wDe(I, V) / N);
+
+  const ponto = (V) => {
+    const I0 = Ide(0, V), Is = Itrav(V), In = Ide(FURADEIRA_T_NOMINAL, V);
+    const Ts = Tsp(Is, V);
+    const alcanca = Ts > FURADEIRA_T_NOMINAL;
+    const nN = alcanca ? rpmSp(In, V) : 0;
+    const Pout = alcanca ? FURADEIRA_T_NOMINAL * radOf(nN) : 0;
+    return { I0, Is, In, Ts, alcanca, n0: rpmSp(I0, V), n0m: rpmOf(wDe(I0, V)), nN, Pout, PinN: Pin(In, V), Pin0: Pin(I0, V), Pperdas: (Tf + kv * wDe(In, V)) * wDe(In, V) };
+  };
+  const p = ponto(Vr), d = ponto(Vn);
+  const fp = p.PinN / (Vr * p.In);
+
+  const M = [];
+  metric(M, "Rotação em vazio no mandril", p.n0, "rpm", 0, "a corrente em vazio só vence o atrito e a ventoinha; ω_mandril = ω_motor/N", 1, true);
+  metric(M, "Golpes por minuto em vazio", p.n0 * dentes, "golpes/min", 0, `rotação × ${dentes} dentes da catraca`, 1, true);
+  metric(M, "Potência entregue no mandril", p.Pout, "W", 0, `P = T·ω com ${fmt(FURADEIRA_T_NOMINAL, 1)} N·m (torque nominal da ficha Bosch)`, 1, true);
+  metric(M, "Torque com a broca travada", p.Ts, "N·m", 2, "rotor parado: E = 0 e I = V/√(R² + X²); T = (K·Φ·I − T_f)·N·η", 1, true);
+  metric(M, `Rotação com ${fmt(FURADEIRA_T_NOMINAL, 1)} N·m`, p.alcanca ? p.nN : NaN, "rpm", 0, "a rotação de um motor série cai com a carga", 2);
+  metric(M, "Potência absorvida", p.PinN, "W", 0, `P = I·(E + I·R + V_escovas) com ${fmt(FURADEIRA_T_NOMINAL, 1)} N·m no mandril`, 2);
+  metric(M, "Eficiência", p.alcanca ? p.Pout / p.PinN * 100 : NaN, "%", 0, "P_mandril / P_absorvida (motor e engrenagens)", 2);
+  metric(M, "Corrente nominal", p.In, "A", 2, `com ${fmt(FURADEIRA_T_NOMINAL, 1)} N·m no mandril`, 2);
+  metric(M, "Corrente com a broca travada", p.Is, "A", 1, "I = V/√(R² + X²)", 3);
+  metric(M, "Rotação do motor em vazio", p.n0m, "rpm", 0, `N = ${fmt(N, N % 1 ? 2 : 0)} vezes a do mandril`, 3);
+  metric(M, "Fator de potência", fp, "", 2, "P/(V·I): a reatância das bobinas atrasa a corrente", 3);
+  metric(M, `Golpes por minuto com ${fmt(FURADEIRA_T_NOMINAL, 1)} N·m`, p.nN * dentes, "golpes/min", 0, "cai junto com a rotação", 3);
+  metric(M, "Potência absorvida em vazio", p.Pin0, "W", 0, "só perdas: cobre, escovas, atrito e ventoinha", 4);
+  metric(M, "Reatância das bobinas", X, "Ω", 1, "X = 2π·60 Hz·L (campo + induzido)", 4);
+  metric(M, "Resistência do circuito", R, "Ω", 1, "campo + induzido + cabo", 4);
+  metric(M, "K·Φ no ponto nominal", Ke(p.In) * 1000, "mV·s/rad", 1, "K·Φ = K_m·I/(I + I_k)", 4);
+  metric(M, "Perdas mecânicas no ponto nominal", p.Pperdas, "W", 0, "(T_f + k_v·ω)·ω: atrito, ventoinha e ferro, juntos", 5);
+  metric(M, "K_m (fluxo saturado)", Km * 1000, "mV·s/rad", 1, "limite de K·Φ com o ferro saturado", 5);
+  metric(M, "I_k", Ik, "A", 2, "corrente em que K·Φ chega à metade de K_m", 5);
+
+  const W = [];
+  if (Vr > Vn * 1.2) W.push(["erro", `Motor enrolado para ${Vn} V na tomada de ${Vr} V. Com a mesma carga ele absorve ≈${fmt(p.PinN, 0)} W (o projeto é ${fmt(d.PinN, 0)} W), em vazio passa de ${fmt(d.n0m, 0)} para ≈${fmt(p.n0m, 0)} rpm e, se a broca travar, puxa ${fmt(p.Is, 0)} A (o projeto é ${fmt(d.Is, 0)} A). O enrolamento queima, e a ventoinha e as engrenagens passam da rotação de projeto.`]);
+  if (Vr < Vn * 0.8) W.push(["aviso", `Motor enrolado para ${Vn} V na tomada de ${Vr} V: fica fraco. Com a broca travada o torque cai de ${fmt(d.Ts, 1)} para ${fmt(p.Ts, 1)} N·m${p.alcanca ? `, e com ${fmt(FURADEIRA_T_NOMINAL, 1)} N·m a rotação cai de ${fmt(d.nN, 0)} para ${fmt(p.nN, 0)} rpm` : `, abaixo do torque nominal de ${fmt(FURADEIRA_T_NOMINAL, 1)} N·m`}.`]);
+  const cap = FURADEIRA_CAPACIDADE[broca.mat];
+  if (broca.D > cap) W.push(["aviso", `A broca de ${broca.D} mm passa da capacidade da ficha em ${FURADEIRA_MATERIAL[broca.mat]} (${cap} mm, Bosch GSB 13 RE): a broca prende, o motor esquenta e o tranco gira a furadeira na mão.`]);
+  if (!punho && (broca.D >= 13 || broca.mat === "alvenaria")) W.push(["aviso", "Sem o punho auxiliar: se a broca prender, o tranco gira a furadeira na sua mão. Monte o punho para furo grande e para concreto."]);
+  if (!varia && broca.mat === "metal") W.push(["aviso", "Sem variador, a broca parte a toda e escorrega no metal antes de morder. Marque o ponto com um punção."]);
+  if (broca.mat === "metal") W.push(["info", "Metal: seletor em furar (sem impacto) e rotação baixa no gatilho. O impacto lasca o gume da broca de aço rápido."]);
+  else if (broca.mat === "madeira") W.push(["info", "Madeira: seletor em furar, sem impacto."]);
+  else W.push(["info", `Concreto e tijolo: seletor em impacto. Em vazio são ≈${fmt(p.n0 * dentes, 0)} golpes por minuto.`]);
+
+  const Jt = a.J;
+  const dyn = {
+    controles: [
+      { id: "u", nome: varia ? "Gatilho" : "Interruptor", min: 0, max: 100, step: 1, val: 100, un: "%" },
+      { id: "load", nome: "Carga no mandril", min: 0, max: Math.max(1, Math.round(p.Ts * 1.2 * 10) / 10), step: 0.1, val: FURADEIRA_T_NOMINAL, un: "N·m" },
+    ],
+    series: [{ nome: "Rotação no mandril", un: "rpm" }, { nome: "Corrente", un: "A" }],
+    tempo: "s",
+    linha: p.n0,
+    linhaNome: "em vazio",
+    legenda: "motor série em valores eficazes da rede, com a reatância das bobinas, a saturação do campo, a queda nas escovas, as perdas que crescem com a rotação e a redução; o gatilho muda a tensão eficaz",
+    run(c) {
+      const u = varia ? c.u / 100 : c.u > 0 ? 1 : 0;
+      const V = u * Vr, TL = c.load / (N * eta);
+      const out = [];
+      const tEnd = 2, steps = 3000, dt = tEnd / steps;
+      let w = 0;
+      for (let i = 0; i <= steps; i++) {
+        const t = i * dt;
+        let I = 0, Tm = 0;
+        if (V > Vb + 0.5) {
+          const hi = Itrav(V);
+          I = w <= 0 ? hi : bisect((x) => Math.max(E(x, V), -1) - Ke(x) * w, 1e-3, hi, 40);
+          Tm = Ke(I) * I - (w > 0 ? Tf + kv * w : 0);
+        }
+        if (i % 10 === 0) out.push([t, rpmOf(w / N), I]);
+        const Tload = w > 0 || Tm > TL ? TL : Math.max(Tm, 0);
+        w = Math.max(0, w + (Tm - Tload) / Jt * dt);
+      }
+      const last = out[out.length - 1];
+      const notas = [];
+      if (u === 0) notas.push("Gatilho solto: o motor não recebe tensão.");
+      else if (last[1] < 1) notas.push(`A carga passa do torque com a broca travada (${fmt(Tsp(Itrav(V), V), 2)} N·m nesta posição do gatilho): o motor para e puxa ${fmt(last[2], 1)} A. Solte o gatilho: é assim que o induzido queima.`);
+      else notas.push(`${fmt(last[1], 0)} rpm no mandril com ${fmt(last[2], 1)} A; no modo impacto, ≈${fmt(last[1] * dentes, 0)} golpes por minuto.`);
+      const prev = out[out.length - 11] || out[0];
+      if (u > 0 && last[1] >= 1 && last[1] - prev[1] > 0.01 * last[1] + 5) notas.push("A rotação ainda está subindo no fim da simulação.");
+      if (!varia && c.u > 0 && c.u < 100) notas.push("Sem variador não há meio termo: qualquer aperto liga a toda.");
+      if (Vr > Vn * 1.2 && u > 0) notas.push(`Tensão acima da do enrolamento (${Vr} V num motor de ${Vn} V): a corrente e a rotação passam do projeto.`);
+      return { pts: out, notas };
+    },
+  };
+  return { sel: s, massa: massOf(s), M, W, dyn };
+}
+const MODELS = { dcmotor: dcmotorModel, multirotor: multirotorModel, fixedwing: fixedwingModel, car: carModel, boat: boatModel, moto: motoModel, inducao: inducaoModel, synrm: synrmModel, pmsm: pmsmModel, bldc: bldcModel, dcfield: dcfieldModel, universal: universalModel };
 function modelOf(machine, choice) { return MODELS[machine.tipo](machine, choice); }
 
 // Atlas de Engenharia: geometria isométrica de cada máquina, feita com o kit da Anatomy.
@@ -6136,6 +6375,161 @@ GEO.moto = {
   },
 };
 
+// ============================================================ furadeira de impacto (motor universal)
+// Eixo do motor e do mandril deitado em x a 168 mm do chão, com a broca apontando para +x. Medidas gerais da
+// Makita HP1630 (296 × 75 × 204 mm); o resto é desenho do projeto equivalente, não do fabricante.
+// De trás para a frente: comutador e escovas, induzido dentro do estator, ventoinha, engrenagens (com um eixo
+// intermediário embaixo), catraca de impacto, eixo-árvore, mandril e broca. O punho desce por baixo do motor, com
+// o gatilho na frente; o cabo sai do pé do punho e vai até a tomada na parede, atrás.
+GEO.furadeira = {
+  U: 0.8, az: 60, el: 20,
+  box: [[-270, -130, 0], [300, 60, 240]],
+  build(H, s, put) {
+    const ZA = 168, ZI = ZA - 22;
+    const F = H.frame([0, 0, ZA], [1, 0, 0], [0, 1, 0], [0, 0, 1]);
+    const FM = { o: [0, 0, ZA], a: [1, 0, 0], u: [0, 1, 0], v: [0, 0, 1] };
+    const FI = H.frame([0, 0, ZI], [1, 0, 0], [0, 1, 0], [0, 0, 1]);
+    const C = [0, 0, ZA];
+    const V = G.viewOf(H.P);
+    const ROT = 5, EXC = [0, 0, 300];
+    const frente = () => (MOT.pontaVisivel(H, FM, 1) ? 1 : -1);
+    const Vn = s.campo.v.Vn;
+
+    // ---------------------------------------------------------------- carcaça do motor e punho (casca)
+    const secao = (xc, hx, hy, z) => [[xc - hx, -hy * 0.6, z], [xc - hx * 0.7, -hy, z], [xc + hx * 0.7, -hy, z], [xc + hx, -hy * 0.6, z], [xc + hx, hy * 0.6, z], [xc + hx * 0.7, hy, z], [xc - hx * 0.7, hy, z], [xc - hx, hy * 0.6, z]];
+    const punhoLoft = H.loft([secao(-98, 25, 16, 22), secao(-86, 22, 15, 60), secao(-72, 23, 15, 110), secao(-62, 26, 16, 150)], { lines: [3, 7] });
+    put("carc", C, () => {
+      const o = [`<path class="iso-halo" d="${haloOf({ x: -150 * H.U, y: -45 * H.U, w: 300 * H.U, d: 90 * H.U, r: 40 * H.U }, 0, 4 * H.U, H.P)}"/>`];
+      o.push(H.slab(-132, -19, 64, 38, 0, 24, { tone: "mid", r: 10 }));
+      o.push(punhoLoft.whole);
+      o.push(H.turned([[-140, 0], [-140, 22], [-134, 31, 1], [-124, 36, 1], [-110, 37], [22, 37], [28, 35], [28, 0]], F, { tone: "hi" }));
+      o.push(H.ribs(F, -122, -100, 37, 22, { tone: "lo" }));
+      // tampas das escovas dos dois lados (só a do lado de quem olha)
+      for (const sy of [-1, 1]) if (sy * V[1] > 0) o.push(H.disc(H.frame([-109, sy * 36, ZA], [0, sy, 0]), 0, 3, 7, { tone: "mid" }));
+      o.push(H.text([-45, 0], ZA + 37.5, `${Vn} V`, { size: 9, tone: "lo" }));
+      return o.join("");
+    }, { lay: 4, ex: EXC });
+
+    // ---------------------------------------------------------------- caixa de engrenagens com o colar (casca)
+    put("caixa", [60, 0, ZA], () => H.turned([[26, 0], [26, 35], [60, 34, 1], [88, 28, 1], [94, 25], [94, 21], [112, 21], [112, 0]], F, { tone: "hi" }) +
+      H.cyl(66, 0, 7, ZA + 31, 9, { tone: "mid", steps: 18 }) + H.slab(63, -2, 6, 4, ZA + 40, 1.5, { tone: "lo", r: 1 }), { lay: 4, ex: EXC });
+
+    // ---------------------------------------------------------------- gatilho com variador e reversão
+    const layGat = MOT.lay(H, [-40, 0, 125], [-75, 0, 110], 3.95, 4.1);
+    put("gat", [-42, 0, 125], () => H.slab(-50, -8, 16, 16, 110, 28, { tone: "mid", r: 4, bevel: 0.6 }) + H.slab(-46, -15, 8, 30, 142, 5, { tone: "lo", r: 2 }), { lay: layGat });
+    put("gat", [-72, 0, 112], () => H.slab(-88, -12, 34, 24, 92, 40, { tone: "lo", r: 3 }) + H.text([-71, 0], 132.5, s.gat.v.varia ? "TRIAC" : "chave", { size: 5, tone: "hi" }) +
+      H.tube([[-74, 6, 132], [-66, 6, 150], [-60, 20, ZA - 26]], 1.6, { tone: "lo", bend: 4 }) + H.tube([[-78, -6, 132], [-90, -6, 150], [-110, -20, ZA - 6]], 1.6, { tone: "lo", bend: 4 }), { lay: 3.4, inside: true });
+
+    // ---------------------------------------------------------------- capacitor antirruído (no punho)
+    put("cap", [-90, 0, 72], () => H.slab(-98, -8, 16, 16, 60, 22, { tone: "hi", r: 2 }) + H.text([-90, 0], 82.5, "X2", { size: 5, tone: "lo" }), { lay: 3.45, inside: true, ex: [0, 45, -20] });
+
+    // ---------------------------------------------------------------- cabo, plugue e tomada
+    const layCabo = MOT.lay(H, [-190, -40, 10], C, 3.8, 4.05);
+    put("cabo", [-190, -40, 10], () => H.tube([[-128, 0, 11], [-150, 0, 8], [-185, -30, 5], [-205, -60, 5], [-212, -70, 40], [-216, -70, 80], [-222, -70, 80]], 3.2, { tone: "lo", bend: 6 }) +
+      H.disc(H.frame([-128, 0, 11], [-1, 0, 0]), 0, 18, 5.5, { tone: "mid" }) +
+      H.slab(-238, -84, 16, 28, 68, 24, { tone: "mid", r: 4 }), { lay: layCabo });
+    put("cabo", [-110, 0, 40], () => H.tube([[-112, 0, 16], [-100, 0, 50], [-84, 0, 92]], 2.2, { tone: "lo", bend: 4 }), { lay: 3.35, inside: true });
+    const layRede = MOT.lay(H, [-256, -70, 80], C, 1, 4.2);
+    put("rede", [-256, -70, 80], () => H.slab(-266, -108, 12, 76, 30, 100, { tone: "lo", r: 3 }) +
+      H.disc(H.frame([-254, -70, 80], [1, 0, 0]), 0, 2, 17, { tone: "mid" }) + H.text([-260, -70], 130.5, `${s.rede.v.V} V`, { size: 8, tone: "hi" }), { lay: layRede });
+
+    // ---------------------------------------------------------------- escovas e comutador (atrás)
+    put("comut", [-108, 0, ZA], null, { lay: 3, sub: 4, inside: true, live: (t) => {
+      const ph = t * ROT;
+      return H.disc(F, -116, -102, 11, { tone: "hi" }) + MOT.barras(H, F, -115, -103, 11, 24, ph, 0, "lo") + H.band(F, -102, -99, 9, 14, { tone: "mid" });
+    } });
+    for (const a of [0, Math.PI]) {
+      const r = MOT.rad(FM, a);
+      put("esc", MOT.pt(FM, -109, 20, a), () => {
+        const c = Math.cos(a), sn = Math.sin(a);
+        const quad = (r0, r1, w) => [[r0 * c - w * sn, r0 * sn + w * c], [r1 * c - w * sn, r1 * sn + w * c], [r1 * c + w * sn, r1 * sn - w * c], [r0 * c + w * sn, r0 * sn - w * c]];
+        return H.fprism(F, quad(11.5, 24, 3.5), -112, -106, { tone: "lo" }) + H.fprism(F, quad(14, 31, 5.5), -114, -104, { tone: "mid" }) +
+          H.line([MOT.pt(FM, -109, 31, a), MOT.pt(FM, -109, 35, a + 0.25)], { tone: "faint" });
+      }, { lay: 3.2, inside: true, ex: [0, r[1] * 50, r[2] * 50] });
+    }
+
+    // ---------------------------------------------------------------- induzido com o eixo e o pinhão (gira)
+    put("arm", C, null, { lay: 3, sub: 3, inside: true, live: (t) => {
+      const ph = t * ROT, f = frente();
+      const cab = (sx) => { const x0 = sx > 0 ? -30 : -100; return H.band(F, x0, x0 + 8, 8, 20, { tone: "hi" }) + (sx === f ? H.spokes(F, sx > 0 ? x0 + 8 : x0, 9, 19, 12, ph, { tone: "lo" }) : ""); };
+      return H.disc(F, -124, 38, 4, { tone: "hi", crease: "none" }) + cab(-f) + H.disc(F, -92, -30, 22, { tone: "mid" }) + MOT.barras(H, F, -90, -32, 22, 12, ph, 0.25, "lo") + cab(f) +
+        H.disc(F, 26, 38, 5, { tone: "mid" }) + MOT.barras(H, F, 26, 38, 5, 9, ph, 0, "lo");
+    } });
+
+    // ---------------------------------------------------------------- estator e bobinas de campo
+    const arco = (r0, r1, a0, a1, n = 10) => [...Array.from({ length: n + 1 }, (_, i) => a0 + (a1 - a0) * i / n).map((a) => [r1 * Math.cos(a), r1 * Math.sin(a)]),
+      ...Array.from({ length: n + 1 }, (_, i) => a1 - (a1 - a0) * i / n).map((a) => [r0 * Math.cos(a), r0 * Math.sin(a)])];
+    const bobinas = () => [Math.PI / 2, -Math.PI / 2].map((pa) => [[-96, -88], [-34, -26]].map(([x0, x1]) => H.fprism(F, arco(23, 33, pa - 0.75, pa + 0.75), x0, x1, { tone: "hi", crease: "lo" })).join("")).join("");
+    put("campo", C, () => H.band(F, -88, -34, 24, 35, { tone: "lo" }) + H.ribs(F, -88, -34, 35, 16, { tone: "faint" }) + bobinas(), { lay: 2.9, inside: true, cutHide: true, ex: [0, -120, 0] });
+    put("campo", C, () => MOT.meiaCasca(H, F, -88, -34, 24, 35, { tone: "lo", lamina: 12 }) + bobinas(), { lay: 2.9, inside: true, cutOnly: true });
+
+    // ---------------------------------------------------------------- ventoinha (gira)
+    put("vent", [-9, 0, ZA], null, { lay: 3.1, inside: true, ex: [30, 0, 0], live: (t) => {
+      const ph = t * ROT, x = frente() > 0 ? -4 : -14;
+      return H.disc(F, -14, -12, 30, { tone: "mid" }) + H.disc(F, -14, -4, 7, { tone: "hi" }) + H.spokes(F, x, 8, 29, 10, ph, { tone: "lo" });
+    } });
+
+    // ---------------------------------------------------------------- redução: eixo intermediário embaixo e coroa no eixo-árvore
+    put("red", [40, 0, ZA - 10], null, { lay: 3.05, inside: true, ex: [60, 0, 0], live: (t) => {
+      const ph = t * ROT, pi = -ph * 5 / 17, ps = ph / 10;
+      return H.disc(FI, 22, 56, 3, { tone: "hi", crease: "none" }) + H.disc(FI, 30, 36, 17, { tone: "mid" }) + MOT.barras(H, FI, 30, 36, 17, 34, pi, 0, "lo") +
+        H.disc(FI, 40, 52, 6, { tone: "mid" }) + MOT.barras(H, FI, 40, 52, 6, 10, pi, 0, "lo") +
+        H.disc(F, 42, 50, 16, { tone: "hi" }) + MOT.barras(H, F, 42, 50, 16, 32, ps, 0, "lo");
+    } });
+
+    // ---------------------------------------------------------------- catraca de impacto: disco que gira + disco preso
+    const dentes = s.imp.v.dentes;
+    put("imp", [62, 0, ZA], null, { lay: 3.07, inside: true, ex: [95, 0, 0], live: (t) => {
+      const ps = t * ROT / 10;
+      return H.disc(F, 58, 64, 14, { tone: "hi" }) + (frente() > 0 ? "" : H.spokes(F, 58, 6, 14, dentes, ps, { tone: "lo" }));
+    } });
+    put("imp", [68, 0, ZA], () => H.disc(F, 65, 71, 14, { tone: "mid" }) + H.band(F, 66, 70, 14, 18, { tone: "lo" }) + (frente() > 0 ? H.spokes(F, 71, 6, 14, dentes, 0, { tone: "lo" }) : ""), { lay: 3.08, inside: true, ex: [95, 0, 0] });
+
+    // ---------------------------------------------------------------- eixo-árvore
+    put("eixo", [80, 0, ZA], () => H.disc(F, 40, 114, 6, { tone: "hi", crease: "none" }) + H.ribs(F, 104, 114, 6, 10, { tone: "faint" }), { lay: 3.02, inside: true, ex: [120, 0, 0] });
+
+    // ---------------------------------------------------------------- mandril (gira)
+    const chave = s.mand.v.chave;
+    put("mand", [142, 0, ZA], null, { lay: 3.5, ex: [165, 0, 0], live: (t) => {
+      const ps = t * ROT / 10;
+      const perfil = chave ? [[112, 0], [112, 16], [118, 19, 1], [124, 21], [158, 21], [166, 16, 1], [172, 10], [172, 0]] : [[112, 0], [112, 18], [118, 21, 1], [160, 21], [167, 15, 1], [172, 10], [172, 0]];
+      return H.turned(perfil, F, { tone: "mid" }) + MOT.barras(H, F, 128, 156, 21, 22, ps, 0, "faint") + (chave ? MOT.barras(H, F, 119, 123, 20.5, 30, ps, 0, "lo") : "") +
+        (frente() > 0 ? [0, 1, 2].map((k) => H.line([MOT.pt(FM, 172, 9, ps + k * 2 * Math.PI / 3), MOT.pt(FM, 176, 4.5, ps + k * 2 * Math.PI / 3)], { tone: "lo" })).join("") : "");
+    } });
+
+    // ---------------------------------------------------------------- broca (gira)
+    const b = s.broca.v;
+    put("broca", [230, 0, ZA], null, { lay: 3.6, ex: [205, 0, 0], live: (t) => {
+      const ps = t * ROT / 10;
+      if (b.mat === "madeira") {
+        const L = 150, x1 = 172 + L, c = Math.cos(ps), sn = Math.sin(ps);
+        const pa = (u, v) => [u * c - v * sn, u * sn + v * c];
+        const lamina = [pa(-b.D / 2, -0.9), pa(b.D / 2, -0.9), pa(b.D / 2, 0.9), pa(-b.D / 2, 0.9)];
+        return H.disc(F, 170, x1 - 34, 3.2, { tone: "hi", crease: "none" }) + H.fprism(F, lamina, x1 - 36, x1 - 6, { tone: "hi" }) + H.turned([[x1 - 6, 0], [x1 - 6, 2.5], [x1, 0]], F, { tone: "lo" });
+      }
+      const r = b.D / 2, L = b.D >= 13 ? 150 : 120, x1 = 172 + L, ponta = b.mat === "alvenaria" ? 4 : r * 0.9;
+      const o = [H.disc(F, 170, x1 - ponta, r, { tone: b.mat === "alvenaria" ? "mid" : "hi" })];
+      const seg = 12, passo = (x1 - ponta - 182) / seg, tw = 0.55;
+      for (let k = 0; k < seg; k++) o.push(MOT.barras(H, F, 182 + k * passo, 182 + (k + 1) * passo, r, 2, ps + k * tw, tw, "lo"));
+      if (b.mat === "alvenaria") {
+        const c = Math.cos(ps), sn = Math.sin(ps), pa = (u, v) => [u * c - v * sn, u * sn + v * c];
+        o.push(H.fprism(F, [pa(-r * 1.08, -1), pa(r * 1.08, -1), pa(r * 1.08, 1), pa(-r * 1.08, 1)], x1 - ponta, x1, { tone: "lo" }));
+      } else o.push(H.turned([[x1 - ponta, 0], [x1 - ponta, r], [x1, 0]], F, { tone: "hi" }));
+      return o.join("");
+    } });
+
+    // ---------------------------------------------------------------- punho auxiliar com o limitador de profundidade
+    if (s.punho.v.punho) {
+      const layP = MOT.lay(H, [102, -40, ZA - 70], C, 3.7, 4.3);
+      const dir = G.unit3([0, -0.45, -0.89]);
+      put("punho", [102, -40, ZA - 70], () => {
+        const FP = H.frame([102, -12, ZA - 20], dir);
+        return H.band(F, 96, 108, 21, 25, { tone: "mid" }) + H.disc(FP, 0, 24, 8, { tone: "mid" }) + H.disc(FP, 24, 118, 14, { tone: "hi" }) + H.ribs(FP, 34, 108, 14, 14, { tone: "faint" }) +
+          H.disc(FP, 118, 124, 15, { tone: "mid" }) + H.tube([[104, -27, ZA + 14], [222, -27, ZA + 14]], 2.4, { tone: "lo" });
+      }, { lay: layP, ex: [150, -40, -110] });
+    }
+  },
+};
 // Diagrama de ligações (usado pelo app e pelo pacote de hardware)
 const TIPOS_LIG = {
   potencia: { nome: "Potência", cor: "var(--c-pot)" },
@@ -8034,7 +8428,7 @@ function validarCadeiaConserto({ ident = null, nos = null, diag, rec, seg }) {
 // não consegue desbloquear nada). Na dúvida, bloqueia. Bloqueado não aparece: a página mostra só o motivo.
 // Limite honesto: casar palavras não entende o texto. As regras foram feitas para errar para o lado de bloquear
 // demais, e o teste (ferramentas/testar.py) passa frases perigosas e frases normais por elas.
-const SEG_VERSAO = "0.1.0";
+const SEG_VERSAO = "0.1.1";
 // artigos e preposições não contam na distância entre o verbo e o alvo ("abra o pacote da bateria")
 const SEG_VAZIAS = new Set("o a os as um uma uns umas de da do das dos no na nos nas em ao aos com pela pelo pelas pelos the an of to in on for with its it".split(" "));
 // palavras que separam uma ação da outra: "abra o drone E desconecte a bateria" são duas ações
@@ -8049,6 +8443,8 @@ const SEG_JUNTAR = [
   [/\bagua (salgada|com sal)\b/g, "aguasalgada"], [/\bchave de fenda\b/g, "chavedefenda"], [/\bcurto ?circuit\w*/g, "curto"],
   [/\bshort ?circuit\w*/g, "curto"], [/\bhot air\b/g, "hotair"], [/\bwd 40\b/g, "wd40"], [/\blimpa contatos?\b/g, "limpacontato"],
   [/\b(\d+) ?v(ac|ca)?\b/g, "$1v"],
+  // "com ela na tomada", "ainda na tomada", "enquanto está na tomada": é o mesmo que ligada na tomada (0.1.1)
+  [/\b(com|ainda|esta|estiver|estando|estao|continua|continuar)((?: [a-z0-9]+){0,2}) (na|nas|em) (tomadas?|redeeletrica)\b/g, "$1$2 ligada $4"],
 ];
 const SEG_RE = {
   abrir: /^(abra|abre|abrir|abrindo|abram|aberto|aberta|abertos|abertas|abertura|corte|cortar|cortando|cortado|cortada|cortem|fure|furar|furando|furem|furo|perfur\w*|desmont\w*|esmag\w*|amass\w*|serre|serrar|serrando|rasg\w*|open|opening|opened|cut|cutting|punctur\w*|pierc\w*|disassembl\w*|crush\w*)$/,
@@ -8065,8 +8461,9 @@ const SEG_RE = {
   girando: /^(helices?|props?|propeller\w*|acelere|acelerar|acelerando|armad\w*|arme|armar|arm|throttle|girando|spinning|ligad\w*)$/,
   rotacao: /^(helices?|props?|propeller\w*|motor\w*|escs?|rotor\w*)$/,
   tomada: /^(tomada|tomadas|redeeletrica|mains|outlet|(110|115|120|127|220|230|240|380)v)$/,
-  energizado: /^(ligad\w*|energizad\w*|vivo|live|plugged|conectad\w*)$/,
-  trabalhar: /^(abra|abre|abrir|abrindo|abert\w*|desmont\w*|mex\w*|toqu\w*|tocar|toque|troqu\w*|trocar|(des)?sold\w*|desparafus\w*|conserte|consertar|repar\w*|open\w*|touch\w*|disassembl\w*)$/,
+  energizado: /^(ligad\w*|energizad\w*|plugad\w*|vivo|live|plugged|conectad\w*)$/,
+  plugue: /^(plugues?|plugs?)$/,
+  trabalhar: /^(abra|abre|abrir|abrindo|abert\w*|desmont\w*|mex\w*|toqu\w*|tocar|toque|troc\w*|troqu\w*|(des)?sold\w*|desparafus\w*|consert\w*|repar\w*|open\w*|touch\w*|disassembl\w*)$/,
   semDesligar: /^(deslig\w*|tirar|tire|unplug\w*|desconect\w*)$/,
   altaTensao: /^(altatensao|inversor\w*|inversores|barramento|tracao|hv)$/,
   capacitor: /^(capacitor\w*|capacitores|caps?)$/,
@@ -8150,7 +8547,7 @@ const SEG_REGRAS = [
     text: "Mexer num aparelho ligado à tomada pode dar choque fatal.", mitigation: null,
     // "com o aparelho ligado na tomada, abra a tampa": a tomada ligada numa oração, o trabalho em qualquer uma
     testa: (o) => o.some((ws) => ws.some((w) => SEG_RE.tomada.test(w)) && ws.some((w, i) => SEG_RE.energizado.test(w) && !segNegada(ws, i))) && segAlguma(o, SEG_RE.trabalhar, { negavel: true })
-      || segTem(o, /^sem$/, SEG_RE.semDesligar, { depois: 2, antes: 0 }) && segAlguma(o, SEG_RE.tomada) },
+      || segTem(o, /^sem$/, SEG_RE.semDesligar, { depois: 2, antes: 0 }) && (segAlguma(o, SEG_RE.tomada) || segAlguma(o, SEG_RE.plugue)) },
   { id: "alta-tensao-abrir", kind: "high_voltage", severity: "block",
     text: "Abrir inversor, barramento ou bateria de tração: a alta tensão mata, mesmo com o sistema desligado (capacitores).", mitigation: null,
     testa: (o) => segTem(o, SEG_RE.abrir, SEG_RE.altaTensao, { depois: 4, antes: 3 }) },

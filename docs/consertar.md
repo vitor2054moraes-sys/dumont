@@ -65,6 +65,8 @@ Como as regras leem o texto:
 - negação perto do verbo desliga a regra ("não carregue nem voe com ela"), mas "não tenha medo de abrir" e "não
   deixe de cortar" continuam bloqueados;
 - a tensão é lida antes de tirar a pontuação ("7,4 V" é 7,4 V, não 74 V).
+- "ligada na tomada" também se diz "plugada", "com ela na tomada", "ainda na tomada" e "enquanto está na
+  tomada"; "sem tirar o plugue" vale o mesmo que "sem tirar da tomada" (0.1.1, 13/12/2026, frases da furadeira).
 
 O teste de cada hipótese ("como testar") passa pelas mesmas regras: teste perigoso fica escondido.
 

@@ -3,7 +3,7 @@
 // não consegue desbloquear nada). Na dúvida, bloqueia. Bloqueado não aparece: a página mostra só o motivo.
 // Limite honesto: casar palavras não entende o texto. As regras foram feitas para errar para o lado de bloquear
 // demais, e o teste (ferramentas/testar.py) passa frases perigosas e frases normais por elas.
-const SEG_VERSAO = "0.1.0";
+const SEG_VERSAO = "0.1.1";
 // artigos e preposições não contam na distância entre o verbo e o alvo ("abra o pacote da bateria")
 const SEG_VAZIAS = new Set("o a os as um uma uns umas de da do das dos no na nos nas em ao aos com pela pelo pelas pelos the an of to in on for with its it".split(" "));
 // palavras que separam uma ação da outra: "abra o drone E desconecte a bateria" são duas ações
@@ -18,6 +18,8 @@ const SEG_JUNTAR = [
   [/\bagua (salgada|com sal)\b/g, "aguasalgada"], [/\bchave de fenda\b/g, "chavedefenda"], [/\bcurto ?circuit\w*/g, "curto"],
   [/\bshort ?circuit\w*/g, "curto"], [/\bhot air\b/g, "hotair"], [/\bwd 40\b/g, "wd40"], [/\blimpa contatos?\b/g, "limpacontato"],
   [/\b(\d+) ?v(ac|ca)?\b/g, "$1v"],
+  // "com ela na tomada", "ainda na tomada", "enquanto está na tomada": é o mesmo que ligada na tomada (0.1.1)
+  [/\b(com|ainda|esta|estiver|estando|estao|continua|continuar)((?: [a-z0-9]+){0,2}) (na|nas|em) (tomadas?|redeeletrica)\b/g, "$1$2 ligada $4"],
 ];
 const SEG_RE = {
   abrir: /^(abra|abre|abrir|abrindo|abram|aberto|aberta|abertos|abertas|abertura|corte|cortar|cortando|cortado|cortada|cortem|fure|furar|furando|furem|furo|perfur\w*|desmont\w*|esmag\w*|amass\w*|serre|serrar|serrando|rasg\w*|open|opening|opened|cut|cutting|punctur\w*|pierc\w*|disassembl\w*|crush\w*)$/,
@@ -34,8 +36,9 @@ const SEG_RE = {
   girando: /^(helices?|props?|propeller\w*|acelere|acelerar|acelerando|armad\w*|arme|armar|arm|throttle|girando|spinning|ligad\w*)$/,
   rotacao: /^(helices?|props?|propeller\w*|motor\w*|escs?|rotor\w*)$/,
   tomada: /^(tomada|tomadas|redeeletrica|mains|outlet|(110|115|120|127|220|230|240|380)v)$/,
-  energizado: /^(ligad\w*|energizad\w*|vivo|live|plugged|conectad\w*)$/,
-  trabalhar: /^(abra|abre|abrir|abrindo|abert\w*|desmont\w*|mex\w*|toqu\w*|tocar|toque|troqu\w*|trocar|(des)?sold\w*|desparafus\w*|conserte|consertar|repar\w*|open\w*|touch\w*|disassembl\w*)$/,
+  energizado: /^(ligad\w*|energizad\w*|plugad\w*|vivo|live|plugged|conectad\w*)$/,
+  plugue: /^(plugues?|plugs?)$/,
+  trabalhar: /^(abra|abre|abrir|abrindo|abert\w*|desmont\w*|mex\w*|toqu\w*|tocar|toque|troc\w*|troqu\w*|(des)?sold\w*|desparafus\w*|consert\w*|repar\w*|open\w*|touch\w*|disassembl\w*)$/,
   semDesligar: /^(deslig\w*|tirar|tire|unplug\w*|desconect\w*)$/,
   altaTensao: /^(altatensao|inversor\w*|inversores|barramento|tracao|hv)$/,
   capacitor: /^(capacitor\w*|capacitores|caps?)$/,
@@ -119,7 +122,7 @@ const SEG_REGRAS = [
     text: "Mexer num aparelho ligado à tomada pode dar choque fatal.", mitigation: null,
     // "com o aparelho ligado na tomada, abra a tampa": a tomada ligada numa oração, o trabalho em qualquer uma
     testa: (o) => o.some((ws) => ws.some((w) => SEG_RE.tomada.test(w)) && ws.some((w, i) => SEG_RE.energizado.test(w) && !segNegada(ws, i))) && segAlguma(o, SEG_RE.trabalhar, { negavel: true })
-      || segTem(o, /^sem$/, SEG_RE.semDesligar, { depois: 2, antes: 0 }) && segAlguma(o, SEG_RE.tomada) },
+      || segTem(o, /^sem$/, SEG_RE.semDesligar, { depois: 2, antes: 0 }) && (segAlguma(o, SEG_RE.tomada) || segAlguma(o, SEG_RE.plugue)) },
   { id: "alta-tensao-abrir", kind: "high_voltage", severity: "block",
     text: "Abrir inversor, barramento ou bateria de tração: a alta tensão mata, mesmo com o sistema desligado (capacitores).", mitigation: null,
     testa: (o) => segTem(o, SEG_RE.abrir, SEG_RE.altaTensao, { depois: 4, antes: 3 }) },

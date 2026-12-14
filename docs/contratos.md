@@ -69,7 +69,7 @@ e as variações quebradas nos dois validadores e exige o mesmo veredito, pelo m
 ```
 python ferramentas/contratos.py             # os exemplos passam e as variações quebradas falham
 python ferramentas/contratos.py doc.json    # confere um documento qualquer
-python ferramentas/testar.py --grafos       # gera o grafo das 13 máquinas, confere e grava em .tmp/grafos/
+python ferramentas/testar.py --grafos       # gera o grafo de cada máquina, confere e grava em .tmp/grafos/
 ```
 
 A conferência tem duas camadas:
