@@ -244,6 +244,20 @@ document.body.appendChild(Object.assign(new Image(), { src: "http://127.0.0.1:__
     out.casos.identHostil = { ident: CONSERTO.ident, imgs: document.querySelectorAll(".conserto img:not(.cs-img)").length, negrito: document.querySelectorAll(".conserto b[onmouseover]").length,
       xss: window.__xss === undefined ? null : window.__xss, texto: tela().includes("<img src=y") };
   });
+  // micro-ondas (segurança 0.1.2): fora do catálogo, o bloqueio aparece já na identificação, sem botão de abrir projeto
+  await pega("identificação de micro-ondas", async () => {
+    zera();
+    respostas.push({ candidatos: [{ atlas_id: null, nome: "Forno de micro-ondas", confianca: 0.9 }], marca: null, modelo: null, part_number: null,
+      texto_da_placa: null, descricao: "Aparelho de bancada com porta de vidro e painel de botões.", sinais: [] });
+    await consertoIdentificar();
+    out.casos.identMicro = { bloqueio: tela().includes("O Atlas não orienta abrir"), abrir: [...document.querySelectorAll(".conserto button")].some((b) => b.textContent === "Abrir este projeto") };
+    // e um drone do catálogo, sem micro-ondas: nada de aviso
+    zera();
+    respostas.push({ candidatos: [{ atlas_id: "f450", nome: "F450", confianca: 0.9 }], marca: null, modelo: null, part_number: null,
+      texto_da_placa: null, descricao: "Quadricóptero de braços brancos.", sinais: [] });
+    await consertoIdentificar();
+    out.casos.identMicro.semAvisoNoDrone = !tela().includes("O Atlas não orienta abrir");
+  });
 
   const ids = (input) => [...input.matchAll(/^\[([^\]]+)\]/gm)].map((x) => x[1]);
   const boa = (input) => ({
@@ -522,6 +536,9 @@ def testar_conserto() -> int:
         falhas.append("identificação hostil não gerou documento (esperado: só o candidato válido)")
     confere(hostil.get("imgs") == 0 and hostil.get("negrito") == 0 and hostil.get("xss") is None, f"identificação hostil virou HTML: {hostil}")
     confere(hostil.get("texto") is True, "identificação hostil: o texto não apareceu como texto")
+    mi = casos.get("identMicro") or {}
+    confere(mi.get("bloqueio") is True and mi.get("abrir") is False, f"identificação de micro-ondas sem o bloqueio de alta tensão: {mi}")
+    confere(mi.get("semAvisoNoDrone") is True, "identificação do F450 mostrou o bloqueio de micro-ondas")
     dg = casos.get("diag") or {}
     if "diag" in dg:
         for nome in ("diag", "rec", "seg"):
@@ -556,7 +573,7 @@ def testar_conserto() -> int:
     confere(rc.get("sample") is None and rc.get("trechos") and rc.get("tela") is True and rc.get("botaoClaude") is False, f"Claude recusado: {rc}")
     for f in falhas[:40]:
         print(f"  - {f}")
-    print(f"  {len(docs)} documentos nos dois validadores, {len(frases)} frases de segurança, limitador, foto, 2 identificações,"
+    print(f"  {len(docs)} documentos nos dois validadores, {len(frases)} frases de segurança, limitador, foto, 4 identificações,"
           f" 1 conserto completo e 5 respostas quebradas ou recusadas; {len(falhas)} falha(s).")
     return len(falhas)
 

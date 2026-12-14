@@ -1,4 +1,4 @@
-# Índice de busca (Fase 3, versão 0.2.1)
+# Índice de busca (Fase 3, versão 0.2.2)
 
 O índice é o que a etapa de Diagnóstico vai consultar: trechos de texto com metadados, em duas coleções, e uma busca
 que roda na própria página, sem servidor e sem instalar nada.
@@ -11,10 +11,11 @@ que roda na própria página, sem servidor e sem instalar nada.
 | `documentos` | documentação aberta: ArduPilot (CC BY-SA 3.0) e PX4 (CC BY 4.0), 10 páginas, em inglês | `src/dados/docs-abertos.js`, gerado por `ferramentas/docs_abertos.py` (ver abaixo) |
 | `documentos` | manuais, vistas explodidas, folhas de dados de fabricante | `fontes/manuais/`, **só no projeto local** (ver abaixo) |
 | `falhas` | cada falha típica, separada uma a uma | notas "Falhas típicas" das máquinas |
+| `falhas` | falhas de placa em geral (capacitor estufado, solda fria, MOSFET em curto, regulador quente, trilha queimada), só as que valem para as peças da placa do projeto, com as referências delas ("C5", "Q1, Q2") | `src/dados/falhas-placas.js`: resumo do próprio Atlas (MIT), a fonte lida no `source_url` |
 | `falhas` | cada incompatibilidade que o modelo acusa ao trocar uma peça pela alternativa | os avisos `W` dos modelos (`erro` ou `aviso`) |
 
 Hoje entram as máquinas dos grupos Drones e Ferramentas (`GRUPOS_INDICE`; a furadeira desde 13/12/2026): 164
-documentos e 43 falhas das máquinas, mais 134 trechos de documentação aberta. As peças citadas no texto de uma falha
+documentos e 56 falhas das máquinas (13 delas de placa, desde 14/12/2026), mais 134 trechos de documentação aberta. As peças citadas no texto de uma falha
 são achadas pelo nome da peça e ficam marcadas `components_source: "inferred"`.
 
 Cada trecho segue `contratos/indice.schema.json`:
@@ -51,7 +52,7 @@ híbrido nos dois conjuntos (tabela abaixo). Os outros dois modos continuam medi
 
 ## Avaliação (`avaliacao/perguntas-drones.json`)
 
-São 53 perguntas, cada uma com o trecho que deve aparecer:
+São 58 perguntas, cada uma com o trecho que deve aparecer:
 
 - **base (25):** escritas à mão.
 - **leigo (12):** as mesmas perguntas em linguagem do dia a dia. O Ollama local sugeriu as paráfrases e cada uma foi
@@ -60,6 +61,8 @@ São 53 perguntas, cada uma com o trecho que deve aparecer:
   honesto.
 - **aberto (8):** sobre a documentação aberta (abaixo).
 - **ferramenta (8):** sobre a furadeira, escritas à mão antes de medir. Mesma regra do leigo: só para medir.
+- **placa (5):** sobre as falhas de placa, escritas à mão antes de medir, com palavras de quem usa (sem copiar as do
+  trecho). Mesma regra: só para medir.
 
 **Cada pergunta filtra pelo grupo da máquina** (`filtros.category`), como a seção Consertar busca, que filtra até
 pela máquina. Decisão do adm em 13/12/2026: com a furadeira no índice e sem filtro, o capacitor, o gatilho e as
@@ -81,6 +84,33 @@ vetor deve ajudar mais quando entrarem os manuais.
 
 O teste falha se o modo padrão (`modo_padrao` no arquivo, hoje `bm25`) cair abaixo do mínimo de cada conjunto, que
 fica no arquivo, um pouco abaixo da linha de base.
+
+## Falhas de placa (0.2.2, 14/12/2026)
+
+Item da seção 5 de `docs/visao-e-rag.md` ("base de falhas para placas em geral"). Cada falha tem uma fonte aberta lida
+no original (Wikipedia, Adafruit, onsemi, Texas Instruments, Altium; os dois PDFs foram lidos pelo pypdf). O texto é
+resumo do Atlas, e o que a fonte não diz vem marcado "dedução do Atlas" (o teste do MOSFET com o multímetro, o sintoma
+do regulador). Só entram as falhas que valem para a placa do projeto: o FPV e o F450 não têm capacitor eletrolítico,
+MOSFET nem LDO, então ficam só com solda fria e trilha queimada.
+
+Medição (recall@5 / MRR, modo bm25):
+
+| Conjunto | 0.2.1 | 1ª montagem | 0.2.2 |
+|---|---|---|---|
+| base | 1,000 / 0,940 | 0,980 / 0,960 | 1,000 / 0,960 |
+| leigo | 0,875 / 0,792 | 0,833 / 0,833 | 0,875 / 0,833 |
+| aberto | 0,427 / 0,438 | 0,427 / 0,458 | 0,427 / 0,458 |
+| ferramenta | 0,875 / 0,792 | igual | igual |
+| placa | (não existia) | 1,000 / 1,000 | 1,000 / 1,000 |
+
+Na 1ª montagem, o título da fonte (em inglês) ia no fim do texto do trecho. A base q21 ("MOSFET esquentando no micro
+drone") perdeu um esperado para o trecho do MOSFET em curto, cujo título repete "Power MOSFET". O título da fonte não
+é conteúdo da falha: saiu do texto e ficou só o link no `source_url`. O campo `attribution` não serve, porque o
+contrato o reserva para a documentação aberta. Registro honesto: a leigo l03 e a l21 também tinham caído naquela
+montagem e foram vistas antes da mudança. A mudança veio da q21 da base e do princípio acima, sem mexer no tesauro.
+Nos modos vetor e híbrido (que não são o padrão) o MRR caiu um pouco: base vetor 0,800 → 0,775, híbrido 0,880 →
+0,860; aberto vetor 0,292 → 0,229, híbrido 0,463 → 0,400;
+ferramenta vetor 0,906 → 0,844. Os números completos ficam no arquivo de perguntas.
 
 ## Documentação aberta (0.2.0)
 

@@ -7,7 +7,7 @@
 // de ranking (RRF). Todos com filtro por metadados e um tesauro de oficina.
 // O índice é DERIVADO: sai dos dados das máquinas a cada carga da página (e dos trechos privados, se a página local
 // os tiver), nunca é editado à mão. Contrato do trecho: contratos/indice.schema.json.
-const INDICE_VERSAO = "0.2.1";
+const INDICE_VERSAO = "0.2.2";
 const INDICE_DIM = 512;
 const GRUPOS_INDICE = ["Drones", "Ferramentas"];
 
@@ -86,6 +86,18 @@ function trechosAtlas(m) {
     if (/falha/i.test(titulo)) dividirFalhas(texto).forEach((f, j) =>
       novo(`falhas/${i + 1}-${j + 1}`, "falhas", "failure_note", citadas(f), f, { components_source: "inferred", severity: null }));
   });
+  // falhas de placa em geral (src/dados/falhas-placas.js), só com as peças que existem na placa DESTE projeto;
+  // as peças do projeto citadas no texto são inferidas pelo nome, como nas falhas típicas
+  const placa = typeof FALHAS_PLACAS !== "undefined" && typeof PCB_OF !== "undefined" ? PCBS[PCB_OF[m.id]] : null;
+  if (placa) for (const f of FALHAS_PLACAS) {
+    const refs = f.tipo ? placa.parts.filter((p) => f.tipo.test(componentePCB(p).nome)).map((p) => p.ref).sort((a, b) => a.localeCompare(b, "pt", { numeric: true })) : [];
+    if (f.tipo && !refs.length && !f.todas) continue;
+    const onde = refs.length ? ` Na placa deste projeto, ${f.pecas}: ${refs.join(", ")}.` : "";
+    // a fonte vai no source_url (a tela mostra o link), fora do texto: o título em inglês não entra na busca; o texto é
+    // resumo do próprio Atlas (MIT), e o título da fonte fica em src/dados/falhas-placas.js
+    novo(`placa-falhas/${f.id}`, "falhas", "failure_note", citadas(f.texto), `${f.texto}${onde}`,
+      { components_source: "inferred", severity: null, source_url: f.fonte.url });
+  }
   // incompatibilidades: o que o modelo acusa ao trocar UMA peça pela alternativa (sem contar o que a de série já acusa)
   const base = new Set(modelOf(m, {}).W.filter((w) => w[0] !== "info").map((w) => w[1]));
   const vistos = new Set();

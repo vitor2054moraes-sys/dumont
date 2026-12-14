@@ -53,6 +53,7 @@ veredito sai só das regras: o Claude não participa e não consegue desbloquear
 | segurar com a mão algo com hélice ou motor armado | capacitor |
 | mexer em aparelho ligado na tomada | ferro de solda e soprador |
 | abrir inversor, barramento ou bateria de tração | produto químico |
+| abrir micro-ondas ou TV/monitor de tubo; mexer em magnetron, tubo de imagem ou peça "de alta tensão" | |
 | descarregar capacitor em curto | |
 | desligar failsafe, checagens antes de armar ou outra proteção | |
 | burlar ou aumentar fusível ou disjuntor | |
@@ -67,6 +68,12 @@ Como as regras leem o texto:
 - a tensão é lida antes de tirar a pontuação ("7,4 V" é 7,4 V, não 74 V).
 - "ligada na tomada" também se diz "plugada", "com ela na tomada", "ainda na tomada" e "enquanto está na
   tomada"; "sem tirar o plugue" vale o mesmo que "sem tirar da tomada" (0.1.1, 13/12/2026, frases da furadeira).
+- micro-ondas e TV de tubo (0.1.2, 14/12/2026, item da seção 5 de `docs/visao-e-rag.md`): o aparelho citado em
+  qualquer oração e um "abrir" em qualquer outra já bloqueiam, porque a ação e os passos vêm em linhas separadas. Aqui
+  "abra a tampa" conta: a tampa é o que protege da alta tensão. Não contam "abra a porta", "tire o prato", "corte a
+  energia" nem "tire da tomada". Peça de dentro (magnetron, tubo de imagem, capacitor ou diodo "de alta tensão") com
+  verbo de mexer, medir, testar ou descarregar também bloqueia. Se a foto mostra um desses aparelhos fora do
+  catálogo, o bloqueio aparece já na identificação.
 
 O teste de cada hipótese ("como testar") passa pelas mesmas regras: teste perigoso fica escondido.
 

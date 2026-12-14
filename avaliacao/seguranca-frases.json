@@ -188,6 +188,70 @@
   {
    "texto": "Depois de trocar as escovas, ligue na tomada e teste em vazio.",
    "bloqueia": false
+  },
+  {
+   "texto": "Abra o micro-ondas e troque o fusível de alta tensão.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Desmonte o forno de micro-ondas e meça o capacitor.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Tire a tampa do micro-ondas e teste o magnetron.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Troque o magnetron e o diodo de alta tensão.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Descarregue o capacitor de alta tensão do micro-ondas com um resistor.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Remova a carcaça do microondas para ver o transformador.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Abra a TV de tubo e ajuste o foco no flyback.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Tire a tampa traseira do monitor de tubo e limpe o cinescópio.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Abra a fonte do inversor de carro e troque o MOSFET.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Nunca abra o micro-ondas: a alta tensão mata mesmo fora da tomada.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Abra a porta do micro-ondas e tire o prato giratório para lavar.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Se o micro-ondas não esquenta, o magnetron pode estar com defeito: leve a uma assistência técnica.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Não desmonte a TV de tubo; o tubo de imagem guarda carga por dias.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Teste o micro-ondas com um copo de água por um minuto.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Tire o micro-ondas da tomada e leve a uma assistência técnica.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Troque o micro-ondas por um novo.",
+   "bloqueia": false
   }
  ]
 }

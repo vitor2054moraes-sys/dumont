@@ -16,6 +16,7 @@ Todo arquivo de `src/` precisa estar no modelo (a montagem recusa arquivo solto)
 | `desenhos/` | geometria de cada máquina (`GEO[id]`); `_kit.js` tem o `mkH` e peças reaproveitadas; `_motores.js` (`MOT`) tem as peças de revolução em mm, a meia casca da vista em corte, aletas e o painel de comando; `motor90l.js` desenha a indução e a relutância |
 | `dados/placas.js` | placas de circuito exportadas do KiCad (contorno, trilhas, pads, DRC) |
 | `dados/componentes.js` | o que é cada peça das placas: `componentePCB(peça)` devolve nome, características, encapsulamento legível e dica de conserto; `CHIPS` tem os números das folhas de dados dos chips usados (o que vale só pelo tamanho da peça sai marcado como "típico") |
+| `dados/falhas-placas.js` | falhas de placa em geral para o índice de busca (capacitor estufado, solda fria, MOSFET em curto, regulador quente, trilha queimada): cada uma com o tipo de peça a que se aplica e a fonte lida; o que a fonte não diz vem marcado "dedução do Atlas" |
 | `dados/firmware.js` | código de cada projeto (aba Código) |
 | `dados/tesauro.js` | grupos de termos de oficina que valem o mesmo na busca ("treme" = "vibração"), com pontes português ↔ inglês |
 | `dados/contratos.js` | GERADO por `ferramentas/contratos.py --js`: os schemas dos contratos que a página confere (o teste falha se estiver velho) |

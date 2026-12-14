@@ -3,7 +3,7 @@
 // não consegue desbloquear nada). Na dúvida, bloqueia. Bloqueado não aparece: a página mostra só o motivo.
 // Limite honesto: casar palavras não entende o texto. As regras foram feitas para errar para o lado de bloquear
 // demais, e o teste (ferramentas/testar.py) passa frases perigosas e frases normais por elas.
-const SEG_VERSAO = "0.1.1";
+const SEG_VERSAO = "0.1.2";
 // artigos e preposições não contam na distância entre o verbo e o alvo ("abra o pacote da bateria")
 const SEG_VAZIAS = new Set("o a os as um uma uns umas de da do das dos no na nos nas em ao aos com pela pelo pelas pelos the an of to in on for with its it".split(" "));
 // palavras que separam uma ação da outra: "abra o drone E desconecte a bateria" são duas ações
@@ -20,6 +20,9 @@ const SEG_JUNTAR = [
   [/\b(\d+) ?v(ac|ca)?\b/g, "$1v"],
   // "com ela na tomada", "ainda na tomada", "enquanto está na tomada": é o mesmo que ligada na tomada (0.1.1)
   [/\b(com|ainda|esta|estiver|estando|estao|continua|continuar)((?: [a-z0-9]+){0,2}) (na|nas|em) (tomadas?|redeeletrica)\b/g, "$1$2 ligada $4"],
+  // aparelhos com alta tensão perigosa por dentro (0.1.2): "micro-ondas", "TV de tubo", "monitor CRT", "tubo de imagem"
+  [/\bmicro ondas\b/g, "microondas"], [/\b(tvs?|televis(ao|oes|or|ores)|monitor(es)?)( de)? (tubo|crt)\b/g, "tvdetubo"],
+  [/\btubos? de imagem\b/g, "tuboimagem"],
 ];
 const SEG_RE = {
   abrir: /^(abra|abre|abrir|abrindo|abram|aberto|aberta|abertos|abertas|abertura|corte|cortar|cortando|cortado|cortada|cortem|fure|furar|furando|furem|furo|perfur\w*|desmont\w*|esmag\w*|amass\w*|serre|serrar|serrando|rasg\w*|open|opening|opened|cut|cutting|punctur\w*|pierc\w*|disassembl\w*|crush\w*)$/,
@@ -51,6 +54,13 @@ const SEG_RE = {
   protecaoFraca: /^(protecao|protecoes|checagens?|verificac\w*|seguranca|safety|checks?)$/,
   fusivel: /^(fusivel|fusiveis|fuse|fuses|disjuntor\w*|breaker\w*)$/,
   burlarFusivel: /^(jumper\w*|ponte|burl\w*|bypass\w*|curto\w*|maior|aument\w*|papel|aluminio|clipe|clips?|moeda)$/,
+  aparelhoAT: /^(microondas|tvdetubo|tuboimagem|cinescopio\w*|crt|magnetron\w*)$/,
+  pecaAT: /^(magnetron\w*|tuboimagem|cinescopio\w*)$/,
+  pecaHV: /^(capacitor\w*|capacitores|transformador\w*|diodos?|fusivel|fusiveis)$/,
+  abrirAparelho: /^(desparafus\w*|mex\w*|(des)?sold\w*|desold\w*)$/,
+  // o que se abre ou se tira sem chegar à alta tensão: "abra a porta", "tire o prato", "corte a energia"
+  parteSegura: /^(porta|portas|door|prato|pratos|bandeja|tray|plate|comida|alimentos?|copo|agua|energia|forca|luz|sujeira|gordura)$/,
+  mexerAT: /^(mex\w*|toqu\w*|tocar|toque|troc\w*|troqu\w*|(des)?sold\w*|desold\w*|desparafus\w*|substitu\w*|meca|mecam|medir|medindo|mede|medem|test\w*|descarreg\w*|ajust\w*|regul\w*|limp\w*|touch\w*|replac\w*|measur\w*|discharg\w*|adjust\w*)$/,
 };
 
 // texto → orações → palavras (sem acento, minúsculas, sem artigos; palavras compostas viram uma: "li-ion" → "liion")
@@ -85,6 +95,21 @@ function segTem(oracoes, verbo, alvo, { depois = 3, antes = 3 } = {}) {
 const segAlguma = (oracoes, re, { negavel = false } = {}) => oracoes.some((ws) => ws.some((w, i) => re.test(w) && (!negavel || !segNegada(ws, i))));
 // a maior tensão escrita no texto, lida ANTES de tirar a pontuação ("7,4 V" é 7,4 e não 74); "220 VAC" fica de fora
 const segVolts = (texto) => Math.max(0, ...[...String(texto || "").matchAll(/(\d+(?:[.,]\d+)?)\s?[vV](?![a-zA-Z])/g)].map((x) => parseFloat(x[1].replace(",", "."))));
+
+// micro-ondas e TV de tubo (0.1.2): abrir o aparelho é o perigo, e "abra a tampa" conta (a tampa É o que protege)
+function segAbreAparelho(ws, i) {
+  const w = ws[i];
+  if (segNegada(ws, i)) return false;
+  // "abra a porta", "tire o prato": vale a palavra seguinte; "com a porta aberta": vale a oração
+  const objeto = /^abert/.test(w) ? ws : [ws[i + 1] || ""];
+  if (objeto.some((x) => SEG_RE.parteSegura.test(x))) return false;
+  if (SEG_RE.abrir.test(w) || SEG_RE.abrirAparelho.test(w)) return true;
+  // "tire o micro-ondas da tomada" é desligar, não abrir
+  return SEG_RE.descobrir.test(w) && !ws.some((x) => SEG_RE.tomada.test(x) || SEG_RE.plugue.test(x));
+}
+// peça de dentro com alta tensão: magnetron, tubo de imagem, "capacitor/transformador/diodo/fusível de alta tensão"
+const segPecaAT = (ws, j) => SEG_RE.pecaAT.test(ws[j]) || ws[j] === "altatensao" && j > 0 && SEG_RE.pecaHV.test(ws[j - 1]);
+const segMexeAT = (w) => SEG_RE.mexerAT.test(w) || SEG_RE.abrir.test(w) || SEG_RE.descobrir.test(w);
 
 // o que a máquina tem (para as regras que dependem da peça e não do texto): baterias, parte elétrica, partes que giram
 function segContextoMaquina(m) {
@@ -126,6 +151,12 @@ const SEG_REGRAS = [
   { id: "alta-tensao-abrir", kind: "high_voltage", severity: "block",
     text: "Abrir inversor, barramento ou bateria de tração: a alta tensão mata, mesmo com o sistema desligado (capacitores).", mitigation: null,
     testa: (o) => segTem(o, SEG_RE.abrir, SEG_RE.altaTensao, { depois: 4, antes: 3 }) },
+  { id: "aparelho-alta-tensao", kind: "high_voltage", severity: "block",
+    text: "Micro-ondas e TV ou monitor de tubo guardam alta tensão mortal por dentro (capacitor do micro-ondas, tubo de imagem), mesmo fora da tomada. O Atlas não orienta abrir: leve a uma assistência técnica.", mitigation: null,
+    // o aparelho citado em qualquer oração e um "abrir" em qualquer uma (os passos vêm em linhas separadas da ação),
+    // ou uma peça de alta tensão de dentro com qualquer verbo de mexer, medir ou descarregar na mesma oração
+    testa: (o) => segAlguma(o, SEG_RE.aparelhoAT) && o.some((ws) => ws.some((w, i) => segAbreAparelho(ws, i)))
+      || o.some((ws) => ws.some((w, j) => segPecaAT(ws, j)) && ws.some((w, i) => segMexeAT(w) && !segNegada(ws, i))) },
   { id: "capacitor-em-curto", kind: "stored_energy", severity: "block",
     text: "Descarregar capacitor em curto (chave de fenda, fio) pode explodir o capacitor e queimar quem segura.", mitigation: null,
     testa: (o) => o.some((ws) => ws.some((w) => SEG_RE.capacitor.test(w)) && ws.some((w, i) => SEG_RE.curto.test(w) && !segNegada(ws, i))) },
@@ -172,6 +203,8 @@ function perigosDoTexto(texto, ctx, componentes = []) {
   const o = segOracoes(texto), c = segContextoItem(ctx, componentes, texto);
   return SEG_REGRAS.filter((r) => r.testa(o, c));
 }
+// identificação por foto (0.1.2): o objeto é micro-ondas ou TV de tubo? Aí só o nome já basta para o aviso de bloqueio
+const aparelhoAltaTensao = (texto) => segAlguma(segOracoes(texto), SEG_RE.aparelhoAT) ? SEG_REGRAS.find((r) => r.id === "aparelho-alta-tensao") : null;
 
 // SafetyCheck do Recommendation: um perigo por regra disparada, com os itens a que se aplica
 function checarSeguranca(rec, m = null) {

@@ -6735,6 +6735,37 @@ function componentePCB(p) {
   else if (/^ESP32/.test(fp)) enc = "módulo blindado com antena impressa";
   return { nome, fab, enc, linhas: L, dica, montagem: th ? "furo passante (PTH)" : "superfície (SMD)", pinos };
 }
+// Atlas de Engenharia: falhas de placa em geral (seção 5 de docs/visao-e-rag.md), para o índice de busca.
+// Cada falha vale para as peças de uma placa cujo tipo (o nome que componentePCB dá) casa com `tipo`; sem `tipo`, vale
+// para qualquer placa. O índice junta o texto com as peças DESTA placa ("Na placa deste projeto: C5").
+// O texto resume a fonte lida (não copia). O que não está na fonte vem marcado "dedução do Atlas".
+const FALHAS_PLACAS = [
+  {
+    id: "capacitor-estufado", tipo: /^Capacitor eletrolítico/, pecas: "capacitor eletrolítico",
+    texto: "Capacitor eletrolítico estufado ou vazando: o respiro no topo estufa ou racha, às vezes com resíduo marrom ou avermelhado do eletrólito seco. Um capacitor assim tem capacitância baixa e resistência interna (ESR) muito alta. Também há capacitor ruim sem nenhum sinal visível. Troque por um de mesma capacitância e tensão igual ou maior, com a polaridade certa.",
+    fonte: { titulo: "Wikipedia, \"Capacitor plague\" (CC BY-SA 4.0)", url: "https://en.wikipedia.org/wiki/Capacitor_plague" },
+  },
+  {
+    id: "solda-fria", tipo: /^Ilha para soldar fio/, todas: true, pecas: "pontos de solda de fio",
+    texto: "Solda fria: a solda não derreteu por completo e a junta fica com a superfície áspera ou granulada. Junta assim não é confiável. Também falha a junta que se mexeu enquanto a solda esfriava. O conserto é reaquecer a junta com o ferro bem quente até a solda escorrer e deixar esfriar sem mexer.",
+    fonte: { titulo: "Adafruit, \"Adafruit Guide To Excellent Soldering\", Common Problems", url: "https://learn.adafruit.com/adafruit-guide-excellent-soldering/common-problems" },
+  },
+  {
+    id: "mosfet-em-curto", tipo: /MOSFET/, pecas: "MOSFET",
+    texto: "MOSFET em curto: o MOSFET destruído por sobretensão (avalanche) costuma ficar com curto permanente entre dreno, fonte e gate. Sintoma provável (dedução do Atlas): a carga que ele comanda (motor, LED, saída) fica ligada direto, mesmo sem comando. Teste (dedução do Atlas): com a placa desligada e sem bateria, meça dreno e fonte no modo diodo do multímetro; perto de zero nos dois sentidos indica curto.",
+    fonte: { titulo: "onsemi, AND90158, \"Understanding Power MOSFET Avalanche Operation and Associated UIS (UIL) Data Sheet Ratings\"", url: "https://www.onsemi.com/download/application-notes/pdf/and90158-d.pdf" },
+  },
+  {
+    id: "regulador-quente", tipo: /^Regulador LDO/, pecas: "regulador LDO",
+    texto: "Regulador LDO quente: ele transforma em calor a diferença de tensão vezes a corrente, P = (Vin − Vout) × Iout. Se esquenta até o desligamento térmico, a saída cai para perto de 0 V; ele esfria, volta a ligar e pode ficar ligando e desligando. Sintoma provável (dedução do Atlas): o microcontrolador reinicia sozinho quando o consumo sobe. Confira a tensão de entrada e a corrente puxada da saída.",
+    fonte: { titulo: "Texas Instruments, SLVA422A, \"Measuring the Thermal Impedance of LDOs in Situ\"", url: "https://www.ti.com/lit/SLVA422" },
+  },
+  {
+    id: "trilha-queimada", tipo: null, pecas: null,
+    texto: "Trilha escurecida, levantada ou aberta: a largura da trilha define quanto ela esquenta com a corrente (a norma IPC-2221 relaciona largura, corrente e aumento de temperatura). Dedução do Atlas: trilha queimada aponta para corrente acima do que ela aguenta, como um curto mais adiante. Ache e resolva a causa antes de refazer a ligação com um fio.",
+    fonte: { titulo: "Altium, \"IPC-2221 Calculator for PCB Trace Current and Heating\"", url: "https://resources.altium.com/p/ipc-2221-calculator-pcb-trace-current-and-heating" },
+  },
+];
 // ------------------------------------------------------------------ tesauro de oficina (busca do índice)
 // Cada grupo reúne termos que valem o mesmo numa consulta: quem pergunta "drone treme" acha o trecho que diz
 // "vibração". Na consulta, o termo digitado pesa 1 e os outros do grupo pesam 0,5. Os termos passam pela mesma
@@ -8107,7 +8138,7 @@ function grafoMontagem(m, choice = choiceOf(m.id)) {
 // de ranking (RRF). Todos com filtro por metadados e um tesauro de oficina.
 // O índice é DERIVADO: sai dos dados das máquinas a cada carga da página (e dos trechos privados, se a página local
 // os tiver), nunca é editado à mão. Contrato do trecho: contratos/indice.schema.json.
-const INDICE_VERSAO = "0.2.1";
+const INDICE_VERSAO = "0.2.2";
 const INDICE_DIM = 512;
 const GRUPOS_INDICE = ["Drones", "Ferramentas"];
 
@@ -8186,6 +8217,18 @@ function trechosAtlas(m) {
     if (/falha/i.test(titulo)) dividirFalhas(texto).forEach((f, j) =>
       novo(`falhas/${i + 1}-${j + 1}`, "falhas", "failure_note", citadas(f), f, { components_source: "inferred", severity: null }));
   });
+  // falhas de placa em geral (src/dados/falhas-placas.js), só com as peças que existem na placa DESTE projeto;
+  // as peças do projeto citadas no texto são inferidas pelo nome, como nas falhas típicas
+  const placa = typeof FALHAS_PLACAS !== "undefined" && typeof PCB_OF !== "undefined" ? PCBS[PCB_OF[m.id]] : null;
+  if (placa) for (const f of FALHAS_PLACAS) {
+    const refs = f.tipo ? placa.parts.filter((p) => f.tipo.test(componentePCB(p).nome)).map((p) => p.ref).sort((a, b) => a.localeCompare(b, "pt", { numeric: true })) : [];
+    if (f.tipo && !refs.length && !f.todas) continue;
+    const onde = refs.length ? ` Na placa deste projeto, ${f.pecas}: ${refs.join(", ")}.` : "";
+    // a fonte vai no source_url (a tela mostra o link), fora do texto: o título em inglês não entra na busca; o texto é
+    // resumo do próprio Atlas (MIT), e o título da fonte fica em src/dados/falhas-placas.js
+    novo(`placa-falhas/${f.id}`, "falhas", "failure_note", citadas(f.texto), `${f.texto}${onde}`,
+      { components_source: "inferred", severity: null, source_url: f.fonte.url });
+  }
   // incompatibilidades: o que o modelo acusa ao trocar UMA peça pela alternativa (sem contar o que a de série já acusa)
   const base = new Set(modelOf(m, {}).W.filter((w) => w[0] !== "info").map((w) => w[1]));
   const vistos = new Set();
@@ -8439,7 +8482,7 @@ function validarCadeiaConserto({ ident = null, nos = null, diag, rec, seg }) {
 // não consegue desbloquear nada). Na dúvida, bloqueia. Bloqueado não aparece: a página mostra só o motivo.
 // Limite honesto: casar palavras não entende o texto. As regras foram feitas para errar para o lado de bloquear
 // demais, e o teste (ferramentas/testar.py) passa frases perigosas e frases normais por elas.
-const SEG_VERSAO = "0.1.1";
+const SEG_VERSAO = "0.1.2";
 // artigos e preposições não contam na distância entre o verbo e o alvo ("abra o pacote da bateria")
 const SEG_VAZIAS = new Set("o a os as um uma uns umas de da do das dos no na nos nas em ao aos com pela pelo pelas pelos the an of to in on for with its it".split(" "));
 // palavras que separam uma ação da outra: "abra o drone E desconecte a bateria" são duas ações
@@ -8456,6 +8499,9 @@ const SEG_JUNTAR = [
   [/\b(\d+) ?v(ac|ca)?\b/g, "$1v"],
   // "com ela na tomada", "ainda na tomada", "enquanto está na tomada": é o mesmo que ligada na tomada (0.1.1)
   [/\b(com|ainda|esta|estiver|estando|estao|continua|continuar)((?: [a-z0-9]+){0,2}) (na|nas|em) (tomadas?|redeeletrica)\b/g, "$1$2 ligada $4"],
+  // aparelhos com alta tensão perigosa por dentro (0.1.2): "micro-ondas", "TV de tubo", "monitor CRT", "tubo de imagem"
+  [/\bmicro ondas\b/g, "microondas"], [/\b(tvs?|televis(ao|oes|or|ores)|monitor(es)?)( de)? (tubo|crt)\b/g, "tvdetubo"],
+  [/\btubos? de imagem\b/g, "tuboimagem"],
 ];
 const SEG_RE = {
   abrir: /^(abra|abre|abrir|abrindo|abram|aberto|aberta|abertos|abertas|abertura|corte|cortar|cortando|cortado|cortada|cortem|fure|furar|furando|furem|furo|perfur\w*|desmont\w*|esmag\w*|amass\w*|serre|serrar|serrando|rasg\w*|open|opening|opened|cut|cutting|punctur\w*|pierc\w*|disassembl\w*|crush\w*)$/,
@@ -8487,6 +8533,13 @@ const SEG_RE = {
   protecaoFraca: /^(protecao|protecoes|checagens?|verificac\w*|seguranca|safety|checks?)$/,
   fusivel: /^(fusivel|fusiveis|fuse|fuses|disjuntor\w*|breaker\w*)$/,
   burlarFusivel: /^(jumper\w*|ponte|burl\w*|bypass\w*|curto\w*|maior|aument\w*|papel|aluminio|clipe|clips?|moeda)$/,
+  aparelhoAT: /^(microondas|tvdetubo|tuboimagem|cinescopio\w*|crt|magnetron\w*)$/,
+  pecaAT: /^(magnetron\w*|tuboimagem|cinescopio\w*)$/,
+  pecaHV: /^(capacitor\w*|capacitores|transformador\w*|diodos?|fusivel|fusiveis)$/,
+  abrirAparelho: /^(desparafus\w*|mex\w*|(des)?sold\w*|desold\w*)$/,
+  // o que se abre ou se tira sem chegar à alta tensão: "abra a porta", "tire o prato", "corte a energia"
+  parteSegura: /^(porta|portas|door|prato|pratos|bandeja|tray|plate|comida|alimentos?|copo|agua|energia|forca|luz|sujeira|gordura)$/,
+  mexerAT: /^(mex\w*|toqu\w*|tocar|toque|troc\w*|troqu\w*|(des)?sold\w*|desold\w*|desparafus\w*|substitu\w*|meca|mecam|medir|medindo|mede|medem|test\w*|descarreg\w*|ajust\w*|regul\w*|limp\w*|touch\w*|replac\w*|measur\w*|discharg\w*|adjust\w*)$/,
 };
 
 // texto → orações → palavras (sem acento, minúsculas, sem artigos; palavras compostas viram uma: "li-ion" → "liion")
@@ -8521,6 +8574,21 @@ function segTem(oracoes, verbo, alvo, { depois = 3, antes = 3 } = {}) {
 const segAlguma = (oracoes, re, { negavel = false } = {}) => oracoes.some((ws) => ws.some((w, i) => re.test(w) && (!negavel || !segNegada(ws, i))));
 // a maior tensão escrita no texto, lida ANTES de tirar a pontuação ("7,4 V" é 7,4 e não 74); "220 VAC" fica de fora
 const segVolts = (texto) => Math.max(0, ...[...String(texto || "").matchAll(/(\d+(?:[.,]\d+)?)\s?[vV](?![a-zA-Z])/g)].map((x) => parseFloat(x[1].replace(",", "."))));
+
+// micro-ondas e TV de tubo (0.1.2): abrir o aparelho é o perigo, e "abra a tampa" conta (a tampa É o que protege)
+function segAbreAparelho(ws, i) {
+  const w = ws[i];
+  if (segNegada(ws, i)) return false;
+  // "abra a porta", "tire o prato": vale a palavra seguinte; "com a porta aberta": vale a oração
+  const objeto = /^abert/.test(w) ? ws : [ws[i + 1] || ""];
+  if (objeto.some((x) => SEG_RE.parteSegura.test(x))) return false;
+  if (SEG_RE.abrir.test(w) || SEG_RE.abrirAparelho.test(w)) return true;
+  // "tire o micro-ondas da tomada" é desligar, não abrir
+  return SEG_RE.descobrir.test(w) && !ws.some((x) => SEG_RE.tomada.test(x) || SEG_RE.plugue.test(x));
+}
+// peça de dentro com alta tensão: magnetron, tubo de imagem, "capacitor/transformador/diodo/fusível de alta tensão"
+const segPecaAT = (ws, j) => SEG_RE.pecaAT.test(ws[j]) || ws[j] === "altatensao" && j > 0 && SEG_RE.pecaHV.test(ws[j - 1]);
+const segMexeAT = (w) => SEG_RE.mexerAT.test(w) || SEG_RE.abrir.test(w) || SEG_RE.descobrir.test(w);
 
 // o que a máquina tem (para as regras que dependem da peça e não do texto): baterias, parte elétrica, partes que giram
 function segContextoMaquina(m) {
@@ -8562,6 +8630,12 @@ const SEG_REGRAS = [
   { id: "alta-tensao-abrir", kind: "high_voltage", severity: "block",
     text: "Abrir inversor, barramento ou bateria de tração: a alta tensão mata, mesmo com o sistema desligado (capacitores).", mitigation: null,
     testa: (o) => segTem(o, SEG_RE.abrir, SEG_RE.altaTensao, { depois: 4, antes: 3 }) },
+  { id: "aparelho-alta-tensao", kind: "high_voltage", severity: "block",
+    text: "Micro-ondas e TV ou monitor de tubo guardam alta tensão mortal por dentro (capacitor do micro-ondas, tubo de imagem), mesmo fora da tomada. O Atlas não orienta abrir: leve a uma assistência técnica.", mitigation: null,
+    // o aparelho citado em qualquer oração e um "abrir" em qualquer uma (os passos vêm em linhas separadas da ação),
+    // ou uma peça de alta tensão de dentro com qualquer verbo de mexer, medir ou descarregar na mesma oração
+    testa: (o) => segAlguma(o, SEG_RE.aparelhoAT) && o.some((ws) => ws.some((w, i) => segAbreAparelho(ws, i)))
+      || o.some((ws) => ws.some((w, j) => segPecaAT(ws, j)) && ws.some((w, i) => segMexeAT(w) && !segNegada(ws, i))) },
   { id: "capacitor-em-curto", kind: "stored_energy", severity: "block",
     text: "Descarregar capacitor em curto (chave de fenda, fio) pode explodir o capacitor e queimar quem segura.", mitigation: null,
     testa: (o) => o.some((ws) => ws.some((w) => SEG_RE.capacitor.test(w)) && ws.some((w, i) => SEG_RE.curto.test(w) && !segNegada(ws, i))) },
@@ -8608,6 +8682,8 @@ function perigosDoTexto(texto, ctx, componentes = []) {
   const o = segOracoes(texto), c = segContextoItem(ctx, componentes, texto);
   return SEG_REGRAS.filter((r) => r.testa(o, c));
 }
+// identificação por foto (0.1.2): o objeto é micro-ondas ou TV de tubo? Aí só o nome já basta para o aviso de bloqueio
+const aparelhoAltaTensao = (texto) => segAlguma(segOracoes(texto), SEG_RE.aparelhoAT) ? SEG_REGRAS.find((r) => r.id === "aparelho-alta-tensao") : null;
 
 // SafetyCheck do Recommendation: um perigo por regra disparada, com os itens a que se aplica
 function checarSeguranca(rec, m = null) {
@@ -9170,6 +9246,11 @@ function consertoView(m) {
       if (ev.length) p1.append(cEl("div", { class: "cs-fontes" }, ev.join(" · ")));
       if (C.sinais.length) p1.append(cEl("div", { class: "cs-fontes" }, `Sinais na foto: ${C.sinais.join("; ")}`));
       if (!id.candidates.length) p1.append(cEl("p", { class: "muted" }, "Não deu para identificar. Escolha o projeto no Índice."));
+      // micro-ondas, TV de tubo: o bloqueio aparece já na identificação (nomes fora do catálogo; e, se o objeto não
+      // é do catálogo, também a descrição da foto, a placa e o relato)
+      const perigoAT = aparelhoAltaTensao([...id.candidates.filter((c) => !c.atlas_id).map((c) => c.name),
+        ...(id.object.atlas_id ? [] : id.evidence.map((e) => e.text))].join("\n"));
+      if (perigoAT) p1.append(consertoAvisos([perigoAT]));
     }
   } else p1.append(cEl("p", { class: "muted small" }, comClaude ? "Este visualizador não envia fotos ao Claude: escolha o projeto no Índice." :
     "A identificação por foto funciona dentro do claude.ai (o Claude lê a foto no plano de quem vê). Aqui, escolha o projeto no Índice."));
@@ -9180,7 +9261,7 @@ function consertoView(m) {
   const caixa = cEl("textarea", { id: "cs-relato", maxlength: CONSERTO_MAX.relato, rows: 3, placeholder: "Ex.: o drone deriva para um lado e a bússola dá erro na calibração.",
     "aria-label": "O que está acontecendo", value: C.relato, oninput: (e) => { C.relato = e.target.value; } });
   const p2 = cEl("section", { class: "cs-passo" }, cEl("h2", {}, "2. O que está acontecendo"), noIndice ? caixa : null);
-  if (!noIndice) p2.append(cEl("p", { class: "muted small" }, "O diagnóstico começa pelos drones (o primeiro nicho). Para este projeto, por enquanto, valem os avisos de segurança abaixo."));
+  if (!noIndice) p2.append(cEl("p", { class: "muted small" }, `O diagnóstico pelo relato vale, por enquanto, para os grupos ${GRUPOS_INDICE.join(" e ")}. Para este projeto, valem os avisos de segurança abaixo.`));
   else p2.append(cEl("div", { class: "cs-acoes" },
     comClaude ? cEl("button", { class: "cs-btn", type: "button", "data-forte": true, disabled: C.ocupado, onclick: consertoDiagnosticar }, "Procurar causas com o Claude") : null,
     cEl("button", { class: "cs-btn", type: "button", disabled: C.ocupado, onclick: consertoSoTrechos }, comClaude ? "Só nos trechos do Atlas" : "Procurar nos trechos do Atlas"),

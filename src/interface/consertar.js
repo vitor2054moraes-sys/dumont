@@ -239,6 +239,11 @@ function consertoView(m) {
       if (ev.length) p1.append(cEl("div", { class: "cs-fontes" }, ev.join(" · ")));
       if (C.sinais.length) p1.append(cEl("div", { class: "cs-fontes" }, `Sinais na foto: ${C.sinais.join("; ")}`));
       if (!id.candidates.length) p1.append(cEl("p", { class: "muted" }, "Não deu para identificar. Escolha o projeto no Índice."));
+      // micro-ondas, TV de tubo: o bloqueio aparece já na identificação (nomes fora do catálogo; e, se o objeto não
+      // é do catálogo, também a descrição da foto, a placa e o relato)
+      const perigoAT = aparelhoAltaTensao([...id.candidates.filter((c) => !c.atlas_id).map((c) => c.name),
+        ...(id.object.atlas_id ? [] : id.evidence.map((e) => e.text))].join("\n"));
+      if (perigoAT) p1.append(consertoAvisos([perigoAT]));
     }
   } else p1.append(cEl("p", { class: "muted small" }, comClaude ? "Este visualizador não envia fotos ao Claude: escolha o projeto no Índice." :
     "A identificação por foto funciona dentro do claude.ai (o Claude lê a foto no plano de quem vê). Aqui, escolha o projeto no Índice."));
@@ -249,7 +254,7 @@ function consertoView(m) {
   const caixa = cEl("textarea", { id: "cs-relato", maxlength: CONSERTO_MAX.relato, rows: 3, placeholder: "Ex.: o drone deriva para um lado e a bússola dá erro na calibração.",
     "aria-label": "O que está acontecendo", value: C.relato, oninput: (e) => { C.relato = e.target.value; } });
   const p2 = cEl("section", { class: "cs-passo" }, cEl("h2", {}, "2. O que está acontecendo"), noIndice ? caixa : null);
-  if (!noIndice) p2.append(cEl("p", { class: "muted small" }, "O diagnóstico começa pelos drones (o primeiro nicho). Para este projeto, por enquanto, valem os avisos de segurança abaixo."));
+  if (!noIndice) p2.append(cEl("p", { class: "muted small" }, `O diagnóstico pelo relato vale, por enquanto, para os grupos ${GRUPOS_INDICE.join(" e ")}. Para este projeto, valem os avisos de segurança abaixo.`));
   else p2.append(cEl("div", { class: "cs-acoes" },
     comClaude ? cEl("button", { class: "cs-btn", type: "button", "data-forte": true, disabled: C.ocupado, onclick: consertoDiagnosticar }, "Procurar causas com o Claude") : null,
     cEl("button", { class: "cs-btn", type: "button", disabled: C.ocupado, onclick: consertoSoTrechos }, comClaude ? "Só nos trechos do Atlas" : "Procurar nos trechos do Atlas"),

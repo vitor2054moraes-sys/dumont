@@ -1,6 +1,6 @@
 {
   "contract": "Index",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "built_from": {
     "atlas_machines": [
       "f450"
