@@ -81,6 +81,7 @@ MACHINES.push({
     ["Rampa", "Força disponível = 4·T/r. Para subir uma rampa de ângulo θ: 4·T/r > m·g·(sen θ + Crr·cos θ)."],
     ["Atenção à tensão", "Motor TT é de 3–6 V. Com 2S (até 8,4 V) limite o PWM a ≈70% ou use ponte H com queda; caso contrário a vida do motor cai muito."],
     ["Controle", "Com encoders nas rodas dá para fechar um PID de velocidade e andar reto. Sem eles, cada motor gira um pouco diferente e o carro desvia."],
+    ["Falhas típicas", "ESP32 reinicia quando os motores partem (o pico de corrente derruba a tensão da alimentação; capacitores de desacoplamento perto do ESP32 resolvem quase sempre), engrenagem de plástico da redução espanada (o motor gira e a roda não; a versão com engrenagens de metal espana menos) e motor que dura pouco com 2S sem limitar o PWM (veja Atenção à tensão)."],
   ],
   passos: [
     "Monte motores e rodas no chassi; deixe os fios do mesmo lado juntos.",
@@ -92,6 +93,8 @@ MACHINES.push({
   refs: [
     ["ESP32 Arduino core", "https://github.com/espressif/arduino-esp32"],
     ["TB6612FNG (SparkFun hookup guide)", "https://github.com/sparkfun/SparkFun_TB6612FNG_Arduino_Library"],
+    ["Fórum Arduino: ESP32 reinicia quando os motores partem", "https://forum.arduino.cc/t/my-esp32-keeps-resetting-when-the-motors-start/1281735"],
+    ["Adafruit: motor TT com caixa de engrenagens de metal", "https://www.adafruit.com/product/3802"],
   ],
 });
 

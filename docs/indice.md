@@ -13,9 +13,9 @@ que roda na própria página, sem servidor e sem instalar nada.
 | `falhas` | cada falha típica, separada uma a uma | notas "Falhas típicas" das máquinas |
 | `falhas` | cada incompatibilidade que o modelo acusa ao trocar uma peça pela alternativa | os avisos `W` dos modelos (`erro` ou `aviso`) |
 
-Hoje só as máquinas do grupo Drones (`GRUPOS_INDICE`) entram: 123 documentos e 31 falhas das máquinas, mais 134
-trechos de documentação aberta. As peças citadas no texto
-de uma falha são achadas pelo nome da peça e ficam marcadas `components_source: "inferred"`.
+Hoje entram as máquinas dos grupos Drones e Ferramentas (`GRUPOS_INDICE`; a furadeira desde 13/12/2026): 164
+documentos e 43 falhas das máquinas, mais 134 trechos de documentação aberta. As peças citadas no texto de uma falha
+são achadas pelo nome da peça e ficam marcadas `components_source: "inferred"`.
 
 Cada trecho segue `contratos/indice.schema.json`:
 
@@ -51,13 +51,21 @@ híbrido nos dois conjuntos (tabela abaixo). Os outros dois modos continuam medi
 
 ## Avaliação (`avaliacao/perguntas-drones.json`)
 
-São 37 perguntas, cada uma com o trecho que deve aparecer:
+São 53 perguntas, cada uma com o trecho que deve aparecer:
 
 - **base (25):** escritas à mão.
 - **leigo (12):** as mesmas perguntas em linguagem do dia a dia. O Ollama local sugeriu as paráfrases e cada uma foi
   conferida: das 25 sugestões, 13 foram recusadas por mudar o sentido ou repetir a original, com o motivo anotado no
   arquivo. **Este conjunto não serve para ajustar o tesauro nem a busca**, só para medir; senão o número deixa de ser
   honesto.
+- **aberto (8):** sobre a documentação aberta (abaixo).
+- **ferramenta (8):** sobre a furadeira, escritas à mão antes de medir. Mesma regra do leigo: só para medir.
+
+**Cada pergunta filtra pelo grupo da máquina** (`filtros.category`), como a seção Consertar busca, que filtra até
+pela máquina. Decisão do adm em 13/12/2026: com a furadeira no índice e sem filtro, o capacitor, o gatilho e as
+ligações dela passavam na frente dos drones (leigo recall@5 0,875 → 0,792; aberto MRR 0,448 → 0,385). Com o filtro,
+o corpus de cada pergunta de drone é o mesmo de antes; só as estatísticas globais do BM25 mudam (leigo 0,875 / 0,792;
+aberto 0,427 / 0,438). Os números de cada rodada ficam no arquivo de perguntas.
 
 Linha de base em 12/12/2026, índice 0.1.0 (recall@5 / MRR; a 0.2.0 e a 0.2.1 estão no arquivo de perguntas):
 

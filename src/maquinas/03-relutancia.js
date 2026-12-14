@@ -43,6 +43,7 @@ MACHINES.push({
     ["Por que precisa de inversor", "O rotor só produz torque quando está quase alinhado com o campo. Ligado direto na rede, o campo já nasce a 1800 rpm e passa pelo rotor parado 60 vezes por segundo: o torque médio é zero. O inversor parte de frequência zero e acelera campo e rotor juntos. Há versões com gaiola para partir na rede (LS-SynRM), mas são outro projeto."],
     ["Controle", "O inversor escolhe o ângulo da corrente: 45° do eixo dá o máximo de torque por ampère (MTPA) sem saturação; ângulos maiores aliviam a tensão e o fluxo. Acima da rotação base, o limite de tensão força o enfraquecimento de campo e o torque cai."],
     ["Eficiência", "Sem corrente no rotor, a perda no cobre do rotor (≈20% das perdas do motor de indução) desaparece. Por isso o mesmo estator chega a IE4 e o rotor trabalha mais frio, o que alonga a vida dos rolamentos."],
+    ["Falhas típicas", "Rolamento marcado pela corrente que o inversor induz no eixo (quando a tensão no eixo vence o filme de graxa, a descarga pica a pista; evitam rolamento isolado, bom aterramento, cabo blindado e filtro na saída do inversor), isolação das bobinas cansada pelos pulsos rápidos do inversor (o esforço depende da rampa de tensão e do cabo até o motor) e as falhas do mesmo estator do motor de indução: rolamento seco, umidade no enrolamento e sobrecarga contínua."],
   ],
   passos: [
     "Ligue o motor em estrela para inversor de 380 V (ou em triângulo para 220 V).",
@@ -54,5 +55,6 @@ MACHINES.push({
   refs: [
     ["Wikipedia: Reluctance motor", "https://en.wikipedia.org/wiki/Reluctance_motor"],
     ["MIT OCW 6.685 Electric Machines", "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/"],
+    ["Danfoss: o motor serve para inversor de frequência? (isolação, rolamentos e calor)", "https://www.danfoss.com/en/service-and-support/articles/dds/is-your-motor-suitable-for-frequency-converter-operation/"],
   ],
 });

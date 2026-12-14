@@ -1,7 +1,7 @@
 {
  "version": "0.1.0",
  "k": 5,
- "descricao": "Perguntas sobre os drones do Atlas com o trecho que deve aparecer. base = escritas à mão; leigo = paráfrase em linguagem do dia a dia (sugerida pelo Ollama local e conferida uma a uma); aberto = perguntas sobre a documentação aberta (ArduPilot, PX4), escritas à mão.",
+ "descricao": "Perguntas sobre as máquinas do índice (drones e, desde 13/12/2026, a furadeira) com o trecho que deve aparecer. base = escritas à mão; leigo = paráfrase em linguagem do dia a dia (sugerida pelo Ollama local e conferida uma a uma); aberto = perguntas sobre a documentação aberta (ArduPilot, PX4), escritas à mão; ferramenta = perguntas sobre a furadeira, escritas à mão antes de medir. Cada pergunta filtra pelo grupo da máquina (category), como a seção Consertar busca (decisão do adm em 13/12/2026).",
  "modo_padrao": "bm25",
  "minimo": {
   "base": {
@@ -15,6 +15,10 @@
   "aberto": {
    "recall": 0.38,
    "mrr": 0.4
+  },
+  "ferramenta": {
+   "recall": 0.85,
+   "mrr": 0.75
   }
  },
  "perguntas": [
@@ -26,7 +30,10 @@
     "atlas:f450/falhas/4-1",
     "atlas:f450/especialista/4"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q02",
@@ -35,7 +42,10 @@
    "esperados": [
     "atlas:f450/falhas/4-2"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q03",
@@ -45,7 +55,10 @@
     "atlas:fpv/falhas/5-2",
     "atlas:fpv/parts/cap"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q04",
@@ -54,7 +67,10 @@
    "esperados": [
     "atlas:fpv/compat/esc-3"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q05",
@@ -63,7 +79,10 @@
    "esperados": [
     "atlas:fpv/parts/cap"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q06",
@@ -72,7 +91,10 @@
    "esperados": [
     "atlas:fpv/falhas/5-3"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q07",
@@ -81,7 +103,10 @@
    "esperados": [
     "atlas:microdrone/falhas/5-1"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q08",
@@ -90,7 +115,10 @@
    "esperados": [
     "atlas:microdrone/especialista/4"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q09",
@@ -99,7 +127,10 @@
    "esperados": [
     "atlas:f450/especialista/2"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q10",
@@ -108,7 +139,10 @@
    "esperados": [
     "atlas:f450/passos/4"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q11",
@@ -117,7 +151,10 @@
    "esperados": [
     "atlas:f450/ligacoes/1"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q12",
@@ -126,7 +163,10 @@
    "esperados": [
     "atlas:f450/parts/fc"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q13",
@@ -135,7 +175,10 @@
    "esperados": [
     "atlas:f450/parts/bat"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q14",
@@ -144,7 +187,10 @@
    "esperados": [
     "atlas:asa/falhas/4-1"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q15",
@@ -153,7 +199,10 @@
    "esperados": [
     "atlas:asa/especialista/3"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q16",
@@ -162,7 +211,10 @@
    "esperados": [
     "atlas:fpv/especialista/4"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q17",
@@ -171,7 +223,10 @@
    "esperados": [
     "atlas:asa/falhas/4-2"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q18",
@@ -180,7 +235,10 @@
    "esperados": [
     "atlas:f450/compat/bat-2"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q19",
@@ -189,7 +247,10 @@
    "esperados": [
     "atlas:fpv/compat/mot-3-3"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q20",
@@ -198,7 +259,10 @@
    "esperados": [
     "atlas:microdrone/parts/bat"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q21",
@@ -208,7 +272,10 @@
     "atlas:microdrone/compat/drv-2",
     "atlas:microdrone/compat/mot-3"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q22",
@@ -219,7 +286,7 @@
    ],
    "origem": "escrita à mão",
    "filtros": {
-    "model": "fpv"
+    "category": "Drones"
    }
   },
   {
@@ -229,7 +296,10 @@
    "esperados": [
     "atlas:microdrone/passos/3"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q24",
@@ -238,7 +308,10 @@
    "esperados": [
     "atlas:fpv/passos/5"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "q25",
@@ -247,7 +320,10 @@
    "esperados": [
     "atlas:microdrone/especialista/2"
    ],
-   "origem": "escrita à mão"
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "a01",
@@ -257,7 +333,10 @@
     "aberto:ardupilot/connect-escs-and-motors/2",
     "aberto:ardupilot/connect-escs-and-motors/3"
    ],
-   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes)"
+   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes)",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "a02",
@@ -266,7 +345,10 @@
    "esperados": [
     "aberto:ardupilot/connect-escs-and-motors/9"
    ],
-   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes)"
+   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes)",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "a03",
@@ -277,7 +359,10 @@
     "aberto:ardupilot/connect-escs-and-motors/12",
     "atlas:f450/passos/4"
    ],
-   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes); trechos do Atlas acrescentados depois de lidos (respondem a pergunta)"
+   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes); trechos do Atlas acrescentados depois de lidos (respondem a pergunta)",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "a04",
@@ -288,7 +373,10 @@
     "aberto:ardupilot/failsafe-battery/2",
     "aberto:ardupilot/failsafe-battery/9"
    ],
-   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes)"
+   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes)",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "a05",
@@ -298,7 +386,10 @@
     "aberto:ardupilot/measuring-vibration/2",
     "aberto:ardupilot/measuring-vibration/3"
    ],
-   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes)"
+   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes)",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "a06",
@@ -310,7 +401,10 @@
     "atlas:asa/especialista/3",
     "atlas:asa/passos/3"
    ],
-   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes); trechos do Atlas acrescentados depois de lidos (respondem a pergunta)"
+   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes); trechos do Atlas acrescentados depois de lidos (respondem a pergunta)",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "a07",
@@ -322,7 +416,10 @@
     "aberto:px4/compass/1",
     "atlas:f450/especialista/2"
    ],
-   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes); trechos do Atlas acrescentados depois de lidos (respondem a pergunta)"
+   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes); trechos do Atlas acrescentados depois de lidos (respondem a pergunta)",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "a08",
@@ -331,7 +428,10 @@
    "esperados": [
     "aberto:px4/esc-calibration/12"
    ],
-   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes)"
+   "origem": "escrita à mão (documentação aberta; trecho esperado lido antes)",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "l03",
@@ -341,7 +441,10 @@
     "atlas:fpv/falhas/5-2",
     "atlas:fpv/parts/cap"
    ],
-   "origem": "paráfrase de q03 pelo llama3.2, conferida"
+   "origem": "paráfrase de q03 pelo llama3.2, conferida",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "l05",
@@ -350,7 +453,10 @@
    "esperados": [
     "atlas:fpv/parts/cap"
    ],
-   "origem": "paráfrase de q05 pelo llama3.2, conferida"
+   "origem": "paráfrase de q05 pelo llama3.2, conferida",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "l06",
@@ -359,7 +465,10 @@
    "esperados": [
     "atlas:fpv/falhas/5-3"
    ],
-   "origem": "paráfrase de q06 pelo llama3.2, conferida"
+   "origem": "paráfrase de q06 pelo llama3.2, conferida",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "l07",
@@ -368,7 +477,10 @@
    "esperados": [
     "atlas:microdrone/falhas/5-1"
    ],
-   "origem": "paráfrase de q07 pelo llama3.2, conferida"
+   "origem": "paráfrase de q07 pelo llama3.2, conferida",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "l08",
@@ -377,7 +489,10 @@
    "esperados": [
     "atlas:microdrone/especialista/4"
    ],
-   "origem": "paráfrase de q08 pelo llama3.2, conferida"
+   "origem": "paráfrase de q08 pelo llama3.2, conferida",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "l11",
@@ -386,7 +501,10 @@
    "esperados": [
     "atlas:f450/ligacoes/1"
    ],
-   "origem": "paráfrase de q11 pelo llama3.2, conferida"
+   "origem": "paráfrase de q11 pelo llama3.2, conferida",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "l12",
@@ -395,7 +513,10 @@
    "esperados": [
     "atlas:f450/parts/fc"
    ],
-   "origem": "paráfrase de q12 pelo llama3.2, conferida"
+   "origem": "paráfrase de q12 pelo llama3.2, conferida",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "l13",
@@ -404,7 +525,10 @@
    "esperados": [
     "atlas:f450/parts/bat"
    ],
-   "origem": "paráfrase de q13 pelo llama3.2, conferida"
+   "origem": "paráfrase de q13 pelo llama3.2, conferida",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "l14",
@@ -413,7 +537,10 @@
    "esperados": [
     "atlas:asa/falhas/4-1"
    ],
-   "origem": "paráfrase de q14 pelo llama3.2, conferida"
+   "origem": "paráfrase de q14 pelo llama3.2, conferida",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "l16",
@@ -422,7 +549,10 @@
    "esperados": [
     "atlas:fpv/especialista/4"
    ],
-   "origem": "paráfrase de q16 pelo llama3.2, conferida"
+   "origem": "paráfrase de q16 pelo llama3.2, conferida",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "l21",
@@ -432,7 +562,10 @@
     "atlas:microdrone/compat/drv-2",
     "atlas:microdrone/compat/mot-3"
    ],
-   "origem": "paráfrase de q21 pelo llama3.2, conferida"
+   "origem": "paráfrase de q21 pelo llama3.2, conferida",
+   "filtros": {
+    "category": "Drones"
+   }
   },
   {
    "id": "l24",
@@ -441,7 +574,106 @@
    "esperados": [
     "atlas:fpv/passos/5"
    ],
-   "origem": "paráfrase de q24 pelo llama3.2, conferida"
+   "origem": "paráfrase de q24 pelo llama3.2, conferida",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "f01",
+   "conjunto": "ferramenta",
+   "pergunta": "Minha furadeira solta muita faísca e está perdendo força",
+   "esperados": [
+    "atlas:furadeira/falhas/6-1"
+   ],
+   "origem": "escrita à mão (furadeira; trecho esperado lido antes, escrita antes de medir)",
+   "filtros": {
+    "category": "Ferramentas"
+   }
+  },
+  {
+   "id": "f02",
+   "conjunto": "ferramenta",
+   "pergunta": "A furadeira liga e desliga sozinha quando eu mexo no fio",
+   "esperados": [
+    "atlas:furadeira/falhas/6-5"
+   ],
+   "origem": "escrita à mão (furadeira; trecho esperado lido antes, escrita antes de medir)",
+   "filtros": {
+    "category": "Ferramentas"
+   }
+  },
+  {
+   "id": "f03",
+   "conjunto": "ferramenta",
+   "pergunta": "Troquei os carvões e a furadeira continua com cheiro de queimado",
+   "esperados": [
+    "atlas:furadeira/falhas/6-4"
+   ],
+   "origem": "escrita à mão (furadeira; trecho esperado lido antes, escrita antes de medir)",
+   "filtros": {
+    "category": "Ferramentas"
+   }
+  },
+  {
+   "id": "f04",
+   "conjunto": "ferramenta",
+   "pergunta": "O gatilho da furadeira só funciona numa posição",
+   "esperados": [
+    "atlas:furadeira/falhas/6-3"
+   ],
+   "origem": "escrita à mão (furadeira; trecho esperado lido antes, escrita antes de medir)",
+   "filtros": {
+    "category": "Ferramentas"
+   }
+  },
+  {
+   "id": "f05",
+   "conjunto": "ferramenta",
+   "pergunta": "Liguei a furadeira de 127 V numa tomada de 220 V",
+   "esperados": [
+    "atlas:furadeira/compat/rede-2"
+   ],
+   "origem": "escrita à mão (furadeira; trecho esperado lido antes, escrita antes de medir)",
+   "filtros": {
+    "category": "Ferramentas"
+   }
+  },
+  {
+   "id": "f06",
+   "conjunto": "ferramenta",
+   "pergunta": "O impacto da furadeira quase não bate e a broca não entra no concreto",
+   "esperados": [
+    "atlas:furadeira/falhas/6-7"
+   ],
+   "origem": "escrita à mão (furadeira; trecho esperado lido antes, escrita antes de medir)",
+   "filtros": {
+    "category": "Ferramentas"
+   }
+  },
+  {
+   "id": "f07",
+   "conjunto": "ferramenta",
+   "pergunta": "A furadeira está roncando e a parte da frente esquenta",
+   "esperados": [
+    "atlas:furadeira/falhas/6-6"
+   ],
+   "origem": "escrita à mão (furadeira; trecho esperado lido antes, escrita antes de medir)",
+   "filtros": {
+    "category": "Ferramentas"
+   }
+  },
+  {
+   "id": "f08",
+   "conjunto": "ferramenta",
+   "pergunta": "Quantos golpes por minuto a furadeira de impacto dá?",
+   "esperados": [
+    "atlas:furadeira/especialista/4"
+   ],
+   "origem": "escrita à mão (furadeira; trecho esperado lido antes, escrita antes de medir)",
+   "filtros": {
+    "category": "Ferramentas"
+   }
   }
  ],
  "recusadas_do_ollama": {
@@ -461,19 +693,19 @@
  },
  "linha_de_base": {
   "data": "2026-12-13",
-  "indice": "0.2.1",
+  "indice": "0.2.1 + furadeira, com filtro por grupo",
   "aberto": {
    "bm25": [
     0.427,
-    0.448
+    0.438
    ],
    "vetor": [
     0.344,
-    0.375
+    0.292
    ],
    "hibrido": [
-    0.344,
-    0.438
+    0.385,
+    0.463
    ]
   },
   "base": {
@@ -482,18 +714,18 @@
     0.94
    ],
    "vetor": [
-    0.94,
-    0.827
+    0.98,
+    0.8
    ],
    "hibrido": [
-    0.98,
-    0.9
+    1.0,
+    0.88
    ]
   },
   "leigo": {
    "bm25": [
     0.875,
-    0.75
+    0.792
    ],
    "vetor": [
     0.792,
@@ -501,23 +733,37 @@
    ],
    "hibrido": [
     0.792,
-    0.708
+    0.75
+   ]
+  },
+  "ferramenta": {
+   "bm25": [
+    0.875,
+    0.792
+   ],
+   "vetor": [
+    1.0,
+    0.906
+   ],
+   "hibrido": [
+    1.0,
+    0.917
    ]
   },
   "anterior": {
    "data": "2026-12-13",
-   "indice": "0.2.0",
+   "indice": "0.2.1",
    "aberto": {
     "bm25": [
-     0.354,
-     0.417
+     0.427,
+     0.448
     ],
     "vetor": [
-     0.312,
+     0.344,
      0.375
     ],
     "hibrido": [
-     0.312,
+     0.344,
      0.438
     ]
    },
@@ -528,11 +774,11 @@
     ],
     "vetor": [
      0.94,
-     0.873
+     0.827
     ],
     "hibrido": [
-     1.0,
-     0.893
+     0.98,
+     0.9
     ]
    },
    "leigo": {
@@ -548,8 +794,9 @@
      0.792,
      0.708
     ]
-   }
+   },
+   "nota": "recall@5 e MRR; o mínimo fica um pouco abaixo da linha de base para pegar regressão sem travar por ruído. O conjunto aberto é baixo porque a pergunta é em português e o texto em inglês: o tesauro faz a ponte, e na 0.2.1 ganhou o glossário conferido (docs/glossario.md). Na 0.2.1 o modo padrão (bm25) não caiu em nada; nos modos vetor e híbrido o conjunto base caiu um pouco (vetor MRR 0,873 → 0,827; híbrido recall 1,000 → 0,980)."
   },
-  "nota": "recall@5 e MRR; o mínimo fica um pouco abaixo da linha de base para pegar regressão sem travar por ruído. O conjunto aberto é baixo porque a pergunta é em português e o texto em inglês: o tesauro faz a ponte, e na 0.2.1 ganhou o glossário conferido (docs/glossario.md). Na 0.2.1 o modo padrão (bm25) não caiu em nada; nos modos vetor e híbrido o conjunto base caiu um pouco (vetor MRR 0,873 → 0,827; híbrido recall 1,000 → 0,980)."
+  "nota": "Com a furadeira no índice e as perguntas SEM filtro, o BM25 caía: leigo recall@5 0,875 → 0,792 e aberto MRR 0,448 → 0,385 (o capacitor, o gatilho e as ligações da furadeira passavam na frente dos drones). A seção Consertar sempre filtra pela máquina, então o adm decidiu (13/12/2026) medir como ela busca: cada pergunta filtra pelo grupo. Com o filtro, o corpus de cada pergunta de drone é o mesmo de antes; só as estatísticas globais do BM25 (N, df, comprimento médio) mudam."
  }
 }

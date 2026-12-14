@@ -59,8 +59,8 @@ Five depth levels, from overview to formulas (Engineering level) and specialist 
   how). A deterministic adapter builds each machine's assembly graph from its data and exploded view, and the test
   checks all 14 graphs with a home-grown validator ([docs/contratos.md](docs/contratos.md), Portuguese).
 - **Serverless search index.** BM25 + a hashing vector (words and character trigrams) + a workshop thesaurus, running
-  in the page, with a retrieval evaluation (recall@5 and MRR) on drone questions; the test fails if accuracy drops
-  ([docs/indice.md](docs/indice.md), Portuguese).
+  in the page, with a retrieval evaluation (recall@5 and MRR) on drone and drill questions; the test fails if accuracy
+  drops ([docs/indice.md](docs/indice.md), Portuguese).
 - **Nothing from the model gets in unchecked.** In the repair section, Claude's answer only becomes a contract after
   the validator (the Python one, ported to the page) and a deterministic safety check the model cannot switch off. The
   photo is re-encoded without EXIF and never stored; a rate limiter holds back repeated requests

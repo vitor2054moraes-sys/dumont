@@ -9,7 +9,7 @@
 // os tiver), nunca é editado à mão. Contrato do trecho: contratos/indice.schema.json.
 const INDICE_VERSAO = "0.2.1";
 const INDICE_DIM = 512;
-const GRUPOS_INDICE = ["Drones"];
+const GRUPOS_INDICE = ["Drones", "Ferramentas"];
 
 const PALAVRAS_VAZIAS = new Set(("a o os as e de do da dos das um uma uns umas em no na nos nas por para pra com se que " +
   "ao aos ou como mais menos muito seu sua seus suas ele ela eles elas isso esse essa este esta isto lhe ja mas " +

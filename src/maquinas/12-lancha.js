@@ -72,6 +72,7 @@ MACHINES.push({
     ["Planeio", "Abaixo de ≈1,34·√(L em pés) nós o casco 'empurra' água (deslocamento). Acima disso, o V sobe e o arrasto passa a crescer devagar: é quando o barco 'decola'."],
     ["Equilíbrio motor-hélice", "O torque da hélice cresce com n²·D⁵. O motor gira até o ponto em que seu torque iguala o da hélice. Por isso aumentar 5 mm no diâmetro quase dobra a corrente."],
     ["Segurança", "Nunca dê acelerador fora da água: sem carga o motor dispara e sem água não há refrigeração. Use failsafe com acelerador em neutro."],
+    ["Falhas típicas", "Água dentro do casco (pelo tubo de vedação sem graxa ou pela sanfona de borracha que veda a ligação do leme; tire, seque e engraxe o eixo flexível com graxa marinha à prova d'água, e seque o casco depois de cada saída), entrada de água da refrigeração entupida (no leme; sem fluxo, o motor e o ESC esquentam: lave o circuito com água limpa e confira se ela sai pela lateral do casco) e ESC quente com hélice grande demais (a corrente cresce muito com o diâmetro; veja Equilíbrio motor-hélice)."],
   ],
   passos: [
     "Instale motor, ESC e a mangueira: leme → ESC → motor → saída.",
@@ -82,6 +83,7 @@ MACHINES.push({
   ],
   refs: [
     ["ESP32 Arduino core", "https://github.com/espressif/arduino-esp32"],
+    ["Traxxas: manutenção básica de barcos RC", "https://traxxas.com/news/basic-boat-maintenance"],
   ],
 });
 

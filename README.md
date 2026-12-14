@@ -60,8 +60,8 @@ Cinco níveis de profundidade: da visão geral às fórmulas (nível Engenharia)
   diz como). Um conversor determinístico tira o grafo de montagem de cada máquina dos dados e da vista explodida, e o
   teste confere os 14 grafos com um validador próprio ([docs/contratos.md](docs/contratos.md)).
 - **Índice de busca sem servidor.** BM25 + vetor de hashing (palavras e trigramas) + tesauro de oficina, rodando na
-  página, com avaliação de acerto (recall@5 e MRR) em perguntas sobre os drones; o teste falha se o acerto cair
-  ([docs/indice.md](docs/indice.md)).
+  página, com avaliação de acerto (recall@5 e MRR) em perguntas sobre os drones e a furadeira; o teste falha se o
+  acerto cair ([docs/indice.md](docs/indice.md)).
 - **Nada do modelo entra sem conferência.** Na seção Consertar, a resposta do Claude vira contrato só depois do
   validador (o mesmo do Python, portado para a página) e de uma checagem de segurança determinística que o modelo não
   consegue desligar. A foto é regravada sem EXIF e não é guardada; um limitador segura pedidos repetidos

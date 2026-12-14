@@ -2863,6 +2863,7 @@ MACHINES.push({
     ["Por que precisa de inversor", "O rotor só produz torque quando está quase alinhado com o campo. Ligado direto na rede, o campo já nasce a 1800 rpm e passa pelo rotor parado 60 vezes por segundo: o torque médio é zero. O inversor parte de frequência zero e acelera campo e rotor juntos. Há versões com gaiola para partir na rede (LS-SynRM), mas são outro projeto."],
     ["Controle", "O inversor escolhe o ângulo da corrente: 45° do eixo dá o máximo de torque por ampère (MTPA) sem saturação; ângulos maiores aliviam a tensão e o fluxo. Acima da rotação base, o limite de tensão força o enfraquecimento de campo e o torque cai."],
     ["Eficiência", "Sem corrente no rotor, a perda no cobre do rotor (≈20% das perdas do motor de indução) desaparece. Por isso o mesmo estator chega a IE4 e o rotor trabalha mais frio, o que alonga a vida dos rolamentos."],
+    ["Falhas típicas", "Rolamento marcado pela corrente que o inversor induz no eixo (quando a tensão no eixo vence o filme de graxa, a descarga pica a pista; evitam rolamento isolado, bom aterramento, cabo blindado e filtro na saída do inversor), isolação das bobinas cansada pelos pulsos rápidos do inversor (o esforço depende da rampa de tensão e do cabo até o motor) e as falhas do mesmo estator do motor de indução: rolamento seco, umidade no enrolamento e sobrecarga contínua."],
   ],
   passos: [
     "Ligue o motor em estrela para inversor de 380 V (ou em triângulo para 220 V).",
@@ -2874,6 +2875,7 @@ MACHINES.push({
   refs: [
     ["Wikipedia: Reluctance motor", "https://en.wikipedia.org/wiki/Reluctance_motor"],
     ["MIT OCW 6.685 Electric Machines", "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/"],
+    ["Danfoss: o motor serve para inversor de frequência? (isolação, rolamentos e calor)", "https://www.danfoss.com/en/service-and-support/articles/dds/is-your-motor-suitable-for-frequency-converter-operation/"],
   ],
 });
 // ---------------------------------------------------------------------------
@@ -2951,6 +2953,7 @@ MACHINES.push({
     ["Gerador sem controle", "Em alta rotação a força contraeletromotriz dos ímãs passa da tensão da bateria. Se o inversor desligar nessa hora, os diodos das chaves viram retificador e o motor freia o carro e carrega a bateria sem controle. O projeto precisa prever esse caso (desligamento em curto ativo das três fases)."],
     ["Ímãs e temperatura", "O NdFeB perde ≈0,1% de remanência por °C e pode se desmagnetizar de vez se esquentar demais com i_d negativo forte. Disprósio e térbio sobem o limite de temperatura, mas são as terras-raras mais caras e mais concentradas na China."],
     ["Eficiência", "Sem corrente no rotor, as perdas são cobre do estator, ferro (crescem com a frequência: 800 Hz a 12 000 rpm com 8 polos), atrito e chaveamento. O mapa de eficiência passa de 95% numa região larga; perto de zero rotação e em alta rotação com pouco torque ele cai."],
+    ["Falhas típicas", "Sensor de posição com falha (o resolver, o fio ou o conector: o FOC fica sem saber onde pôr a corrente, e o motor perde torque ou o inversor para em falha), rolamento marcado pela corrente que o inversor induz no eixo (ruído que cresce aos poucos), curto entre espiras do estator (a isolação degrada com o calor; o curto esquenta o ponto e pode virar curto entre fases ou para a carcaça) e ímã desmagnetizado por temperatura alta ou campo forte do estator (com menos fluxo, a mesma carga pede mais corrente)."],
   ],
   passos: [
     "Desligue o pacote de alta tensão pelo plugue de serviço e confirme 0 V nos barramentos antes de tocar em qualquer peça.",
@@ -2963,6 +2966,7 @@ MACHINES.push({
   refs: [
     ["Wikipédia: Motor síncrono", "https://pt.wikipedia.org/wiki/Motor_s%C3%ADncrono"],
     ["MIT OCW 6.685 Electric Machines", "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/"],
+    ["Li, Zhu, Azar et al. (2025): Fault detection of permanent magnet synchronous machines, an overview (Energies 18, 534)", "https://eprints.whiterose.ac.uk/id/eprint/223131/"],
   ],
 });
 // ---------------------------------------------------------------------------
@@ -3617,6 +3621,7 @@ MACHINES.push({
     ["Rampa", "Força disponível = 4·T/r. Para subir uma rampa de ângulo θ: 4·T/r > m·g·(sen θ + Crr·cos θ)."],
     ["Atenção à tensão", "Motor TT é de 3–6 V. Com 2S (até 8,4 V) limite o PWM a ≈70% ou use ponte H com queda; caso contrário a vida do motor cai muito."],
     ["Controle", "Com encoders nas rodas dá para fechar um PID de velocidade e andar reto. Sem eles, cada motor gira um pouco diferente e o carro desvia."],
+    ["Falhas típicas", "ESP32 reinicia quando os motores partem (o pico de corrente derruba a tensão da alimentação; capacitores de desacoplamento perto do ESP32 resolvem quase sempre), engrenagem de plástico da redução espanada (o motor gira e a roda não; a versão com engrenagens de metal espana menos) e motor que dura pouco com 2S sem limitar o PWM (veja Atenção à tensão)."],
   ],
   passos: [
     "Monte motores e rodas no chassi; deixe os fios do mesmo lado juntos.",
@@ -3628,6 +3633,8 @@ MACHINES.push({
   refs: [
     ["ESP32 Arduino core", "https://github.com/espressif/arduino-esp32"],
     ["TB6612FNG (SparkFun hookup guide)", "https://github.com/sparkfun/SparkFun_TB6612FNG_Arduino_Library"],
+    ["Fórum Arduino: ESP32 reinicia quando os motores partem", "https://forum.arduino.cc/t/my-esp32-keeps-resetting-when-the-motors-start/1281735"],
+    ["Adafruit: motor TT com caixa de engrenagens de metal", "https://www.adafruit.com/product/3802"],
   ],
 });
 
@@ -3705,6 +3712,7 @@ MACHINES.push({
     ["Planeio", "Abaixo de ≈1,34·√(L em pés) nós o casco 'empurra' água (deslocamento). Acima disso, o V sobe e o arrasto passa a crescer devagar: é quando o barco 'decola'."],
     ["Equilíbrio motor-hélice", "O torque da hélice cresce com n²·D⁵. O motor gira até o ponto em que seu torque iguala o da hélice. Por isso aumentar 5 mm no diâmetro quase dobra a corrente."],
     ["Segurança", "Nunca dê acelerador fora da água: sem carga o motor dispara e sem água não há refrigeração. Use failsafe com acelerador em neutro."],
+    ["Falhas típicas", "Água dentro do casco (pelo tubo de vedação sem graxa ou pela sanfona de borracha que veda a ligação do leme; tire, seque e engraxe o eixo flexível com graxa marinha à prova d'água, e seque o casco depois de cada saída), entrada de água da refrigeração entupida (no leme; sem fluxo, o motor e o ESC esquentam: lave o circuito com água limpa e confira se ela sai pela lateral do casco) e ESC quente com hélice grande demais (a corrente cresce muito com o diâmetro; veja Equilíbrio motor-hélice)."],
   ],
   passos: [
     "Instale motor, ESC e a mangueira: leme → ESC → motor → saída.",
@@ -3715,6 +3723,7 @@ MACHINES.push({
   ],
   refs: [
     ["ESP32 Arduino core", "https://github.com/espressif/arduino-esp32"],
+    ["Traxxas: manutenção básica de barcos RC", "https://traxxas.com/news/basic-boat-maintenance"],
   ],
 });
 
@@ -3799,6 +3808,7 @@ MACHINES.push({
     ["Frenagem", "Distância ≈ v·t_reação + v²/(2·μ·g). Com μ = 0,8 e 1 s de reação, de 60 km/h a moto para em ≈34 m."],
     ["Alta tensão", "72 V em corrente contínua com centenas de ampères: use pré-carga no contator, fusível perto da bateria, fiação dimensionada pela corrente e EPIs. Montagem e regularização no Brasil seguem regras do CONTRAN/DENATRAN para ciclomotor ou motocicleta, conforme a potência."],
     ["Regeneração", "Na desaceleração o controlador faz o motor virar gerador e devolve energia à bateria (≈5–15% a mais de autonomia na cidade). O BMS precisa aceitar a corrente de carga."],
+    ["Falhas típicas", "Bateria cansada que cai sob carga (com a resistência interna alta, a tensão despenca na arrancada e na subida, e o BMS ou o controlador cortam mesmo com o painel mostrando carga; basta uma célula fraca, porque o BMS mede cada uma), sensor Hall do motor queimado (o motor tranca numa posição ou gira aos trancos), fase do motor aberta (vibra e não parte), MOSFET do controlador em curto (o controlador desarma ao ligar) e ímã do cubo descolado por calor."],
   ],
   passos: [
     "Estude um projeto pronto e o manual do controlador antes de comprar peças.",
@@ -3810,6 +3820,7 @@ MACHINES.push({
   refs: [
     ["VESC (controlador FOC aberto)", "https://github.com/vedderb/bldc"],
     ["Open Source Ebike / EV docs (VESC Project)", "https://vesc-project.com"],
+    ["Battery University: resistência interna e queda de tensão sob carga (BU-802a)", "https://batteryuniversity.com/article/bu-802a-how-does-rising-internal-resistance-affect-performance"],
   ],
 });
 
@@ -8098,7 +8109,7 @@ function grafoMontagem(m, choice = choiceOf(m.id)) {
 // os tiver), nunca é editado à mão. Contrato do trecho: contratos/indice.schema.json.
 const INDICE_VERSAO = "0.2.1";
 const INDICE_DIM = 512;
-const GRUPOS_INDICE = ["Drones"];
+const GRUPOS_INDICE = ["Drones", "Ferramentas"];
 
 const PALAVRAS_VAZIAS = new Set(("a o os as e de do da dos das um uma uns umas em no na nos nas por para pra com se que " +
   "ao aos ou como mais menos muito seu sua seus suas ele ela eles elas isso esse essa este esta isto lhe ja mas " +

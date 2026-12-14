@@ -79,6 +79,7 @@ MACHINES.push({
     ["Frenagem", "Distância ≈ v·t_reação + v²/(2·μ·g). Com μ = 0,8 e 1 s de reação, de 60 km/h a moto para em ≈34 m."],
     ["Alta tensão", "72 V em corrente contínua com centenas de ampères: use pré-carga no contator, fusível perto da bateria, fiação dimensionada pela corrente e EPIs. Montagem e regularização no Brasil seguem regras do CONTRAN/DENATRAN para ciclomotor ou motocicleta, conforme a potência."],
     ["Regeneração", "Na desaceleração o controlador faz o motor virar gerador e devolve energia à bateria (≈5–15% a mais de autonomia na cidade). O BMS precisa aceitar a corrente de carga."],
+    ["Falhas típicas", "Bateria cansada que cai sob carga (com a resistência interna alta, a tensão despenca na arrancada e na subida, e o BMS ou o controlador cortam mesmo com o painel mostrando carga; basta uma célula fraca, porque o BMS mede cada uma), sensor Hall do motor queimado (o motor tranca numa posição ou gira aos trancos), fase do motor aberta (vibra e não parte), MOSFET do controlador em curto (o controlador desarma ao ligar) e ímã do cubo descolado por calor."],
   ],
   passos: [
     "Estude um projeto pronto e o manual do controlador antes de comprar peças.",
@@ -90,6 +91,7 @@ MACHINES.push({
   refs: [
     ["VESC (controlador FOC aberto)", "https://github.com/vedderb/bldc"],
     ["Open Source Ebike / EV docs (VESC Project)", "https://vesc-project.com"],
+    ["Battery University: resistência interna e queda de tensão sob carga (BU-802a)", "https://batteryuniversity.com/article/bu-802a-how-does-rising-internal-resistance-affect-performance"],
   ],
 });
 

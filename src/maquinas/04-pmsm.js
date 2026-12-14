@@ -73,6 +73,7 @@ MACHINES.push({
     ["Gerador sem controle", "Em alta rotação a força contraeletromotriz dos ímãs passa da tensão da bateria. Se o inversor desligar nessa hora, os diodos das chaves viram retificador e o motor freia o carro e carrega a bateria sem controle. O projeto precisa prever esse caso (desligamento em curto ativo das três fases)."],
     ["Ímãs e temperatura", "O NdFeB perde ≈0,1% de remanência por °C e pode se desmagnetizar de vez se esquentar demais com i_d negativo forte. Disprósio e térbio sobem o limite de temperatura, mas são as terras-raras mais caras e mais concentradas na China."],
     ["Eficiência", "Sem corrente no rotor, as perdas são cobre do estator, ferro (crescem com a frequência: 800 Hz a 12 000 rpm com 8 polos), atrito e chaveamento. O mapa de eficiência passa de 95% numa região larga; perto de zero rotação e em alta rotação com pouco torque ele cai."],
+    ["Falhas típicas", "Sensor de posição com falha (o resolver, o fio ou o conector: o FOC fica sem saber onde pôr a corrente, e o motor perde torque ou o inversor para em falha), rolamento marcado pela corrente que o inversor induz no eixo (ruído que cresce aos poucos), curto entre espiras do estator (a isolação degrada com o calor; o curto esquenta o ponto e pode virar curto entre fases ou para a carcaça) e ímã desmagnetizado por temperatura alta ou campo forte do estator (com menos fluxo, a mesma carga pede mais corrente)."],
   ],
   passos: [
     "Desligue o pacote de alta tensão pelo plugue de serviço e confirme 0 V nos barramentos antes de tocar em qualquer peça.",
@@ -85,5 +86,6 @@ MACHINES.push({
   refs: [
     ["Wikipédia: Motor síncrono", "https://pt.wikipedia.org/wiki/Motor_s%C3%ADncrono"],
     ["MIT OCW 6.685 Electric Machines", "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/"],
+    ["Li, Zhu, Azar et al. (2025): Fault detection of permanent magnet synchronous machines, an overview (Energies 18, 534)", "https://eprints.whiterose.ac.uk/id/eprint/223131/"],
   ],
 });
