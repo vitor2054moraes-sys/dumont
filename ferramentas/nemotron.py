@@ -19,9 +19,11 @@ Substitui o Ollama, retirado em 13/12/2026 a pedido do adm ("não invente nada")
 Tarefas:
   python ferramentas/nemotron.py modelos
       os modelos Nemotron que a API lista
-  python ferramentas/nemotron.py glossario [--max 150] [--mostrar]
+  python ferramentas/nemotron.py glossario [--max 150] [--mostrar] [--palavras]
       termos em inglês da documentação aberta → como se diz em português do Brasil (para o tesauro da busca).
+      Pula o que já foi conferido em docs/glossario.md (aceito ou recusado).
       --mostrar só lista os termos que seriam enviados, sem chamar a API
+      --palavras só palavras soltas (par de palavras o tesauro desmonta: ver docs/glossario.md)
   python ferramentas/nemotron.py sinonimos calibrar reinicia colocar ...
       formas e sinônimos de oficina de cada palavra (para o tesauro)
   python ferramentas/nemotron.py parafrasear avaliacao/perguntas-drones.json
@@ -53,6 +55,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / ".tmp" / "nemotron"
 DOCS = RAIZ / "src" / "dados" / "docs-abertos.js"
 TESAURO_JS = RAIZ / "src" / "dados" / "tesauro.js"
+GLOSSARIO_MD = RAIZ / "docs" / "glossario.md"
 ENVS = [RAIZ / ".env", RAIZ.parent / ".env"]
 URL = "https://integrate.api.nvidia.com/v1"
 ESPERA_429 = 10          # segundos antes de tentar de novo quando a API diz "muitos pedidos" (no máximo 2 vezes)
@@ -203,12 +206,21 @@ def termos_do_tesauro() -> set[str]:
     return {w.lower() for w in re.findall(r'"([^"]+)"', TESAURO_JS.read_text(encoding="utf-8"))}
 
 
-def vocabulario(maximo: int) -> list[tuple[str, int]]:
+def termos_conferidos() -> set[str]:
+    """Os termos que já passaram pela conferência (1ª coluna das tabelas de docs/glossario.md), aceitos ou não."""
+    if not GLOSSARIO_MD.is_file():
+        return set()
+    linhas = GLOSSARIO_MD.read_text(encoding="utf-8").splitlines()
+    cel = [l.split("|")[1].strip().strip("`").lower() for l in linhas if l.startswith("| ") and l.count("|") >= 4]
+    return {c for c in cel if c and not c.startswith("termo")}
+
+
+def vocabulario(maximo: int, so_palavras: bool = False) -> list[tuple[str, int]]:
     """Os termos em inglês que mais aparecem nos trechos da documentação aberta (em quantos trechos), fora palavras
-    vazias e o que o tesauro já tem. Palavras e pares de palavras (ex.: "flight controller")."""
+    vazias, o que o tesauro já tem e o que já foi conferido. Palavras e pares de palavras (ex.: "flight controller")."""
     textos = [json.loads(l.strip().rstrip(","))[1] for l in DOCS.read_text(encoding="utf-8").splitlines()
               if l.startswith("    [")]
-    ja = termos_do_tesauro()
+    ja = termos_do_tesauro() | termos_conferidos()
     df: Counter = Counter()
     for t in textos:
         ws = re.findall(r"[a-z][a-z-]*[a-z]", t.lower())
@@ -216,7 +228,8 @@ def vocabulario(maximo: int) -> list[tuple[str, int]]:
         achados |= {f"{a} {b}" for a, b in zip(ws, ws[1:]) if a not in STOP_EN and b not in STOP_EN
                     and len(a) >= 3 and len(b) >= 3}
         df.update(achados)
-    cand = [(w, n) for w, n in df.items() if w not in ja and (n >= 3 if " " in w else n >= 2)]
+    cand = [(w, n) for w, n in df.items() if w not in ja and (n >= 3 if " " in w else n >= 2)
+            and not (so_palavras and " " in w)]
     cand.sort(key=lambda x: (-x[1], x[0]))
     return cand[:maximo]
 
@@ -409,13 +422,14 @@ def main() -> int:
     ap.add_argument("--modelo", help="nome do modelo na API (padrão: o Nemotron Ultra que ela listar)")
     ap.add_argument("--max", type=int, default=150, help="glossario: quantos termos (padrão 150)")
     ap.add_argument("--mostrar", action="store_true", help="glossario: só mostra os termos, sem chamar a API")
+    ap.add_argument("--palavras", action="store_true", help="glossario: só palavras soltas, sem pares")
     a = ap.parse_args()
     if a.tarefa == "modelos":
         for m in modelos():
             print(f"  {m}")
         return 0
     if a.tarefa == "glossario" and a.mostrar:
-        voc = vocabulario(a.max)
+        voc = vocabulario(a.max, a.palavras)
         print("  " + ", ".join(f"{w} ({n})" for w, n in voc))
         print(f"{len(voc)} termos (entre parênteses: em quantos trechos aparecem). Nada foi enviado.")
         return 0
@@ -423,7 +437,7 @@ def main() -> int:
         ap.error(f"{a.tarefa} pede a entrada")
     modelo = modelo_ultra(a.modelo)
     if a.tarefa == "glossario":
-        itens, pedidos = glossario([w for w, _ in vocabulario(a.max)], modelo)
+        itens, pedidos = glossario([w for w, _ in vocabulario(a.max, a.palavras)], modelo)
         for it in itens:
             print(f"  {it['en']}: {', '.join(it['sugestao']) or '-'}")
     elif a.tarefa == "sinonimos":

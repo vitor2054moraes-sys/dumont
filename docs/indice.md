@@ -98,7 +98,8 @@ fica no arquivo, um pouco abaixo da linha de base.
   MRR 0,417 no BM25), porque a única ponte entre as línguas é o tesauro (grupos português ↔ inglês). Base e leigo não
   caíram com os 134 trechos novos; o recall do leigo até subiu, de 0,833 para 0,875. Melhorar a ponte entre as línguas
   (por exemplo, traduzir a pergunta) fica para depois, medido no mesmo conjunto. Na 0.2.1, o glossário conferido
-  (abaixo) subiu o conjunto para recall@5 0,427 e MRR 0,448.
+  (abaixo) subiu o conjunto para recall@5 0,427 e MRR 0,448. Uma 2ª rodada do glossário (14/12/2026) baixou o
+  aberto para 0,385 / 0,406 e não foi adotada ([glossario.md](glossario.md)).
 
 ## Manuais de fabricante: só neste computador
 
