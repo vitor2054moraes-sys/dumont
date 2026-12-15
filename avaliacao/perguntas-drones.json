@@ -1,7 +1,7 @@
 {
  "version": "0.1.0",
  "k": 5,
- "descricao": "Perguntas sobre as máquinas do índice (drones; a furadeira desde 13/12/2026; as 14 máquinas desde 14/12/2026) com o trecho que deve aparecer. base = escritas à mão; leigo = paráfrase em linguagem do dia a dia (sugerida pelo Ollama local e conferida uma a uma); aberto = perguntas sobre a documentação aberta (ArduPilot, PX4), escritas à mão; ferramenta = perguntas sobre a furadeira, escritas à mão antes de medir. placa = perguntas sobre as falhas de placa em geral (src/dados/falhas-placas.js, desde 14/12/2026), escritas à mão antes de medir. motores = perguntas sobre os 6 motores; veiculos = carro robô, moto elétrica e lancha (grupos Veículos e Barcos); os dois escritos à mão antes de medir, sem copiar as frases do trecho (desde 14/12/2026). Cada pergunta filtra pelo grupo da máquina (category), como a seção Consertar busca (decisão do adm em 13/12/2026).",
+ "descricao": "Perguntas sobre as máquinas do índice (drones; a furadeira desde 13/12/2026; as 14 máquinas desde 14/12/2026) com o trecho que deve aparecer. base = escritas à mão (q01–q25 sobre os drones; q26–q43 sobre os grupos Motores, Veículos e Barcos, desde 15/12/2026, escritas antes de medir e antes de mexer na busca, sobre trechos que os conjuntos motores e veiculos não usam); é o único conjunto que pode guiar ajuste do tesauro ou da busca; leigo = paráfrase em linguagem do dia a dia (sugerida pelo Ollama local e conferida uma a uma); aberto = perguntas sobre a documentação aberta (ArduPilot, PX4), escritas à mão; ferramenta = perguntas sobre a furadeira, escritas à mão antes de medir. placa = perguntas sobre as falhas de placa em geral (src/dados/falhas-placas.js, desde 14/12/2026), escritas à mão antes de medir. motores = perguntas sobre os 6 motores; veiculos = carro robô, moto elétrica e lancha (grupos Veículos e Barcos); os dois escritos à mão antes de medir, sem copiar as frases do trecho (desde 14/12/2026). Cada pergunta filtra pelo grupo da máquina (category), como a seção Consertar busca (decisão do adm em 13/12/2026).",
  "modo_padrao": "bm25",
  "minimo": {
   "base": {
@@ -335,6 +335,222 @@
    "origem": "escrita à mão",
    "filtros": {
     "category": "Drones"
+   }
+  },
+  {
+   "id": "q26",
+   "conjunto": "base",
+   "pergunta": "O motor 130 está gastando mais corrente em vazio e gira pesado",
+   "esperados": [
+    "atlas:motor/falhas/4-4"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q27",
+   "conjunto": "base",
+   "pergunta": "Que capacitor pôr nos terminais do motor DC para tirar a interferência no rádio?",
+   "esperados": [
+    "atlas:motor/especialista/3"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q28",
+   "conjunto": "base",
+   "pergunta": "O motor trifásico está vibrando e fazendo ruído no rolamento",
+   "esperados": [
+    "atlas:inducao/falhas/6-2"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q29",
+   "conjunto": "base",
+   "pergunta": "Quanto deve medir o megôhmetro no enrolamento de um motor novo?",
+   "esperados": [
+    "atlas:inducao/falhas/6-3"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q30",
+   "conjunto": "base",
+   "pergunta": "Quanto a corrente sobe na partida direta do motor de indução?",
+   "esperados": [
+    "atlas:inducao/especialista/4"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q31",
+   "conjunto": "base",
+   "pergunta": "Por que o motor de relutância precisa de inversor para partir?",
+   "esperados": [
+    "atlas:relutancia/especialista/3"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q32",
+   "conjunto": "base",
+   "pergunta": "O que acontece se o inversor do PMSM desligar em alta rotação?",
+   "esperados": [
+    "atlas:pmsm/especialista/3"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q33",
+   "conjunto": "base",
+   "pergunta": "Ruído no rolamento do motor de tração que vai crescendo aos poucos",
+   "esperados": [
+    "atlas:pmsm/falhas/6-2"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q34",
+   "conjunto": "base",
+   "pergunta": "O motor BLDC vibra e não parte",
+   "esperados": [
+    "atlas:bldc/falhas/5-2"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q35",
+   "conjunto": "base",
+   "pergunta": "O ímã do motor brushless descolou depois de esquentar",
+   "esperados": [
+    "atlas:bldc/falhas/5-5"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q36",
+   "conjunto": "base",
+   "pergunta": "Faísca no comutador ovalizado do motor CC de campo",
+   "esperados": [
+    "atlas:cccampo/falhas/5-2"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q37",
+   "conjunto": "base",
+   "pergunta": "O motor CC de campo está dando fuga para a carcaça",
+   "esperados": [
+    "atlas:cccampo/falhas/5-3"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q38",
+   "conjunto": "base",
+   "pergunta": "Posso ligar o motor TT do carro robô direto em 2S?",
+   "esperados": [
+    "atlas:carro/especialista/3"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Veículos"
+   }
+  },
+  {
+   "id": "q39",
+   "conjunto": "base",
+   "pergunta": "O regulador AMS1117 do carro robô está esquentando muito",
+   "esperados": [
+    "atlas:carro/compat/buck-3"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Veículos"
+   }
+  },
+  {
+   "id": "q40",
+   "conjunto": "base",
+   "pergunta": "O motor do cubo da moto elétrica tranca numa posição",
+   "esperados": [
+    "atlas:moto/falhas/6-2"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Veículos"
+   }
+  },
+  {
+   "id": "q41",
+   "conjunto": "base",
+   "pergunta": "O controlador da moto desarma assim que ligo",
+   "esperados": [
+    "atlas:moto/falhas/6-4"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Veículos"
+   }
+  },
+  {
+   "id": "q42",
+   "conjunto": "base",
+   "pergunta": "Posso acelerar a lancha fora da água para testar?",
+   "esperados": [
+    "atlas:lancha/especialista/4"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Barcos"
+   }
+  },
+  {
+   "id": "q43",
+   "conjunto": "base",
+   "pergunta": "Motor 390 escovado funciona com o ESC brushless da lancha?",
+   "esperados": [
+    "atlas:lancha/compat/mot-3"
+   ],
+   "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
+   "filtros": {
+    "category": "Barcos"
    }
   },
   {
@@ -1076,8 +1292,8 @@
   "q25": "por que virou quem usa"
  },
  "linha_de_base": {
-  "data": "2026-12-14",
-  "indice": "0.2.3 (as 14 máquinas: entram Motores, Veículos e Barcos), com filtro por grupo",
+  "data": "2026-12-15",
+  "indice": "0.2.3, com a base ampliada (q26–q43)",
   "aberto": {
    "bm25": [
     0.427,
@@ -1094,16 +1310,16 @@
   },
   "base": {
    "bm25": [
-    1.0,
-    0.953
+    0.977,
+    0.932
    ],
    "vetor": [
-    0.98,
-    0.823
+    0.965,
+    0.833
    ],
    "hibrido": [
-    0.98,
-    0.893
+    0.965,
+    0.888
    ]
   },
   "leigo": {
@@ -1176,18 +1392,18 @@
     0.795
    ]
   },
-  "nota": "As 14 máquinas no índice (Motores, Veículos e Barcos entraram depois da segurança 0.1.3 e 0.1.4); o índice dobrou (354 → 688 trechos). Os conjuntos motores e veiculos foram escritos antes de medir e são só para medir. No bm25, só as estatísticas globais mudaram para os conjuntos antigos: base q22 caiu do 2º para o 3º lugar e aberto a01 subiu do 2º para o 1º; ver docs/indice.md.",
+  "nota": "Mesmo índice da linha anterior; só a base mudou: 18 perguntas novas (q26–q43) para os grupos Motores, Veículos e Barcos, escritas antes de medir. No bm25 só a q35 fica fora do top-5 (\"descolou\" na pergunta, \"descolado\" no trecho). Os outros conjuntos não mudaram.",
   "anterior": {
    "data": "2026-12-14",
-   "indice": "0.2.2 (falhas de placa), com filtro por grupo",
+   "indice": "0.2.3 (as 14 máquinas: entram Motores, Veículos e Barcos), com filtro por grupo",
    "aberto": {
     "bm25": [
      0.427,
-     0.458
+     0.521
     ],
     "vetor": [
-     0.344,
-     0.229
+     0.312,
+     0.292
     ],
     "hibrido": [
      0.385,
@@ -1197,15 +1413,15 @@
    "base": {
     "bm25": [
      1.0,
-     0.96
+     0.953
     ],
     "vetor": [
      0.98,
-     0.775
+     0.823
     ],
     "hibrido": [
-     1.0,
-     0.86
+     0.98,
+     0.893
     ]
    },
    "leigo": {
@@ -1243,14 +1459,42 @@
     ],
     "vetor": [
      0.6,
-     0.5
+     0.45
     ],
     "hibrido": [
-     0.8,
-     0.7
+     0.6,
+     0.6
     ]
    },
-   "nota": "Falhas de placa no índice (13 trechos). O título da fonte saiu do texto do trecho depois da 1ª montagem (base q21); ver docs/indice.md."
+   "motores": {
+    "bm25": [
+     0.8,
+     0.594
+    ],
+    "vetor": [
+     0.4,
+     0.311
+    ],
+    "hibrido": [
+     0.533,
+     0.336
+    ]
+   },
+   "veiculos": {
+    "bm25": [
+     0.909,
+     0.795
+    ],
+    "vetor": [
+     0.909,
+     0.78
+    ],
+    "hibrido": [
+     0.909,
+     0.795
+    ]
+   },
+   "nota": "As 14 máquinas no índice (Motores, Veículos e Barcos entraram depois da segurança 0.1.3 e 0.1.4); o índice dobrou (354 → 688 trechos). Os conjuntos motores e veiculos foram escritos antes de medir e são só para medir. No bm25, só as estatísticas globais mudaram para os conjuntos antigos: base q22 caiu do 2º para o 3º lugar e aberto a01 subiu do 2º para o 1º; ver docs/indice.md."
   }
  }
 }

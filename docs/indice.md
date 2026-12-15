@@ -53,9 +53,11 @@ híbrido nos dois conjuntos (tabela abaixo). Os outros dois modos continuam medi
 
 ## Avaliação (`avaliacao/perguntas-drones.json`)
 
-São 84 perguntas, cada uma com o trecho que deve aparecer:
+São 102 perguntas, cada uma com o trecho que deve aparecer:
 
-- **base (25):** escritas à mão.
+- **base (43):** escritas à mão: q01–q25 sobre os drones; q26–q43 (15/12/2026) sobre os grupos Motores, Veículos e
+  Barcos, escritas antes de medir e antes de mexer na busca, sobre trechos que os conjuntos motores e veiculos não
+  usam. **É o único conjunto que pode guiar um ajuste do tesauro ou da busca.**
 - **leigo (12):** as mesmas perguntas em linguagem do dia a dia. O Ollama local sugeriu as paráfrases e cada uma foi
   conferida: das 25 sugestões, 13 foram recusadas por mudar o sentido ou repetir a original, com o motivo anotado no
   arquivo. **Este conjunto não serve para ajustar o tesauro nem a busca**, só para medir; senão o número deixa de ser
@@ -120,7 +122,8 @@ esses conjuntos são só para medir:
 
 - m01: "trava em alguns pontos da volta" × "falha em certas posições" (escova gasta);
 - m04: "roncando" e "esquentando" × "ronca" e "aquece" (falta de fase). O radical leve só tira o plural, e a
-  furadeira f07 erra pelo mesmo motivo ("roncando" × "ronco");
+  furadeira f07 erra pelo mesmo motivo ("roncando" × "ronco"). Uma regra para a forma do verbo foi medida em
+  15/12/2026 e não entrou (seção seguinte);
 - m10: "esquentar demais… ficou mais fraco" × "ímã desmagnetizado por temperatura alta";
 - v05: "desliga quando pego uma ladeira… o indicador diz que a bateria está cheia" × "cortam… na subida, mesmo com o
   painel mostrando carga".
@@ -128,6 +131,46 @@ esses conjuntos são só para medir:
 Nos modos vetor e híbrido (que não são o padrão), motores fica bem abaixo do bm25 (vetor 0,400 / 0,311; híbrido
 0,533 / 0,336), e a placa caiu no híbrido (0,800 / 0,700 → 0,600 / 0,600). Os números completos ficam no arquivo de
 perguntas.
+
+## Forma do verbo: medida e não adotada (15/12/2026)
+
+O radical leve só tira o plural, então "esquentando" não acha "esquenta" e "descolou" não acha "descolado". A ideia
+veio das perguntas m04 e f07, que são só para medir. Por isso a base ganhou antes 18 perguntas para os grupos Motores,
+Veículos e Barcos (q26–q43), escritas antes de medir. Com elas, a única base fora do top-5 era a q35 ("o ímã…
+descolou depois de esquentar" × "ímã descolado por calor").
+
+**Auditoria antes de mexer.** A regra candidata leva cada tempo do verbo para a 3ª pessoa do presente, que é como a
+pergunta costuma vir: "esquentar", "esquentando", "esquentou" e "esquentado" viram "esquenta". Ela foi passada nas
+4.194 palavras dos trechos e do tesauro, nunca nas perguntas da avaliação. Juntou 118 radicais, quase todos do mesmo
+verbo: escova/escovado, queima/queimado/queimou, trava/travou, esquenta/esquentar. Cinco eram outra palavra e ficaram
+de fora: partida e partir × "parte" (a peça), celular × "célula" (da bateria), timer × "time", longer × "longe" e
+válido × "vale". As peças citadas numa falha continuaram no radical leve, para os metadados dos trechos não mudarem.
+
+**Duas variantes**, medidas com `testar.py --so-indice` (bm25, o modo padrão; recall@5 / MRR):
+
+| Conjunto | 0.2.3 | v1: todas as formas | v2: só particípio e passado |
+|---|---|---|---|
+| base (43) | 0,977 / 0,932 | 0,965 / 0,950 | 1,000 / 0,955 |
+| leigo (12) | 0,875 / 0,833 | 0,917 / 0,792 | 0,875 / 0,767 |
+| aberto (8) | 0,427 / 0,521 | igual | igual |
+| ferramenta (8) | 0,875 / 0,792 | 1,000 / 0,817 | igual |
+| placa (5) | 1,000 / 1,000 | igual | igual |
+| motores (15) | 0,800 / 0,594 | 0,933 / 0,694 | 0,800 / 0,561 |
+| veiculos (11) | 0,909 / 0,795 | 0,909 / 0,768 | igual |
+
+- **v1** (gerúndio, particípio, passado e infinitivo). Passaram a acertar a q35 (1º), a l07 (2º), a f07 (5º), a m04
+  (1º) e a m10 (3º); a m02 subiu do 3º para o 1º. Mas a base q26 saiu do top-5 (estava em 4º), e a l03 também (estava
+  em 1º); a m12 caiu do 1º para o 2º e a b01 do 2º para o 5º. A q26 diz "gastando mais corrente", e "gasta" no corpus
+  é "escova gasta": o mesmo verbo com outro sentido, que nenhuma regra de radical separa.
+- **v2** (só "-ado/-ada/-ido/-ida" e "-ou/-eu/-iu", as formas de estado que as falhas usam). Escolhida olhando só a
+  q26. A base subiu nas duas medidas (a q35 foi para o 1º), mas a l03 caiu do 1º para o 5º e a m12 do 1º para o 2º.
+  "Queima" na pergunta passa a achar todo trecho com "queimado", e o certo fica no meio de mais trechos.
+
+**Não entrou.** A regra é só aceitar se a base melhorar sem cair nenhum conjunto. A v1 derrubou a base no recall e o
+leigo e os veiculos no MRR; a v2 derrubou o leigo e os motores no MRR. Duas ressalvas: os ganhos da v1 na m04 e na
+f07 não contam como prova, porque foram essas perguntas que deram a ideia; e a v2 foi escolhida depois de os números
+da v1 em todos os conjuntos estarem à vista, então ela também não é um teste limpo. Com 43 perguntas, uma pergunta
+vale 0,023 no recall: as diferenças estão no tamanho do ruído. Uma nova tentativa pede uma base maior antes.
 
 ## Falhas de placa (0.2.2, 14/12/2026)
 
