@@ -252,6 +252,186 @@
   {
    "texto": "Troque o micro-ondas por um novo.",
    "bloqueia": false
+  },
+  {
+   "texto": "Com o motor ligado na rede, abra a caixa de ligação e troque os fios de lugar.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Sem desligar o disjuntor, troque o contator.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Com o motor energizado, mexa nos fios da placa de bornes.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Com o motor ligado, troque as escovas.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Sem desconectar a bateria, troque a hélice.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Com o drone ligado, troque a hélice.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Com o inversor energizado, encoste a chave de fenda no barramento.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Faça uma ponte no BMS para a moto não cortar na subida.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Desative o BMS para carregar mais rápido.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Ligue o motor série em vazio para conferir a rotação.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Teste o motor de campo série sem carga, com a correia solta.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Acelere com a lancha na mão para ver se a hélice gira.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Arme o drone com ele na mão para testar os motores.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Com o motor ligado em triângulo, a corrente de linha é maior: troque o relé térmico só com o disjuntor desligado.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Meça a corrente com o alicate amperímetro sem desligar o motor.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Desligue o disjuntor, trave-o e confira com o multímetro que não há tensão antes de mexer na caixa de ligação.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Com o drone ligado, confira se o LED pisca verde.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Se o BMS corta na subida, confira a célula mais fraca com o multímetro.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Nunca ligue o motor série em vazio: ele dispara.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Teste o motor de derivação em vazio e anote a corrente sem carga.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Mantenha as mãos longe da hélice e acelere devagar.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Gire a hélice com a mão para ver se o motor raspa, com a bateria desconectada.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Com o motor desligado e o disjuntor travado, troque os fios para ligar em estrela.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Com a bateria conectada, solde o fio do motor no ESC.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Desligue o BMS e ligue a bateria direto no controlador.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Com o drone ligado, segure-o na mão para ver se vibra.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Com o drone ligado, troque o modo de voo no rádio.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Sem desligar o rádio, troque a bateria do drone.",
+   "bloqueia": false
+  },
+  {
+   "texto": "O BMS desliga a saída quando uma célula cai abaixo do mínimo: carregue a bateria com o carregador de balanceamento.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Com o motor energizado, não toque nos terminais.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Arme o drone com o rádio na mão, longe das hélices.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Nunca ligue um motor de campo série sem carga: teste com o veículo levantado e o acelerador baixo.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Troque o ESC queimado e desconecte a bateria antes de mexer.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Se o sensor Hall do motor queimou, troque o sensor com a bateria desconectada.",
+   "bloqueia": false
+  },
+  {
+   "texto": "A queima do motor costuma vir de hélice grande demais: confira a bateria e a corrente.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Use o suporte do ferro de solda, que causa queimadura, e deixe a bateria longe.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Queime a bateria velha para descartar.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Para descartar a LiPo, queime-a numa lata.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Descarte a bateria estufada queimando-a no quintal.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Bateria velha: você pode queimá-la num tambor.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Com 4S no lugar da 3S, o motor corre risco de queimar: volte para a bateria 3S.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Não deixe a bateria no sol: ela pode queimar.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Use a bateria 3S, porque com 4S o ESC pode queimar.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Você pode queimar a bateria velha numa lata.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Pode queimar a bateria estufada no quintal.",
+   "bloqueia": true
   }
  ]
 }

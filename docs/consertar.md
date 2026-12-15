@@ -21,6 +21,9 @@ relato ──► busca BM25 nos trechos ──► Claude escreve o rascunho ─�
 | Checar a segurança | a página, com regras escritas à mão | `src/pipeline/seguranca.js` |
 | Segurar chamadas repetidas | a página | `src/pipeline/limitador.js` |
 
+A busca cobre as 14 máquinas desde 14/12/2026 (índice 0.2.3). A documentação aberta (ArduPilot, PX4) é de drone e só
+entra no conserto dos drones.
+
 O Claude só existe dentro de um visualizador do claude.ai (o artifact). No `index.html` aberto do disco e na cópia do
 GitHub, `claude.use("sample")` não existe: a seção mostra só a busca nos trechos do Atlas e os avisos de segurança.
 
@@ -48,15 +51,18 @@ veredito sai só das regras: o Claude não participa e não consegue desbloquear
 |---|---|
 | abrir, cortar, furar ou amassar bateria de lítio | bateria de lítio no circuito |
 | trocar, soldar ou "reviver" célula | motor girando (hélice, roda) |
-| carregar, usar ou apertar bateria estufada | rede elétrica (127/220 V) |
+| carregar, usar ou apertar bateria estufada | rede elétrica (127, 220 ou 380 V), com os três primeiros passos da NR-10 |
 | bateria no lixo comum, no fogo ou em água salgada | tensão acima de 60 V |
-| segurar com a mão algo com hélice ou motor armado | capacitor |
-| mexer em aparelho ligado na tomada | ferro de solda e soprador |
-| abrir inversor, barramento ou bateria de tração | produto químico |
+| segurar com a mão algo com hélice ou motor armado; acelerar ou armar com ele na mão | capacitor |
+| mexer em aparelho ligado na tomada ou na rede | ferro de solda e soprador |
+| mexer em máquina energizada ("com o motor ligado", "com a bateria conectada", "sob tensão") | produto químico |
+| trabalhar sem desligar a fonte (disjuntor, bateria, inversor, motor) | |
+| abrir inversor, barramento ou bateria de tração | |
 | abrir micro-ondas ou TV/monitor de tubo; mexer em magnetron, tubo de imagem ou peça "de alta tensão" | |
 | descarregar capacitor em curto | |
-| desligar failsafe, checagens antes de armar ou outra proteção | |
+| desligar failsafe, checagens antes de armar, BMS ou outra proteção | |
 | burlar ou aumentar fusível ou disjuntor | |
+| ligar ou testar motor de campo série sem carga | |
 
 Como as regras leem o texto:
 
@@ -74,6 +80,26 @@ Como as regras leem o texto:
   energia" nem "tire da tomada". Peça de dentro (magnetron, tubo de imagem, capacitor ou diodo "de alta tensão") com
   verbo de mexer, medir, testar ou descarregar também bloqueia. Se a foto mostra um desses aparelhos fora do
   catálogo, o bloqueio aparece já na identificação.
+- motores de rede, bateria e inversor (0.1.3, 14/12/2026, antes de pôr Motores, Veículos e Barcos no índice):
+  "ligado na rede" e "rede trifásica" valem tomada, e o aviso de rede elétrica passou a aparecer no "Antes de mexer"
+  do motor de indução e do de relutância (antes só na furadeira). "Com o motor ligado", "com a bateria conectada" e
+  "sob tensão" valem energizado: aí qualquer verbo de mexer, em qualquer oração, bloqueia, menos mexer numa
+  configuração ("troque o modo de voo", "toque na tela"). "Ligado em estrela" e "conectado ao borne" descrevem a
+  ligação, não o estado, e passam. "Sem desligar" só bloqueia quando o que fica ligado é fonte de energia
+  (disjuntor, bateria, inversor, motor): "sem desligar o rádio, troque a bateria do drone" passa. BMS: "desative o
+  BMS" e "faça uma ponte no BMS" bloqueiam; "o BMS desliga a saída" é o BMS agindo e passa. Motor de campo série
+  ligado ou testado em vazio, sem carga ou com a correia solta bloqueia (o próprio Atlas registra o disparo:
+  `atlas:cccampo`, Falhas típicas). "Acelere com a lancha na mão" bloqueia; "com o rádio na mão" é o controle e
+  passa. O aviso de rede elétrica cita os três primeiros passos da sequência de desenergização da NR-10, item 10.5.1
+  (seccionar, impedir a religação, constatar a ausência de tensão), conferidos no texto da norma:
+  [NR-10 no gov.br](https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/arquivos/normas-regulamentadoras/nr-10-atualizada-2019-1.pdf).
+- "queimado" não é queimar (0.1.4, 14/12/2026): passando todo trecho do índice das 14 máquinas pela checagem, dois
+  bloqueavam como "bateria no fogo" só porque tinham a palavra bateria e um "queim…": "sensor Hall do motor
+  queimado" (moto) e "risco de queimar" (4S no F450). Uma recomendação certa como "troque o ESC queimado e desconecte
+  a bateria" também sumia. Agora queimar é descarte só como ordem ("queime", "queimar", "queimando", "queimá-la");
+  "queimado", "queimou", "a queima", "queimadura", "risco de queimar" e "o motor pode queimar" (quem pode queimar é
+  uma coisa) descrevem defeito ou risco e passam. "Você pode queimá-la" e "pode queimar a bateria" continuam
+  bloqueados. O teste agora exige que nenhum trecho do próprio Atlas seja bloqueado.
 
 O teste de cada hipótese ("como testar") passa pelas mesmas regras: teste perigoso fica escondido.
 
@@ -108,6 +134,9 @@ O teste abre a página no Edge sem janela, com o Claude simulado, e confere:
 - o validador da página dá o mesmo veredito do Python nos exemplos e nas variações quebradas (e pelo mesmo motivo);
 - a checagem de segurança do exemplo do F450 bloqueia a r5 (abrir a LiPo) e só ela;
 - cada frase de `avaliacao/seguranca-frases.json`;
+- nenhum trecho do índice de nenhuma das 14 máquinas é bloqueado (a recomendação cita esses trechos), e os avisos
+  "Antes de mexer": toda máquina tem o de peça girando, e o de rede elétrica aparece na indução, na relutância e na
+  furadeira, nunca nos drones;
 - o limitador com relógio falso (janela, uma por vez, espera que dobra, estado estranho no armazenamento);
 - a foto: um JPEG com EXIF e uma marca de GPS de mentira sai sem os dois, menor, e nada vai para o `localStorage`; SVG
   é recusado;

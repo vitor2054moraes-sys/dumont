@@ -73,7 +73,7 @@ As fotos não ficam guardadas: vão só para a análise. Guardar histórico de c
   *(Feito em 13/12/2026: `src/maquinas/14-furadeira.js`.)*
 - **Base de falhas** para as 13 máquinas que já existem e para placas em geral: capacitor estufado, solda fria, trilha
   queimada, MOSFET em curto, regulador quente. *(Feito: as falhas típicas nas 14 máquinas em 13/12/2026; as de placa
-  em 14/12/2026, índice 0.2.2, ver `docs/indice.md`.)*
+  em 14/12/2026, índice 0.2.2; as 14 máquinas no índice em 14/12/2026, índice 0.2.3, ver `docs/indice.md`.)*
 - **Avisos de segurança** em toda resposta: tirar da tomada; descarregar capacitores; bateria de lítio estufada não
   se abre. O Atlas não orienta abrir o que tem alta tensão perigosa (micro-ondas, tubo de imagem, fonte de inversor de
   carro). *(Feito: segurança 0.1.2 em 14/12/2026, ver `docs/consertar.md`.)*

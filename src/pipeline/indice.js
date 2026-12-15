@@ -7,9 +7,10 @@
 // de ranking (RRF). Todos com filtro por metadados e um tesauro de oficina.
 // O índice é DERIVADO: sai dos dados das máquinas a cada carga da página (e dos trechos privados, se a página local
 // os tiver), nunca é editado à mão. Contrato do trecho: contratos/indice.schema.json.
-const INDICE_VERSAO = "0.2.2";
+const INDICE_VERSAO = "0.2.3";
 const INDICE_DIM = 512;
-const GRUPOS_INDICE = ["Drones", "Ferramentas"];
+// desde 14/12/2026 (0.2.3) as 14 máquinas: Motores, Veículos e Barcos entraram depois da segurança 0.1.3 e 0.1.4
+const GRUPOS_INDICE = ["Drones", "Ferramentas", "Motores", "Veículos", "Barcos"];
 
 const PALAVRAS_VAZIAS = new Set(("a o os as e de do da dos das um uma uns umas em no na nos nas por para pra com se que " +
   "ao aos ou como mais menos muito seu sua seus suas ele ela eles elas isso esse essa este esta isto lhe ja mas " +

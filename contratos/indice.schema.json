@@ -8,7 +8,7 @@
   "additionalProperties": false,
   "properties": {
     "contract": { "const": "Index" },
-    "version": { "description": "Versão própria do Index (os outros contratos seguem a de comum.schema.json).", "const": "0.2.2" },
+    "version": { "description": "Versão própria do Index (os outros contratos seguem a de comum.schema.json).", "const": "0.2.3" },
     "built_from": {
       "type": "object",
       "required": ["atlas_machines", "private_chunks", "open_chunks", "vector_dim"],

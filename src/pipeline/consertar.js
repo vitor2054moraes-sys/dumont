@@ -93,11 +93,12 @@ async function identificarPorFoto(sample, foto, { relato = "", signal } = {}) {
 }
 
 // ------------------------------------------------------------------ diagnóstico e recomendação
-// os trechos que sustentam o diagnóstico: falhas e documentos da máquina e um pouco da documentação aberta
+// os trechos que sustentam o diagnóstico: falhas e documentos da máquina e um pouco da documentação aberta, que é de
+// drone (ArduPilot, PX4): o filtro por grupo deixa ela fora da furadeira, dos motores, dos veículos e da lancha
 function trechosParaConserto(m, texto) {
   if (!GRUPOS_INDICE.includes(m.grupo) || !normalizar(texto)) return [];
   const vistos = new Set(), out = [];
-  for (const [colecao, filtros, k] of [["falhas", { model: m.id }, 6], ["documentos", { model: m.id }, 3], ["documentos", { doc_type: "open_doc" }, 2]])
+  for (const [colecao, filtros, k] of [["falhas", { model: m.id }, 6], ["documentos", { model: m.id }, 3], ["documentos", { doc_type: "open_doc", category: m.grupo }, 2]])
     for (const r of buscar(texto, { colecao, filtros, k })) if (!vistos.has(r.id)) { vistos.add(r.id); out.push(r.trecho); }
   return out;
 }

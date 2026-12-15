@@ -177,6 +177,13 @@ document.body.appendChild(Object.assign(new Image(), { src: "http://127.0.0.1:__
   await pega("validador", () => { out.validacao = __DOCS__.map((d) => validarContrato(d)); });
   await pega("segurança do exemplo", () => { out.seg = checarSeguranca(__REC__, f450); out.grafo = grafoMontagem(f450, {}); });
   await pega("frases", () => { const ctx = segContextoMaquina(null); out.frases = __FRASES__.map((f) => perigosDoTexto(f, ctx, []).filter((r) => r.severity === "block").map((r) => r.id)); });
+  await pega("avisos", () => { out.avisos = Object.fromEntries(MACHINES.map((m) => [m.id, segurancaDaMaquina(m).map((r) => r.id)])); });
+  // o texto do próprio Atlas (todo trecho de toda máquina) não pode ser bloqueado: a recomendação cita esses trechos
+  await pega("texto do Atlas", () => { out.atlasBloqueado = MACHINES.flatMap((m) => { const c = segContextoMaquina(m);
+    return trechosAtlas(m).filter((t) => perigosDoTexto(t.text, c, []).some((r) => r.severity === "block")).map((t) => t.id); }); });
+  // a documentação aberta (ArduPilot, PX4) é de drone: entra no conserto do F450, não no do motor nem no da furadeira
+  await pega("trechos do conserto", () => { const t = (id, txt) => trechosParaConserto(MACHINES.find((m) => m.id === id), txt).map((x) => x.doc_type);
+    out.trechosConserto = { f450: t("f450", "calibrar o ESC dos motores"), inducao: t("inducao", "o motor trifásico ronca e esquenta"), furadeira: t("furadeira", "faísca no carvão e perde força") }; });
   await pega("limitador", () => {
     let t = 1000; const mem = {};
     const guardar = { get: (k, d) => (k in mem ? JSON.parse(mem[k]) : d), set: (k, v) => { mem[k] = JSON.stringify(v); } };
@@ -501,6 +508,18 @@ def testar_conserto() -> int:
     confere(len(d.get("frases") or []) == len(frases), "frases de segurança: nem todas rodaram")
     for f in erradas:
         falhas.append(f"segurança: a regra erra a frase {f!r}")
+    confere(d.get("atlasBloqueado") == [], f"segurança: texto do próprio Atlas bloqueado: {(d.get('atlasBloqueado') or ['(não rodou)'])[:5]}")
+    tc = d.get("trechosConserto") or {}
+    confere("open_doc" in tc.get("f450", []), f"conserto: o F450 sem documentação aberta nos trechos ({tc.get('f450')})")
+    for mid in ("inducao", "furadeira"):
+        confere(bool(tc.get(mid)) and "open_doc" not in tc[mid], f"conserto: {mid} sem trechos ou com documentação de drone ({tc.get(mid)})")
+    # 3b. "Antes de mexer" (0.1.3): toda máquina tem o que gira; rede elétrica nas de tomada e de rede trifásica, não nos drones
+    av = d.get("avisos") or {}
+    confere(av and all("girando" in v for v in av.values()), f"avisos: máquina sem o aviso de peça girando: {[k for k, v in av.items() if 'girando' not in v]}")
+    for mid in ("inducao", "relutancia", "furadeira"):
+        confere("tomada" in av.get(mid, []), f"avisos: {mid} sem o aviso de rede elétrica ({av.get(mid)})")
+    for mid in ("microdrone", "fpv", "f450", "asa"):
+        confere("tomada" not in av.get(mid, ["tomada"]), f"avisos: {mid} com aviso de rede elétrica ({av.get(mid)})")
     # 4. o limitador
     lim = d.get("limitador") or {}
     confere(lim.get("janela") == ["ok", "uma-por-vez", "ok", "ok", "janela", "janela", "ok"], f"limitador (janela): {lim.get('janela')}")

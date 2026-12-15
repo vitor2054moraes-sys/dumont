@@ -1,4 +1,4 @@
-# Índice de busca (Fase 3, versão 0.2.2)
+# Índice de busca (Fase 3, versão 0.2.3)
 
 O índice é o que a etapa de Diagnóstico vai consultar: trechos de texto com metadados, em duas coleções, e uma busca
 que roda na própria página, sem servidor e sem instalar nada.
@@ -14,9 +14,10 @@ que roda na própria página, sem servidor e sem instalar nada.
 | `falhas` | falhas de placa em geral (capacitor estufado, solda fria, MOSFET em curto, regulador quente, trilha queimada), só as que valem para as peças da placa do projeto, com as referências delas ("C5", "Q1, Q2") | `src/dados/falhas-placas.js`: resumo do próprio Atlas (MIT), a fonte lida no `source_url` |
 | `falhas` | cada incompatibilidade que o modelo acusa ao trocar uma peça pela alternativa | os avisos `W` dos modelos (`erro` ou `aviso`) |
 
-Hoje entram as máquinas dos grupos Drones e Ferramentas (`GRUPOS_INDICE`; a furadeira desde 13/12/2026): 164
-documentos e 56 falhas das máquinas (13 delas de placa, desde 14/12/2026), mais 134 trechos de documentação aberta. As peças citadas no texto de uma falha
-são achadas pelo nome da peça e ficam marcadas `components_source: "inferred"`.
+Hoje entram as 14 máquinas, dos grupos Drones, Ferramentas, Motores, Veículos e Barcos (`GRUPOS_INDICE`; a furadeira
+desde 13/12/2026, os três últimos grupos desde 14/12/2026): 424 documentos e 130 falhas das máquinas (27 delas de
+placa), mais 134 trechos de documentação aberta. As peças citadas no texto de uma falha são achadas pelo nome da peça
+e ficam marcadas `components_source: "inferred"`.
 
 Cada trecho segue `contratos/indice.schema.json`:
 
@@ -52,7 +53,7 @@ híbrido nos dois conjuntos (tabela abaixo). Os outros dois modos continuam medi
 
 ## Avaliação (`avaliacao/perguntas-drones.json`)
 
-São 58 perguntas, cada uma com o trecho que deve aparecer:
+São 84 perguntas, cada uma com o trecho que deve aparecer:
 
 - **base (25):** escritas à mão.
 - **leigo (12):** as mesmas perguntas em linguagem do dia a dia. O Ollama local sugeriu as paráfrases e cada uma foi
@@ -63,6 +64,8 @@ São 58 perguntas, cada uma com o trecho que deve aparecer:
 - **ferramenta (8):** sobre a furadeira, escritas à mão antes de medir. Mesma regra do leigo: só para medir.
 - **placa (5):** sobre as falhas de placa, escritas à mão antes de medir, com palavras de quem usa (sem copiar as do
   trecho). Mesma regra: só para medir.
+- **motores (15) e veiculos (11):** sobre os 6 motores e sobre o carro robô, a moto elétrica e a lancha, escritas à
+  mão antes de medir, do mesmo jeito da placa. Mesma regra: só para medir.
 
 **Cada pergunta filtra pelo grupo da máquina** (`filtros.category`), como a seção Consertar busca, que filtra até
 pela máquina. Decisão do adm em 13/12/2026: com a furadeira no índice e sem filtro, o capacitor, o gatilho e as
@@ -84,6 +87,47 @@ vetor deve ajudar mais quando entrarem os manuais.
 
 O teste falha se o modo padrão (`modo_padrao` no arquivo, hoje `bm25`) cair abaixo do mínimo de cada conjunto, que
 fica no arquivo, um pouco abaixo da linha de base.
+
+## As 14 máquinas (0.2.3, 14/12/2026)
+
+Entraram os grupos Motores (os 6 motores), Veículos (carro robô e moto elétrica) e Barcos (lancha), depois de a
+checagem de segurança cobrir o que eles trazem (0.1.3: rede trifásica, máquina energizada, BMS, motor série em vazio;
+0.1.4: "queimado" não é queimar; ver `docs/consertar.md`). O índice dobrou (354 → 688 trechos), e as falhas de placa
+passaram a valer também para as placas do motor DC, do carro, da lancha e da moto (13 → 27 trechos). Com isso, a
+seção Consertar busca trechos para as 14 máquinas. A documentação aberta (ArduPilot, PX4) é de drone: no conserto,
+ela agora só entra para o grupo Drones (antes ia também para a furadeira).
+
+Os conjuntos novos foram escritos antes de medir, com o trecho esperado lido antes e sem copiar as frases dele, e são
+só para medir: motores (15) e veiculos (11: carro, moto e lancha).
+
+Medição (recall@5 / MRR, modo bm25):
+
+| Conjunto | 0.2.2 | 0.2.3 |
+|---|---|---|
+| base | 1,000 / 0,960 | 1,000 / 0,953 |
+| leigo | 0,875 / 0,833 | igual |
+| aberto | 0,427 / 0,458 | 0,427 / 0,521 |
+| ferramenta | 0,875 / 0,792 | igual |
+| placa | 1,000 / 1,000 | igual |
+| motores | (não existia) | 0,800 / 0,594 |
+| veiculos | (não existia) | 0,909 / 0,795 |
+
+Nos conjuntos antigos só mudaram as estatísticas globais do BM25 (N, df, comprimento médio). A base q22 (receptor
+ExpressLRS) caiu do 2º para o 3º lugar, e a aberto a01 (ordem dos motores no ArduPilot) subiu do 2º para o 1º.
+
+As 4 perguntas novas sem acerto no top-5 mostram até onde a busca por palavra chega. Ficam assim, sem ajuste, porque
+esses conjuntos são só para medir:
+
+- m01: "trava em alguns pontos da volta" × "falha em certas posições" (escova gasta);
+- m04: "roncando" e "esquentando" × "ronca" e "aquece" (falta de fase). O radical leve só tira o plural, e a
+  furadeira f07 erra pelo mesmo motivo ("roncando" × "ronco");
+- m10: "esquentar demais… ficou mais fraco" × "ímã desmagnetizado por temperatura alta";
+- v05: "desliga quando pego uma ladeira… o indicador diz que a bateria está cheia" × "cortam… na subida, mesmo com o
+  painel mostrando carga".
+
+Nos modos vetor e híbrido (que não são o padrão), motores fica bem abaixo do bm25 (vetor 0,400 / 0,311; híbrido
+0,533 / 0,336), e a placa caiu no híbrido (0,800 / 0,700 → 0,600 / 0,600). Os números completos ficam no arquivo de
+perguntas.
 
 ## Falhas de placa (0.2.2, 14/12/2026)
 

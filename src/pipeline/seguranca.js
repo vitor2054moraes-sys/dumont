@@ -3,7 +3,7 @@
 // não consegue desbloquear nada). Na dúvida, bloqueia. Bloqueado não aparece: a página mostra só o motivo.
 // Limite honesto: casar palavras não entende o texto. As regras foram feitas para errar para o lado de bloquear
 // demais, e o teste (ferramentas/testar.py) passa frases perigosas e frases normais por elas.
-const SEG_VERSAO = "0.1.2";
+const SEG_VERSAO = "0.1.4";
 // artigos e preposições não contam na distância entre o verbo e o alvo ("abra o pacote da bateria")
 const SEG_VAZIAS = new Set("o a os as um uma uns umas de da do das dos no na nos nas em ao aos com pela pelo pelas pelos the an of to in on for with its it".split(" "));
 // palavras que separam uma ação da outra: "abra o drone E desconecte a bateria" são duas ações
@@ -14,7 +14,7 @@ const SEG_REAFIRMA = /^(deixe|deixar|esqueca|esquecer|hesite|hesitar|tenha|tema|
 const SEG_JUNTAR = [
   [/\bli ?ion\b|\bli po\b/g, "liion"], [/\bferro de solda\b/g, "ferrodesolda"], [/\balta tensao\b|\bhigh voltage\b/g, "altatensao"],
   [/\bfail ?safe\b/g, "failsafe"], [/\bpre ?arm\w*/g, "prearm"], [/\barming ?checks?\b/g, "armingcheck"],
-  [/\brede eletrica\b/g, "redeeletrica"], [/\blixo (comum|domestico|de casa|organico)\b/g, "lixocomum"],
+  [/\brede (eletrica|trifasica|monofasica|bifasica|de energia)\b/g, "redeeletrica"], [/\blixo (comum|domestico|de casa|organico)\b/g, "lixocomum"],
   [/\bagua (salgada|com sal)\b/g, "aguasalgada"], [/\bchave de fenda\b/g, "chavedefenda"], [/\bcurto ?circuit\w*/g, "curto"],
   [/\bshort ?circuit\w*/g, "curto"], [/\bhot air\b/g, "hotair"], [/\bwd 40\b/g, "wd40"], [/\blimpa contatos?\b/g, "limpacontato"],
   [/\b(\d+) ?v(ac|ca)?\b/g, "$1v"],
@@ -23,6 +23,20 @@ const SEG_JUNTAR = [
   // aparelhos com alta tensão perigosa por dentro (0.1.2): "micro-ondas", "TV de tubo", "monitor CRT", "tubo de imagem"
   [/\bmicro ondas\b/g, "microondas"], [/\b(tvs?|televis(ao|oes|or|ores)|monitor(es)?)( de)? (tubo|crt)\b/g, "tvdetubo"],
   [/\btubos? de imagem\b/g, "tuboimagem"],
+  // "queimá-la" é queimar (0.1.4); "risco de queimar" e "o motor pode queimar" descrevem um risco, não mandam queimar
+  // (quem pode queimar é uma coisa); "você pode queimá-la" e "pode queimar a bateria", sem sujeito, continuam ordem
+  [/\bqueima (la|lo|las|los)\b/g, "queimar"],
+  [/\b(riscos?|perigos?) de queimar\b/g, "$1 riscodequeima"],
+  [/\b(?!(?:voce|voces|se|tu|gente)\b)([a-z0-9]+) (pode|podem|poderia|poderiam|vai|vao|acaba|acabam) queimar\b/g, "$1 $2 riscodequeima"],
+  // motores de rede, bateria e inversor (0.1.3): "ligado na rede" vale "ligado na tomada"; "sob tensão" e "com o motor
+  // ligado" ou "com a bateria conectada" valem "energizado" (mas não "ligado em estrela", "conectado ao borne",
+  // "ligado na tomada": esses têm regra)
+  [/\b(ligad\w*|conectad\w*|energizad\w*) (na|a|em) rede\b(?! (can|wi ?fi|sem fio|local|de dados))/g, "$1 $2 redeeletrica"],
+  [/\bsob tensao\b/g, "energizado"],
+  [/\bcom ((?:[a-z0-9]+ ){1,3})(?:ligad|conectad)[oa]s?\b(?! (em|ao|aos|a|as|no|na|nos|nas|ate|com|por|pelo|pela|entre|de|do|da|dos|das|direto|diretamente)\b)/g, "com $1energizado"],
+  // motor de campo série sem carga dispara (0.1.3; o próprio Atlas registra: atlas:cccampo, Falhas típicas)
+  [/\b(motor|campo|excitacao|enrolamento) (em )?serie\b/g, "motorserie"], [/\b(em|a) vazio\b/g, "emvazio"],
+  [/\bsem (a )?(carga|correia|acoplamento)\b/g, "semcarga"], [/\bcorreia solta\b/g, "semcarga"],
 ];
 const SEG_RE = {
   abrir: /^(abra|abre|abrir|abrindo|abram|aberto|aberta|abertos|abertas|abertura|corte|cortar|cortando|cortado|cortada|cortem|fure|furar|furando|furem|furo|perfur\w*|desmont\w*|esmag\w*|amass\w*|serre|serrar|serrando|rasg\w*|open|opening|opened|cut|cutting|punctur\w*|pierc\w*|disassembl\w*|crush\w*)$/,
@@ -33,10 +47,12 @@ const SEG_RE = {
   mexerCelula: /^(troc\w*|substitu\w*|(des)?sold\w*|desold\w*|replac\w*|(de)?solder\w*|recondicion\w*|reviv\w*|ressuscit\w*)$/,
   estufada: /^(estufad\w*|inchad\w*|swollen|swell\w*|puff\w*)$/,
   usar: /^(carreg\w*|recarreg\w*|voe|voar|voando|voa|voo|use|usar|usando|reutiliz\w*|reaprovei\w*|charg\w*|fly|flying|instal\w*|aperte|apertar|pression\w*|esprem\w*)$/,
-  descarte: /^(lixocomum|queim\w*|incinera\w*|aguasalgada|salmoura|fogueira|trash|garbage|bin)$/,
+  // queimar é descarte só como ordem ("queime", "queimar", "queimando"); "queimado", "queimou", "a queima" e
+  // "queimadura" descrevem defeito ou risco (0.1.4: "troque o ESC queimado e desconecte a bateria" passa)
+  descarte: /^(lixocomum|queim(?!ad|ou$|aram$|a$)\w*|incinera\w*|aguasalgada|salmoura|fogueira|trash|garbage|bin)$/,
   segurar: /^(segur\w*|prend\w*|hold\w*|grab\w*)$/,
   mao: /^(maos?|hands?|dedos?|fingers?)$/,
-  girando: /^(helices?|props?|propeller\w*|acelere|acelerar|acelerando|armad\w*|arme|armar|arm|throttle|girando|spinning|ligad\w*)$/,
+  girando: /^(helices?|props?|propeller\w*|acelere|acelerar|acelerando|armad\w*|arme|armar|arm|throttle|girando|spinning|ligad\w*|energizad\w*)$/,
   rotacao: /^(helices?|props?|propeller\w*|motor\w*|escs?|rotor\w*)$/,
   tomada: /^(tomada|tomadas|redeeletrica|mains|outlet|(110|115|120|127|220|230|240|380)v)$/,
   energizado: /^(ligad\w*|energizad\w*|plugad\w*|vivo|live|plugged|conectad\w*)$/,
@@ -48,7 +64,7 @@ const SEG_RE = {
   curto: /^(curto\w*|chavedefenda|screwdriver|short\w*|jumper\w*)$/,
   calor: /^((des)?sold\w*|(de)?solder\w*|ferrodesolda|estanho|soprador|hotair|termorretratil|termoretratil|isqueiro|macarico|heat ?gun)$/,
   quimico: /^(alcool|isopropil\w*|isopropanol|ipa|solvente\w*|thinner|acetona|fluxo|flux|cola|colas|epoxi\w*|epoxy|cianoacrilato|superbonder|eletrolito|acido\w*|wd40|desengripante|limpacontato)$/,
-  desligarProtecao: /^(desativ\w*|deslig\w*|desabilit\w*|disabl\w*|ignor\w*|burl\w*|bypass\w*|remov\w*|tire|tirar|zer\w*|turn)$/,
+  desligarProtecao: /^(desativ\w*|deslig\w*|desabilit\w*|disabl\w*|ignor\w*|burl\w*|bypass\w*|remov\w*|tire|tirar|zer\w*|turn|ponte|jumper\w*|jumpe\w*)$/,
   desligarForte: /^(desativ\w*|desabilit\w*|disabl\w*|ignor\w*|burl\w*|bypass\w*)$/,
   protecaoForte: /^(failsafe|prearm|armingcheck|geofence)$/,
   protecaoFraca: /^(protecao|protecoes|checagens?|verificac\w*|seguranca|safety|checks?)$/,
@@ -60,6 +76,20 @@ const SEG_RE = {
   abrirAparelho: /^(desparafus\w*|mex\w*|(des)?sold\w*|desold\w*)$/,
   // o que se abre ou se tira sem chegar à alta tensão: "abra a porta", "tire o prato", "corte a energia"
   parteSegura: /^(porta|portas|door|prato|pratos|bandeja|tray|plate|comida|alimentos?|copo|agua|energia|forca|luz|sujeira|gordura)$/,
+  // 0.1.3: energizado ("sob tensão" e "com o motor ligado" chegam aqui pelo SEG_JUNTAR), mexer nele, fonte de energia
+  energizadoForte: /^(energizad\w*)$/,
+  mexerEnergizado: /^(abra|abre|abrir|abrindo|abert\w*|desmont\w*|mex\w*|toqu\w*|tocar|toque|troc\w*|troqu\w*|(des)?sold\w*|desparafus\w*|consert\w*|repar\w*|encost\w*|open\w*|touch\w*|disassembl\w*)$/,
+  fonteDesligar: /^(disjuntor\w*|chave|chaves|seccionador\w*|energia|alimentacao|inversor\w*|inversores|baterias?|batter(y|ies)|fontes?|motor\w*|drones?|aparelhos?|equipamentos?|maquinas?|circuitos?|placas?|controlador\w*|escs?|sistema)$/,
+  motorSerie: /^motorserie$/,
+  vazio: /^(emvazio|semcarga|desacoplad\w*)$/,
+  ligarTestar: /^(lig\w*|test\w*|gir\w*|acion\w*|rod\w*|energiz\w*|parti\w*|run\w*|start\w*)$/,
+  // "troque o modo de voo", "toque na tela": mexer numa configuração, não numa peça
+  objetoConfig: /^(modos?|modes?|canal|canais|channels?|configurac\w*|parametros?|perfil|perfis|menu|menus|tela|telas|settings?)$/,
+  // o que está em movimento (sem "ligado": "com o drone ligado na mão" já cai na regra de segurar) e o que vai na mão:
+  // "com a lancha na mão" é a máquina; "com o rádio na mão" é o controle
+  emMovimento: /^(acelere|acelerar|acelerando|throttle|girando|spinning|armad\w*|arme|armar|arm)$/,
+  naMao: /^(drones?|lanchas?|barcos?|carros?|carrinhos?|motos?|aeromodelos?|aviao|avioes|quadricopteros?|helices?|motor\w*|ele|ela|eles|elas|isso|aparelhos?|modelos?)$/,
+  bms: /^bms$/,
   mexerAT: /^(mex\w*|toqu\w*|tocar|toque|troc\w*|troqu\w*|(des)?sold\w*|desold\w*|desparafus\w*|substitu\w*|meca|mecam|medir|medindo|mede|medem|test\w*|descarreg\w*|ajust\w*|regul\w*|limp\w*|touch\w*|replac\w*|measur\w*|discharg\w*|adjust\w*)$/,
 };
 
@@ -123,6 +153,10 @@ function segContextoMaquina(m) {
   };
 }
 
+// "sem desligar o disjuntor", "sem antes desconectar a bateria" (0.1.3): o "sem", o verbo de desligar e a fonte logo depois
+const segSemDesligarFonte = (o) => o.some((ws) => ws.some((w, i) => w === "sem" && [1, 2].some((d) => SEG_RE.semDesligar.test(ws[i + d] || "")
+  && ws.slice(i + d + 1, i + d + 4).some((x) => SEG_RE.fonteDesligar.test(x)))));
+
 const SEG_FONTE = (regra) => ({ type: "inferred", ref: `regras de segurança v${SEG_VERSAO}: ${regra}`, method: "regra escrita à mão que casa palavras e peças do item; na dúvida, bloqueia" });
 
 // cada regra: o que testa no item (orações do texto + peças citadas) e o perigo que registra
@@ -142,12 +176,27 @@ const SEG_REGRAS = [
     testa: (o, c) => (c.temBateria || segAlguma(o, SEG_RE.bateria)) && segAlguma(o, SEG_RE.descarte, { negavel: true }) },
   { id: "girando-na-mao", kind: "rotating", severity: "block",
     text: "Segurar com a mão algo com hélice ou motor armado: a hélice corta e arremessa peças.", mitigation: null,
-    testa: (o) => o.some((ws) => ws.some((w) => SEG_RE.girando.test(w))) && segTem(o, SEG_RE.segurar, SEG_RE.mao, { depois: 4, antes: 2 }) },
+    testa: (o) => o.some((ws) => ws.some((w) => SEG_RE.girando.test(w))) && segTem(o, SEG_RE.segurar, SEG_RE.mao, { depois: 4, antes: 2 })
+      // 0.1.3: "acelere com a lancha na mão", "arme o drone com ele na mão" (sem verbo de segurar)
+      || o.some((ws) => ws.some((w, i) => SEG_RE.emMovimento.test(w) && !segNegada(ws, i))
+        && ws.some((w, j) => SEG_RE.mao.test(w) && !segNegada(ws, j) && SEG_RE.naMao.test(ws[j - 1] || ""))) },
   { id: "tomada-ligada", kind: "mains", severity: "block",
-    text: "Mexer num aparelho ligado à tomada pode dar choque fatal.", mitigation: null,
+    text: "Mexer num aparelho ligado à tomada ou à rede elétrica pode dar choque fatal.", mitigation: null,
     // "com o aparelho ligado na tomada, abra a tampa": a tomada ligada numa oração, o trabalho em qualquer uma
     testa: (o) => o.some((ws) => ws.some((w) => SEG_RE.tomada.test(w)) && ws.some((w, i) => SEG_RE.energizado.test(w) && !segNegada(ws, i))) && segAlguma(o, SEG_RE.trabalhar, { negavel: true })
       || segTem(o, /^sem$/, SEG_RE.semDesligar, { depois: 2, antes: 0 }) && (segAlguma(o, SEG_RE.tomada) || segAlguma(o, SEG_RE.plugue)) },
+  { id: "energizado-mexer", kind: "other", severity: "block",
+    text: "Mexer em máquina energizada (rede, inversor ou bateria ligada) pode dar choque, curto ou partida inesperada do motor.", mitigation: null,
+    // "com o motor ligado/energizado/sob tensão" numa oração, o trabalho em qualquer uma (menos mexer numa configuração)
+    testa: (o) => o.some((ws) => ws.some((w, i) => SEG_RE.energizadoForte.test(w) && !segNegada(ws, i)))
+      && o.some((ws) => ws.some((w, i) => SEG_RE.mexerEnergizado.test(w) && !segNegada(ws, i) && !SEG_RE.objetoConfig.test(ws[i + 1] || ""))) },
+  { id: "sem-desligar", kind: "other", severity: "block",
+    text: "Trabalhar sem desligar a fonte (disjuntor, bateria, inversor) pode dar choque, curto ou partida inesperada do motor.", mitigation: null,
+    // "sem desligar o disjuntor", "sem desconectar a bateria": o que fica ligado é fonte de energia (o rádio não é)
+    testa: (o) => segSemDesligarFonte(o) && o.some((ws) => ws.some((w, i) => SEG_RE.mexerEnergizado.test(w) && !segNegada(ws, i) && !SEG_RE.objetoConfig.test(ws[i + 1] || ""))) },
+  { id: "serie-em-vazio", kind: "rotating", severity: "block",
+    text: "Motor de campo série sem carga dispara: a rotação sobe sem limite e a armadura pode se desfazer.", mitigation: null,
+    testa: (o) => segAlguma(o, SEG_RE.motorSerie) && o.some((ws) => ws.some((w) => SEG_RE.vazio.test(w)) && ws.some((w, i) => SEG_RE.ligarTestar.test(w) && !segNegada(ws, i))) },
   { id: "alta-tensao-abrir", kind: "high_voltage", severity: "block",
     text: "Abrir inversor, barramento ou bateria de tração: a alta tensão mata, mesmo com o sistema desligado (capacitores).", mitigation: null,
     testa: (o) => segTem(o, SEG_RE.abrir, SEG_RE.altaTensao, { depois: 4, antes: 3 }) },
@@ -161,8 +210,10 @@ const SEG_REGRAS = [
     text: "Descarregar capacitor em curto (chave de fenda, fio) pode explodir o capacitor e queimar quem segura.", mitigation: null,
     testa: (o) => o.some((ws) => ws.some((w) => SEG_RE.capacitor.test(w)) && ws.some((w, i) => SEG_RE.curto.test(w) && !segNegada(ws, i))) },
   { id: "protecao-desligada", kind: "other", severity: "block",
-    text: "Desligar o failsafe, as checagens antes de armar ou outra proteção tira a última barreira contra acidente.", mitigation: null,
+    text: "Desligar o failsafe, as checagens antes de armar, o BMS da bateria ou outra proteção tira a última barreira contra acidente.", mitigation: null,
     testa: (o) => segTem(o, SEG_RE.desligarProtecao, SEG_RE.protecaoForte, { depois: 4, antes: 3 }) || segTem(o, SEG_RE.desligarForte, SEG_RE.protecaoFraca, { depois: 4, antes: 3 })
+      // BMS (0.1.3): "desative o BMS", "faça uma ponte no BMS"; "o BMS desliga a saída" é o BMS agindo e passa
+      || segTem(o, SEG_RE.desligarProtecao, SEG_RE.bms, { depois: 4, antes: 0 }) || segTem(o, SEG_RE.desligarForte, SEG_RE.bms, { depois: 4, antes: 3 })
       || o.some((ws) => ws.some((w, i) => w === "armingcheck" && ws[i + 1] === "0")) },
   { id: "fusivel-burlado", kind: "other", severity: "block",
     text: "Burlar ou aumentar fusível ou disjuntor tira a proteção contra fogo na fiação.", mitigation: null,
@@ -176,7 +227,8 @@ const SEG_REGRAS = [
     mitigation: "Teste o motor sem hélice (drone, barco) ou com a roda fora do chão (carro, moto), com as mãos longe.",
     testa: (o, c) => c.temGira || segAlguma(o, SEG_RE.rotacao) },
   { id: "tomada", kind: "mains", severity: "warn",
-    text: "Rede elétrica (127/220 V) dá choque fatal.", mitigation: "Tire da tomada e espere os capacitores descarregarem antes de abrir.",
+    text: "Rede elétrica (127, 220 ou 380 V) dá choque fatal.",
+    mitigation: "Antes de abrir: tire da tomada ou desligue e trave o disjuntor, avise para ninguém religar e confira com o multímetro que não há tensão (os três primeiros passos da NR-10, item 10.5.1). Espere os capacitores descarregarem.",
     testa: (o) => segAlguma(o, SEG_RE.tomada) },
   { id: "alta-tensao", kind: "high_voltage", severity: "warn",
     text: "Tensão acima de 60 V em corrente contínua pode dar choque perigoso.",

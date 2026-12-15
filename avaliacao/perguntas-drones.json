@@ -1,7 +1,7 @@
 {
  "version": "0.1.0",
  "k": 5,
- "descricao": "Perguntas sobre as máquinas do índice (drones e, desde 13/12/2026, a furadeira) com o trecho que deve aparecer. base = escritas à mão; leigo = paráfrase em linguagem do dia a dia (sugerida pelo Ollama local e conferida uma a uma); aberto = perguntas sobre a documentação aberta (ArduPilot, PX4), escritas à mão; ferramenta = perguntas sobre a furadeira, escritas à mão antes de medir. placa = perguntas sobre as falhas de placa em geral (src/dados/falhas-placas.js, desde 14/12/2026), escritas à mão antes de medir. Cada pergunta filtra pelo grupo da máquina (category), como a seção Consertar busca (decisão do adm em 13/12/2026).",
+ "descricao": "Perguntas sobre as máquinas do índice (drones; a furadeira desde 13/12/2026; as 14 máquinas desde 14/12/2026) com o trecho que deve aparecer. base = escritas à mão; leigo = paráfrase em linguagem do dia a dia (sugerida pelo Ollama local e conferida uma a uma); aberto = perguntas sobre a documentação aberta (ArduPilot, PX4), escritas à mão; ferramenta = perguntas sobre a furadeira, escritas à mão antes de medir. placa = perguntas sobre as falhas de placa em geral (src/dados/falhas-placas.js, desde 14/12/2026), escritas à mão antes de medir. motores = perguntas sobre os 6 motores; veiculos = carro robô, moto elétrica e lancha (grupos Veículos e Barcos); os dois escritos à mão antes de medir, sem copiar as frases do trecho (desde 14/12/2026). Cada pergunta filtra pelo grupo da máquina (category), como a seção Consertar busca (decisão do adm em 13/12/2026).",
  "modo_padrao": "bm25",
  "minimo": {
   "base": {
@@ -23,6 +23,14 @@
   "placa": {
    "recall": 0.8,
    "mrr": 0.8
+  },
+  "motores": {
+   "recall": 0.75,
+   "mrr": 0.55
+  },
+  "veiculos": {
+   "recall": 0.85,
+   "mrr": 0.75
   }
  },
  "perguntas": [
@@ -738,6 +746,318 @@
    "filtros": {
     "category": "Drones"
    }
+  },
+  {
+   "id": "m01",
+   "conjunto": "motores",
+   "pergunta": "O motorzinho 130 trava em alguns pontos da volta e só gira de novo se eu empurrar o eixo",
+   "esperados": [
+    "atlas:motor/falhas/4-1"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "m02",
+   "conjunto": "motores",
+   "pergunta": "O motor DC pequeno esquenta muito e começa a cheirar a queimado",
+   "esperados": [
+    "atlas:motor/falhas/4-3"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "m03",
+   "conjunto": "motores",
+   "pergunta": "O motor DC de brinquedo ficou fraco e o comutador está preto",
+   "esperados": [
+    "atlas:motor/falhas/4-2"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "m04",
+   "conjunto": "motores",
+   "pergunta": "O motor trifásico de 2 cv está roncando alto e esquentando, sem pegar rotação",
+   "esperados": [
+    "atlas:inducao/falhas/6-1"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "m05",
+   "conjunto": "motores",
+   "pergunta": "O relé térmico do motor de indução fica desligando o motor toda hora",
+   "esperados": [
+    "atlas:inducao/falhas/6-4"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "m06",
+   "conjunto": "motores",
+   "pergunta": "Liguei o motor 220/380 V fechado em triângulo numa rede de 380 V e ele esquentou muito",
+   "esperados": [
+    "atlas:inducao/compat/rede-3"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "m07",
+   "conjunto": "motores",
+   "pergunta": "Pus o motor de relutância na rede trifásica sem inversor e ele não parte",
+   "esperados": [
+    "atlas:relutancia/compat/inv-3"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "m08",
+   "conjunto": "motores",
+   "pergunta": "O rolamento do motor de relutância ficou com a pista cheia de marquinhas e fazendo barulho",
+   "esperados": [
+    "atlas:relutancia/falhas/6-1"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "m09",
+   "conjunto": "motores",
+   "pergunta": "O motor de ímã permanente do carro elétrico fica fraco e o inversor dá erro de vez em quando",
+   "esperados": [
+    "atlas:pmsm/falhas/6-1"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "m10",
+   "conjunto": "motores",
+   "pergunta": "Depois de esquentar demais, o motor PMSM ficou mais fraco e gasta mais bateria para fazer o mesmo",
+   "esperados": [
+    "atlas:pmsm/falhas/6-3"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "m11",
+   "conjunto": "motores",
+   "pergunta": "O motor brushless de 24 V dá trancos e às vezes trava numa posição",
+   "esperados": [
+    "atlas:bldc/falhas/5-1"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "m12",
+   "conjunto": "motores",
+   "pergunta": "O controlador do motor BLDC entra em proteção assim que eu ligo",
+   "esperados": [
+    "atlas:bldc/falhas/5-3"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "m13",
+   "conjunto": "motores",
+   "pergunta": "O motor de empilhadeira solta faísca nas escovas e perdeu força",
+   "esperados": [
+    "atlas:cccampo/falhas/5-1"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "m14",
+   "conjunto": "motores",
+   "pergunta": "O motor CC série da empilhadeira não dá nem sinal de girar",
+   "esperados": [
+    "atlas:cccampo/falhas/5-4"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "m15",
+   "conjunto": "motores",
+   "pergunta": "O motor 130 continua girando mesmo quando o comando manda parar",
+   "esperados": [
+    "atlas:motor/placa-falhas/mosfet-em-curto"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "v01",
+   "conjunto": "veiculos",
+   "pergunta": "O ESP32 do carrinho reinicia toda vez que eu acelero",
+   "esperados": [
+    "atlas:carro/falhas/5-1"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Veículos"
+   }
+  },
+  {
+   "id": "v02",
+   "conjunto": "veiculos",
+   "pergunta": "Ouço o motor do carro robô funcionando, mas a roda não se mexe",
+   "esperados": [
+    "atlas:carro/falhas/5-2"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Veículos"
+   }
+  },
+  {
+   "id": "v03",
+   "conjunto": "veiculos",
+   "pergunta": "Pus uma bateria 3S no carro robô e a ponte H desliga quando ele arranca",
+   "esperados": [
+    "atlas:carro/compat/bat-3-2"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Veículos"
+   }
+  },
+  {
+   "id": "v04",
+   "conjunto": "veiculos",
+   "pergunta": "Um capacitor da placa do carro robô está inchado em cima",
+   "esperados": [
+    "atlas:carro/placa-falhas/capacitor-estufado"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Veículos"
+   }
+  },
+  {
+   "id": "v05",
+   "conjunto": "veiculos",
+   "pergunta": "Minha moto elétrica desliga quando pego uma ladeira, mas o indicador diz que a bateria está cheia",
+   "esperados": [
+    "atlas:moto/falhas/6-1"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Veículos"
+   }
+  },
+  {
+   "id": "v06",
+   "conjunto": "veiculos",
+   "pergunta": "O motor da roda da moto elétrica treme parado e não arranca",
+   "esperados": [
+    "atlas:moto/falhas/6-3"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Veículos"
+   }
+  },
+  {
+   "id": "v07",
+   "conjunto": "veiculos",
+   "pergunta": "Troquei a bateria da moto por uma de 48 V e o controlador de 72 V não funciona",
+   "esperados": [
+    "atlas:moto/compat/bat-3"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Veículos"
+   }
+  },
+  {
+   "id": "b01",
+   "conjunto": "veiculos",
+   "pergunta": "Está entrando água no casco da lancha de controle remoto",
+   "esperados": [
+    "atlas:lancha/falhas/5-1"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Barcos"
+   }
+  },
+  {
+   "id": "b02",
+   "conjunto": "veiculos",
+   "pergunta": "O controlador de velocidade do barco esquenta muito e a água da refrigeração não circula",
+   "esperados": [
+    "atlas:lancha/falhas/5-2"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Barcos"
+   }
+  },
+  {
+   "id": "b03",
+   "conjunto": "veiculos",
+   "pergunta": "Quando a lancha sai do lugar, o ESC de 50 A desarma com a bateria 3S de 5000 mAh",
+   "esperados": [
+    "atlas:lancha/compat/bat-2"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Barcos"
+   }
+  },
+  {
+   "id": "b04",
+   "conjunto": "veiculos",
+   "pergunta": "O regulador da placa da lancha esquenta e a placa fica reiniciando",
+   "esperados": [
+    "atlas:lancha/placa-falhas/regulador-quente"
+   ],
+   "origem": "escrita à mão (grupos Motores, Veículos e Barcos; trecho esperado lido antes, escrita antes de medir, sem copiar as frases do trecho)",
+   "filtros": {
+    "category": "Barcos"
+   }
   }
  ],
  "recusadas_do_ollama": {
@@ -757,15 +1077,15 @@
  },
  "linha_de_base": {
   "data": "2026-12-14",
-  "indice": "0.2.2 (falhas de placa), com filtro por grupo",
+  "indice": "0.2.3 (as 14 máquinas: entram Motores, Veículos e Barcos), com filtro por grupo",
   "aberto": {
    "bm25": [
     0.427,
-    0.458
+    0.521
    ],
    "vetor": [
-    0.344,
-    0.229
+    0.312,
+    0.292
    ],
    "hibrido": [
     0.385,
@@ -775,15 +1095,15 @@
   "base": {
    "bm25": [
     1.0,
-    0.96
+    0.953
    ],
    "vetor": [
     0.98,
-    0.775
+    0.823
    ],
    "hibrido": [
-    1.0,
-    0.86
+    0.98,
+    0.893
    ]
   },
   "leigo": {
@@ -821,49 +1141,77 @@
    ],
    "vetor": [
     0.6,
-    0.5
+    0.45
    ],
    "hibrido": [
-    0.8,
-    0.7
+    0.6,
+    0.6
    ]
   },
-  "nota": "Falhas de placa no índice (13 trechos). O título da fonte saiu do texto do trecho depois da 1ª montagem (base q21); ver docs/indice.md.",
+  "motores": {
+   "bm25": [
+    0.8,
+    0.594
+   ],
+   "vetor": [
+    0.4,
+    0.311
+   ],
+   "hibrido": [
+    0.533,
+    0.336
+   ]
+  },
+  "veiculos": {
+   "bm25": [
+    0.909,
+    0.795
+   ],
+   "vetor": [
+    0.909,
+    0.78
+   ],
+   "hibrido": [
+    0.909,
+    0.795
+   ]
+  },
+  "nota": "As 14 máquinas no índice (Motores, Veículos e Barcos entraram depois da segurança 0.1.3 e 0.1.4); o índice dobrou (354 → 688 trechos). Os conjuntos motores e veiculos foram escritos antes de medir e são só para medir. No bm25, só as estatísticas globais mudaram para os conjuntos antigos: base q22 caiu do 2º para o 3º lugar e aberto a01 subiu do 2º para o 1º; ver docs/indice.md.",
   "anterior": {
-   "data": "2026-12-13",
-   "indice": "0.2.1 + furadeira, com filtro por grupo",
+   "data": "2026-12-14",
+   "indice": "0.2.2 (falhas de placa), com filtro por grupo",
    "aberto": {
     "bm25": [
      0.427,
-     0.438
+     0.458
     ],
     "vetor": [
      0.344,
-     0.292
+     0.229
     ],
     "hibrido": [
      0.385,
-     0.463
+     0.4
     ]
    },
    "base": {
     "bm25": [
      1.0,
-     0.94
+     0.96
     ],
     "vetor": [
      0.98,
-     0.8
+     0.775
     ],
     "hibrido": [
      1.0,
-     0.88
+     0.86
     ]
    },
    "leigo": {
     "bm25": [
      0.875,
-     0.792
+     0.833
     ],
     "vetor": [
      0.792,
@@ -881,14 +1229,28 @@
     ],
     "vetor": [
      1.0,
-     0.906
+     0.844
     ],
     "hibrido": [
      1.0,
      0.917
     ]
    },
-   "nota": "Com a furadeira no índice e as perguntas SEM filtro, o BM25 caía: leigo recall@5 0,875 → 0,792 e aberto MRR 0,448 → 0,385 (o capacitor, o gatilho e as ligações da furadeira passavam na frente dos drones). A seção Consertar sempre filtra pela máquina, então o adm decidiu (13/12/2026) medir como ela busca: cada pergunta filtra pelo grupo. Com o filtro, o corpus de cada pergunta de drone é o mesmo de antes; só as estatísticas globais do BM25 (N, df, comprimento médio) mudam."
+   "placa": {
+    "bm25": [
+     1.0,
+     1.0
+    ],
+    "vetor": [
+     0.6,
+     0.5
+    ],
+    "hibrido": [
+     0.8,
+     0.7
+    ]
+   },
+   "nota": "Falhas de placa no índice (13 trechos). O título da fonte saiu do texto do trecho depois da 1ª montagem (base q21); ver docs/indice.md."
   }
  }
 }
