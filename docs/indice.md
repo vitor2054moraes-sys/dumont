@@ -76,6 +76,9 @@ São 134 perguntas, cada uma com o trecho que deve aparecer:
 - **motores (15) e veiculos (11):** sobre os 6 motores e sobre o carro robô, a moto elétrica e a lancha, escritas à
   mão antes de medir, do mesmo jeito da placa. Mesma regra: só para medir.
 
+- **conserto (20 relatos, em `avaliacao/conserto.json`):** mede o que a seção Consertar manda ao Claude (recall e
+  precisão dos trechos). Só para medir; ver `docs/consertar.md`.
+
 **Cada pergunta filtra pelo grupo da máquina** (`filtros.category`), como a seção Consertar busca, que filtra até
 pela máquina. Decisão do adm em 13/12/2026: com a furadeira no índice e sem filtro, o capacitor, o gatilho e as
 ligações dela passavam na frente dos drones (leigo recall@5 0,875 → 0,792; aberto MRR 0,448 → 0,385). Com o filtro,

@@ -56,6 +56,40 @@ correções acima, cada uma com um teste que falha sem ela. Ficaram abertos, com
 - não há corte de relevância: entra qualquer trecho com pontuação acima de zero, e o nome da máquina conta como
   palavra de todo trecho dela. Num relato que só cita a máquina ("meu F450"), todos os trechos dela passam.
 
+### O que chega ao Claude: o conjunto `conserto` (15/12/2026)
+
+`avaliacao/conserto.json` tem 20 relatos escritos à mão, pedidos pelo adm ("crie o conjunto conserto e depois o
+corte"). São 17 com sintoma, pelo menos um de cada máquina, e 3 vagos, que só citam a máquina. Em cada um, os trechos
+que servem para o diagnóstico foram marcados antes de medir: a falha, o resumo de Falhas típicas, a peça envolvida e o
+passo ou a nota que ajuda a conferir. **É só para medir.** O `testar.py` (completo e `--so-indice`) roda
+`trechosParaConserto` em cada relato, como a página faz, e mede:
+
+- **recall:** dos trechos relevantes, quantos foram;
+- **precisão:** dos trechos que foram, quantos são relevantes;
+- quantos trechos foram, por relato.
+
+O resultado de cada relato fica em `.tmp/conserto.json`.
+
+Linha de base (índice 0.2.3): recall 0,565, precisão 0,246, 9,2 trechos por relato. Os 3 vagos mandam 9 trechos cada.
+Ou seja: perto de 3 em cada 4 trechos que o Claude recebe não têm a ver com o relato.
+
+**Corte pelo nome da máquina: medido e não adotado.** A proposta: no conserto, as palavras do nome da máquina deixam de
+contar, menos as que também são nome de peça (como "asa" no drone de asa fixa). O filtro já é pela máquina, e o nome
+entra em todo trecho dela. A regra de adoção, fixada antes de medir: o recall não pode cair e a precisão tem de subir.
+
+| Medida | antes | com o corte |
+|---|---|---|
+| recall (17 relatos) | 0,565 | 0,553 |
+| precisão | 0,246 | 0,321 |
+| trechos por relato | 9,2 | 7,5 |
+| vagos (v01, v02, v03) | 9, 9, 9 | 9, 4, 9 |
+
+O recall caiu num relato só. A c08 ("o micro drone treme muito no ar") perdeu "hélice trincada desequilibra", que só
+chegava porque a palavra "drone" do nome casava com todo trecho do micro drone. Em 8 relatos o corte tirou de 2 a 5
+trechos sem relação e não perdeu nenhum relevante. Os vagos v01 e v03 não mudaram, porque "F450" e "impacto" também são
+nome de peça ("Chassi F450", "Catraca de impacto"). Pela regra, o corte não entrou. Mudar a regra depois de ver o
+número fica com o adm.
+
 ## Checagem de segurança v0
 
 Regras determinísticas sobre o texto de cada ação (ação, passos, ferramentas, peças) e sobre as peças citadas. O

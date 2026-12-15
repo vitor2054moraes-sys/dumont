@@ -52,6 +52,7 @@ FOTOS = RAIZ / ".tmp" / "fotos"
 GRAFOS = RAIZ / ".tmp" / "grafos"
 INDICE_TMP = RAIZ / ".tmp" / "indice.json"
 AVALIACAO = RAIZ / "avaliacao" / "perguntas-drones.json"
+AVALIACAO_CONSERTO = RAIZ / "avaliacao" / "conserto.json"
 MODOS = ("bm25", "vetor", "hibrido")
 EDGE = [
     os.environ.get("ATLAS_EDGE", ""),
@@ -119,7 +120,7 @@ ROTEIRO = r"""
   __INDICE_JS__
   const pre = document.createElement("pre");
   pre.id = "resultado-teste";
-  pre.textContent = JSON.stringify({ erros, res, total: MACHINES.length, indice, busca });
+  pre.textContent = JSON.stringify({ erros, res, total: MACHINES.length, indice, busca, conserto });
   document.body.appendChild(pre);
 })();
 </script>
@@ -138,12 +139,16 @@ FOTO = r"""
 VISTAS_FOTO = ("", "montado", "explodido", "corte", "camadas")
 
 # índice de busca: exporta e roda cada pergunta da avaliação nos três modos (vale para o teste completo e o rápido)
-INDICE_JS = r"""let indice = null, busca = null;
+INDICE_JS = r"""let indice = null, busca = null, conserto = null;
   pega("índice de busca", () => {
     indice = indiceExportado();
     const ps = __PERGUNTAS__;
     busca = ps.perguntas.map((q) => ({ id: q.id, modos: Object.fromEntries(["bm25", "vetor", "hibrido"].map((md) =>
       [md, buscar(q.pergunta, { colecao: q.colecao || null, filtros: q.filtros || {}, k: ps.k, modo: md }).map((r) => r.id)])) }));
+  });
+  pega("trechos do conserto", () => {
+    conserto = __CONSERTO__.relatos.map((r) => ({ id: r.id,
+      trechos: trechosParaConserto(MACHINES.find((m) => m.id === r.maquina), consertoRelato(r.relato)).map((t) => t.id) }));
   });"""
 ROTEIRO_INDICE = r"""
 <script>
@@ -154,7 +159,7 @@ ROTEIRO_INDICE = r"""
   __INDICE_JS__
   const pre = document.createElement("pre");
   pre.id = "resultado-teste";
-  pre.textContent = JSON.stringify({ erros, res: {}, total: MACHINES.length, indice, busca });
+  pre.textContent = JSON.stringify({ erros, res: {}, total: MACHINES.length, indice, busca, conserto });
   document.body.appendChild(pre);
 })();
 </script>
@@ -348,8 +353,35 @@ def perguntas() -> dict:
     return {"k": 5, "minimo": {"recall": 0, "mrr": 0}, "perguntas": []}
 
 
+def relatos_conserto() -> dict:
+    if AVALIACAO_CONSERTO.is_file():
+        return json.loads(AVALIACAO_CONSERTO.read_text(encoding="utf-8"))
+    return {"relatos": []}
+
+
 def com_indice(roteiro: str) -> str:
-    return roteiro.replace("__INDICE_JS__", INDICE_JS.replace("__PERGUNTAS__", json.dumps(perguntas(), ensure_ascii=False)))
+    js = INDICE_JS.replace("__PERGUNTAS__", json.dumps(perguntas(), ensure_ascii=False))
+    return roteiro.replace("__INDICE_JS__", js.replace("__CONSERTO__", json.dumps(relatos_conserto(), ensure_ascii=False)))
+
+
+def relatorio_conserto(dados: dict, ids: set) -> list:
+    """Mede o que o Consertar manda ao Claude nos relatos de avaliacao/conserto.json (só medir). Devolve as falhas."""
+    rs, res = relatos_conserto()["relatos"], {c["id"]: c["trechos"] for c in (dados.get("conserto") or [])}
+    if not rs:
+        return []
+    INDICE_TMP.with_name("conserto.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    falhas = [f"conserto {r['id']}: o trecho relevante {e!r} não existe no índice" for r in rs for e in r["relevantes"] if e not in ids]
+    falhas += [f"conserto {r['id']}: o relato não rodou" for r in rs if r["id"] not in res]
+    esp = [r for r in rs if r["tipo"] == "especifico" and r["id"] in res]
+    vag = [r for r in rs if r["tipo"] == "vago" and r["id"] in res]
+    if esp:
+        rec = sum(len(set(res[r["id"]]) & set(r["relevantes"])) / len(r["relevantes"]) for r in esp) / len(esp)
+        pre = sum(len(set(res[r["id"]]) & set(r["relevantes"])) / len(res[r["id"]]) if res[r["id"]] else 0 for r in esp) / len(esp)
+        media = sum(len(res[r["id"]]) for r in esp) / len(esp)
+        print(f"  conserto ({len(esp)} relatos com sintoma): recall {rec:.3f}, precisão {pre:.3f}, {media:.1f} trechos por relato")
+    if vag:
+        print(f"  conserto ({len(vag)} relatos vagos): " + ", ".join(f"{r['id']} {len(res[r['id']])} trechos" for r in vag))
+    return falhas
 
 
 def relatorio_indice(dados: dict, privado_ok: bool = False) -> int:
@@ -398,6 +430,7 @@ def relatorio_indice(dados: dict, privado_ok: bool = False) -> int:
         erradas = [q["id"] for q in ps["perguntas"] if not set(por_id[q["id"]][padrao][:k]) & set(q["esperados"])]
         if erradas:
             print(f"  sem acerto no top-{k} ({padrao}, o modo padrão): {', '.join(erradas)}")
+    falhas += relatorio_conserto(dados, ids)
     for f in falhas:
         print(f"  {f}")
     return len(falhas)

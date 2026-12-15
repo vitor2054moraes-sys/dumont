@@ -1,0 +1,231 @@
+{
+ "version": "0.1.0",
+ "descricao": "Relatos para medir o que a seção Consertar manda ao Claude (trechosParaConserto, filtro pela máquina, 6 falhas + 3 documentos + 2 de documentação aberta). Escritos à mão em 15/12/2026, com os trechos relevantes de cada um marcados ANTES de medir: a falha, o resumo de Falhas típicas, a peça envolvida e o passo ou nota que serve para conferir. SÓ PARA MEDIR: nunca ajuste a busca ou o corte olhando para estes relatos. especifico = relato com sintoma (mede recall e precisão); vago = só cita a máquina (mede quantos trechos vão sem ter relação com nada).",
+ "relatos": [
+  {
+   "id": "c01",
+   "tipo": "especifico",
+   "maquina": "motor",
+   "relato": "O motorzinho do meu carrinho de brinquedo gira fraco e o comutador está todo preto de pó",
+   "relevantes": [
+    "atlas:motor/falhas/4-2",
+    "atlas:motor/especialista/4",
+    "atlas:motor/parts/comut",
+    "atlas:motor/parts/esc"
+   ]
+  },
+  {
+   "id": "c02",
+   "tipo": "especifico",
+   "maquina": "inducao",
+   "relato": "O motor trifásico da bomba começou a fazer barulho e a tremer bastante, parece que vem dos rolamentos",
+   "relevantes": [
+    "atlas:inducao/falhas/6-2",
+    "atlas:inducao/especialista/6",
+    "atlas:inducao/parts/rol"
+   ]
+  },
+  {
+   "id": "c03",
+   "tipo": "especifico",
+   "maquina": "inducao",
+   "relato": "Quando ligo, o motor só ronca e esquenta, mas não sai do lugar",
+   "relevantes": [
+    "atlas:inducao/falhas/6-1",
+    "atlas:inducao/especialista/6",
+    "atlas:inducao/passos/6"
+   ]
+  },
+  {
+   "id": "c04",
+   "tipo": "especifico",
+   "maquina": "relutancia",
+   "relato": "Liguei o motor de relutância direto na rede, sem inversor, e ele não gira",
+   "relevantes": [
+    "atlas:relutancia/compat/inv-3",
+    "atlas:relutancia/especialista/3",
+    "atlas:relutancia/parts/inv"
+   ]
+  },
+  {
+   "id": "c05",
+   "tipo": "especifico",
+   "maquina": "pmsm",
+   "relato": "O carro elétrico perde força e o inversor acusa erro na posição do rotor",
+   "relevantes": [
+    "atlas:pmsm/falhas/6-1",
+    "atlas:pmsm/especialista/6",
+    "atlas:pmsm/parts/resolver",
+    "atlas:pmsm/ligacoes/4",
+    "atlas:pmsm/ligacoes/5",
+    "atlas:pmsm/passos/5"
+   ]
+  },
+  {
+   "id": "c06",
+   "tipo": "especifico",
+   "maquina": "bldc",
+   "relato": "O motor sem escovas fica tremendo e não parte quando ligo",
+   "relevantes": [
+    "atlas:bldc/falhas/5-2",
+    "atlas:bldc/especialista/5",
+    "atlas:bldc/passos/5"
+   ]
+  },
+  {
+   "id": "c07",
+   "tipo": "especifico",
+   "maquina": "cccampo",
+   "relato": "A empilhadeira solta faísca no motor e perdeu força para subir a rampa",
+   "relevantes": [
+    "atlas:cccampo/falhas/5-1",
+    "atlas:cccampo/falhas/5-2",
+    "atlas:cccampo/especialista/5",
+    "atlas:cccampo/parts/esc",
+    "atlas:cccampo/parts/comut",
+    "atlas:cccampo/passos/2"
+   ]
+  },
+  {
+   "id": "c08",
+   "tipo": "especifico",
+   "maquina": "microdrone",
+   "relato": "O micro drone treme muito no ar e não consegue ficar parado",
+   "relevantes": [
+    "atlas:microdrone/falhas/5-2",
+    "atlas:microdrone/falhas/5-3",
+    "atlas:microdrone/especialista/5",
+    "atlas:microdrone/parts/imu",
+    "atlas:microdrone/passos/4"
+   ]
+  },
+  {
+   "id": "c09",
+   "tipo": "especifico",
+   "maquina": "microdrone",
+   "relato": "A placa do micro drone reinicia toda vez que eu acelero os motores",
+   "relevantes": [
+    "atlas:microdrone/especialista/4",
+    "atlas:microdrone/parts/ldo"
+   ]
+  },
+  {
+   "id": "c10",
+   "tipo": "especifico",
+   "maquina": "fpv",
+   "relato": "O ESC do meu FPV queimou depois de umas quedas, e eu nunca coloquei aquele capacitor grande na bateria",
+   "relevantes": [
+    "atlas:fpv/falhas/5-2",
+    "atlas:fpv/especialista/5",
+    "atlas:fpv/parts/cap",
+    "atlas:fpv/passos/2",
+    "atlas:fpv/ligacoes/1"
+   ]
+  },
+  {
+   "id": "c11",
+   "tipo": "especifico",
+   "maquina": "fpv",
+   "relato": "Um motor do FPV parou de girar e o fio dele está quebrado perto do braço",
+   "relevantes": [
+    "atlas:fpv/falhas/5-1",
+    "atlas:fpv/especialista/5",
+    "atlas:fpv/ligacoes/3"
+   ]
+  },
+  {
+   "id": "c12",
+   "tipo": "especifico",
+   "maquina": "f450",
+   "relato": "No modo Loiter o drone fica girando sozinho devagar",
+   "relevantes": [
+    "atlas:f450/falhas/4-1",
+    "atlas:f450/especialista/4",
+    "atlas:f450/parts/gps",
+    "atlas:f450/especialista/2",
+    "atlas:f450/passos/2"
+   ]
+  },
+  {
+   "id": "c13",
+   "tipo": "especifico",
+   "maquina": "asa",
+   "relato": "O avião fica balançando para os lados quando está em cruzeiro",
+   "relevantes": [
+    "atlas:asa/falhas/4-1",
+    "atlas:asa/especialista/4",
+    "atlas:asa/parts/servo",
+    "atlas:asa/passos/2"
+   ]
+  },
+  {
+   "id": "c14",
+   "tipo": "especifico",
+   "maquina": "carro",
+   "relato": "As rodas de um lado do carro robô não giram, mas dá para ouvir o motor funcionando",
+   "relevantes": [
+    "atlas:carro/falhas/5-2",
+    "atlas:carro/especialista/5",
+    "atlas:carro/parts/mot"
+   ]
+  },
+  {
+   "id": "c15",
+   "tipo": "especifico",
+   "maquina": "lancha",
+   "relato": "Depois de andar um pouco, a lancha volta com o motor e o ESC muito quentes",
+   "relevantes": [
+    "atlas:lancha/falhas/5-2",
+    "atlas:lancha/especialista/5",
+    "atlas:lancha/parts/agua",
+    "atlas:lancha/parts/leme",
+    "atlas:lancha/parts/esc",
+    "atlas:lancha/passos/1"
+   ]
+  },
+  {
+   "id": "c16",
+   "tipo": "especifico",
+   "maquina": "moto",
+   "relato": "Na subida a moto elétrica corta a força, mesmo com a bateria marcando cheia no painel",
+   "relevantes": [
+    "atlas:moto/falhas/6-1",
+    "atlas:moto/especialista/6",
+    "atlas:moto/parts/bat"
+   ]
+  },
+  {
+   "id": "c17",
+   "tipo": "especifico",
+   "maquina": "furadeira",
+   "relato": "A furadeira liga e desliga quando eu mexo no fio perto do cabo",
+   "relevantes": [
+    "atlas:furadeira/falhas/6-5",
+    "atlas:furadeira/especialista/6",
+    "atlas:furadeira/parts/cabo",
+    "atlas:furadeira/passos/1"
+   ]
+  },
+  {
+   "id": "v01",
+   "tipo": "vago",
+   "maquina": "f450",
+   "relato": "Meu F450 está com problema",
+   "relevantes": []
+  },
+  {
+   "id": "v02",
+   "tipo": "vago",
+   "maquina": "microdrone",
+   "relato": "O micro drone ESP32 não está bom",
+   "relevantes": []
+  },
+  {
+   "id": "v03",
+   "tipo": "vago",
+   "maquina": "furadeira",
+   "relato": "Minha furadeira de impacto deu defeito",
+   "relevantes": []
+  }
+ ]
+}
