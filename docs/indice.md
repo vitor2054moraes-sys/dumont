@@ -183,6 +183,23 @@ Depois do experimento, a base ganhou mais 32 perguntas (q44–q75, acima), e a m
 q35 fora do top-5). As duas variantes não foram medidas de novo: os conjuntos que caíram são só para medir e não
 mudaram, então a decisão seria a mesma.
 
+**v3, a família do verbo como sinônimo brando (15/12/2026, pedido do adm: "continue com os próximos passos do
+atlas").** É o caminho do tesauro: o índice não muda e a palavra digitada segue com peso 1. As outras formas do mesmo
+verbo que existem nos trechos entram com peso 0,5, como os sinônimos. As famílias e as 5 formas guardadas são as da
+auditoria. A variante e a regra de adoção foram fixadas antes de medir, já na base de 75.
+
+| Conjunto | 0.2.3 | v3 |
+|---|---|---|
+| base (75) | 0,987 / 0,934 | 0,987 / 0,942 |
+| motores (15) | 0,800 / 0,594 | 0,867 / 0,639 |
+| veiculos (11) | 0,909 / 0,795 | 0,909 / 0,768 |
+| leigo, aberto, ferramenta, placa | | iguais |
+
+Na base, a q35 entrou (3º) e a q45 subiu do 2º para o 1º, mas a q26 saiu do top-5 (estava em 4º: de novo "gastando" ×
+"escova gasta"). Nos conjuntos só-medir, a m04 entrou (2º) e a m02 subiu do 3º para o 1º; a m12 caiu do 1º para o 2º e
+a b01 do 2º para o 5º. **Não entrou:** o veiculos caiu no MRR. Com isso, as três formas de juntar o tempo do verbo foram
+medidas e nenhuma passou. A pergunta só volta com um fato novo, como uma forma de separar os sentidos do mesmo verbo.
+
 ## Falhas de placa (0.2.2, 14/12/2026)
 
 Item da seção 5 de `docs/visao-e-rag.md` ("base de falhas para placas em geral"). Cada falha tem uma fonte aberta lida

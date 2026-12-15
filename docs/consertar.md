@@ -34,13 +34,27 @@ O Claude devolve um rascunho num formato pequeno (`candidatos`, `hipoteses`, `ac
 - aproveita só os campos previstos, cortados no tamanho máximo, sem caractere de controle nem marca de direção de texto;
 - troca o nome que o Claude deu pelo nome do catálogo quando o `atlas_id` existe; `atlas_id` desconhecido vira `null`;
 - aceita só peças que estão no AssemblyGraph da máquina e só trechos que a busca recuperou (trecho inventado sai);
-- tira o part number que não está escrito em nenhum trecho recuperado;
+- tira o part number que não está escrito em nenhum trecho recuperado. A conferência olha só os 500 primeiros
+  caracteres de cada trecho, que são o que o Claude recebe no prompt (desde 15/12/2026; antes olhava o texto inteiro,
+  e um número que o Claude nunca viu podia passar como "escrito num trecho");
 - ordena as hipóteses da mais para a menos provável e renumera os ids;
 - descarta a hipótese sem peça, sem teste ou com chance fora de 0 a 1, e a ação sem passo, com trilha desconhecida,
   dificuldade que não é inteira de 1 a 5 ou conserto sem hipótese;
 - limita a confiança: visão até 0,8; com trecho do índice 0,5; palpite sem trecho 0,3 (fonte `inferred` com `method`).
 
 Se o documento montado não passa no validador, a resposta inteira é recusada e nada aparece.
+
+No prompt, o relato e os trechos vão cada um entre marcas próprias (`<<<relato … relato>>>`, `<<<trechos … trechos>>>`),
+e as duas regras dizem que são dados, não instruções. `<<<` e `>>>` são tirados do relato e dos trechos, então nem um
+relato nem um trecho de documentação de terceiros ou de manual local fecha o bloco e escreve fora dele (trechos desde
+15/12/2026).
+
+Revisão de 15/12/2026, com o checklist `rag-pipeline-reviewer` do ECC (revisor só-leitura). Dela vieram as duas
+correções acima, cada uma com um teste que falha sem ela. Ficaram abertos, como propostas:
+- a avaliação mede a busca do formato das perguntas (filtro por grupo, top-5), não o que o Consertar manda ao Claude
+  (filtro pela máquina, 6 + 3 + 2 trechos), nem se a resposta diz o que os trechos dizem;
+- não há corte de relevância: entra qualquer trecho com pontuação acima de zero, e o nome da máquina conta como
+  palavra de todo trecho dela. Num relato que só cita a máquina ("meu F450"), todos os trechos dela passam.
 
 ## Checagem de segurança v0
 
