@@ -1,7 +1,7 @@
 {
  "version": "0.1.0",
  "k": 5,
- "descricao": "Perguntas sobre as máquinas do índice (drones; a furadeira desde 13/12/2026; as 14 máquinas desde 14/12/2026) com o trecho que deve aparecer. base = escritas à mão (q01–q25 sobre os drones; q26–q43 sobre os grupos Motores, Veículos e Barcos, desde 15/12/2026, escritas antes de medir e antes de mexer na busca, sobre trechos que os conjuntos motores e veiculos não usam); é o único conjunto que pode guiar ajuste do tesauro ou da busca; leigo = paráfrase em linguagem do dia a dia (sugerida pelo Ollama local e conferida uma a uma); aberto = perguntas sobre a documentação aberta (ArduPilot, PX4), escritas à mão; ferramenta = perguntas sobre a furadeira, escritas à mão antes de medir. placa = perguntas sobre as falhas de placa em geral (src/dados/falhas-placas.js, desde 14/12/2026), escritas à mão antes de medir. motores = perguntas sobre os 6 motores; veiculos = carro robô, moto elétrica e lancha (grupos Veículos e Barcos); os dois escritos à mão antes de medir, sem copiar as frases do trecho (desde 14/12/2026). Cada pergunta filtra pelo grupo da máquina (category), como a seção Consertar busca (decisão do adm em 13/12/2026).",
+ "descricao": "Perguntas sobre as máquinas do índice (drones; a furadeira desde 13/12/2026; as 14 máquinas desde 14/12/2026) com o trecho que deve aparecer. base = escritas à mão (q01–q25 sobre os drones; q26–q43 sobre os grupos Motores, Veículos e Barcos, desde 15/12/2026, escritas antes de medir e antes de mexer na busca, sobre trechos que os conjuntos motores e veiculos não usam; q44–q75, também de 15/12/2026, uma por trecho de falha ou de troca de peça que ainda não tinha pergunta, escritas antes de medir mas depois do experimento da forma do verbo); é o único conjunto que pode guiar ajuste do tesauro ou da busca; leigo = paráfrase em linguagem do dia a dia (sugerida pelo Ollama local e conferida uma a uma); aberto = perguntas sobre a documentação aberta (ArduPilot, PX4), escritas à mão; ferramenta = perguntas sobre a furadeira, escritas à mão antes de medir. placa = perguntas sobre as falhas de placa em geral (src/dados/falhas-placas.js, desde 14/12/2026), escritas à mão antes de medir. motores = perguntas sobre os 6 motores; veiculos = carro robô, moto elétrica e lancha (grupos Veículos e Barcos); os dois escritos à mão antes de medir, sem copiar as frases do trecho (desde 14/12/2026). Cada pergunta filtra pelo grupo da máquina (category), como a seção Consertar busca (decisão do adm em 13/12/2026).",
  "modo_padrao": "bm25",
  "minimo": {
   "base": {
@@ -551,6 +551,390 @@
    "origem": "escrita à mão (base dos grupos Motores, Veículos e Barcos, 15/12/2026; trecho lido antes, escrita antes de medir; trechos diferentes dos conjuntos motores e veiculos)",
    "filtros": {
     "category": "Barcos"
+   }
+  },
+  {
+   "id": "q44",
+   "conjunto": "base",
+   "pergunta": "Liguei o motor 130 numa fonte de bancada de 9 V, tem problema?",
+   "esperados": [
+    "atlas:motor/compat/fonte-4"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q45",
+   "conjunto": "base",
+   "pergunta": "Com a fonte de 9 V, o eixo do motor 130 travou e a bobina começou a esquentar",
+   "esperados": [
+    "atlas:motor/compat/fonte-4-2"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q46",
+   "conjunto": "base",
+   "pergunta": "Posso usar o motor de indução de 60 Hz numa rede de 380 V e 50 Hz?",
+   "esperados": [
+    "atlas:inducao/compat/rede-4"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q47",
+   "conjunto": "base",
+   "pergunta": "O isolamento das bobinas do motor de relutância está se desgastando por causa do inversor",
+   "esperados": [
+    "atlas:relutancia/falhas/6-2"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q48",
+   "conjunto": "base",
+   "pergunta": "O motor de relutância pegou umidade e trabalha sempre com carga acima do normal",
+   "esperados": [
+    "atlas:relutancia/falhas/6-3"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q49",
+   "conjunto": "base",
+   "pergunta": "Posso usar chaves de 650 V no inversor do PMSM com bateria de 800 V?",
+   "esperados": [
+    "atlas:pmsm/compat/bat-3"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q50",
+   "conjunto": "base",
+   "pergunta": "Se eu trocar os ímãs de neodímio do PMSM por ferrite, o que acontece com o torque?",
+   "esperados": [
+    "atlas:pmsm/compat/ima-3"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q51",
+   "conjunto": "base",
+   "pergunta": "Posso ligar o BLDC de 24 V numa bateria de 36 V (10S)?",
+   "esperados": [
+    "atlas:bldc/compat/fonte-2"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q52",
+   "conjunto": "base",
+   "pergunta": "O motor CC de campo série com bateria de 48 V LiFePO4 pode rodar sem carga?",
+   "esperados": [
+    "atlas:cccampo/compat/bat-2"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q53",
+   "conjunto": "base",
+   "pergunta": "O controlador SepEx serve para o motor CC de campo série?",
+   "esperados": [
+    "atlas:cccampo/compat/ctrl-2"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q54",
+   "conjunto": "base",
+   "pergunta": "Montei o campo independente no motor CC: quem alimenta as bobinas de campo?",
+   "esperados": [
+    "atlas:cccampo/compat/campo-3"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Motores"
+   }
+  },
+  {
+   "id": "q55",
+   "conjunto": "base",
+   "pergunta": "O micro drone oscila e a espuma embaixo da IMU está ruim",
+   "esperados": [
+    "atlas:microdrone/falhas/5-2"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "q56",
+   "conjunto": "base",
+   "pergunta": "A hélice do micro drone está rachada e ele fica desequilibrado",
+   "esperados": [
+    "atlas:microdrone/falhas/5-3"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "q57",
+   "conjunto": "base",
+   "pergunta": "Com motores coreless 716 o micro drone voa bem?",
+   "esperados": [
+    "atlas:microdrone/compat/mot-2"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "q58",
+   "conjunto": "base",
+   "pergunta": "Coloquei o protetor de hélice de TPU no micro drone: ainda sobra margem para o vento?",
+   "esperados": [
+    "atlas:microdrone/compat/guard-2"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "q59",
+   "conjunto": "base",
+   "pergunta": "Um motor do FPV parou e o fio dele parece cortado dentro do braço",
+   "esperados": [
+    "atlas:fpv/falhas/5-1"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "q60",
+   "conjunto": "base",
+   "pergunta": "O ESC 4 em 1 de 45 A dá conta dos motores do FPV?",
+   "esperados": [
+    "atlas:fpv/compat/esc-2"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "q61",
+   "conjunto": "base",
+   "pergunta": "Um ESC 4 em 1 de 35 A para 2–4S aguenta os motores do FPV?",
+   "esperados": [
+    "atlas:fpv/compat/esc-3-2"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "q62",
+   "conjunto": "base",
+   "pergunta": "Os motores 2207 1950KV no FPV ficam perto do limite do ESC?",
+   "esperados": [
+    "atlas:fpv/compat/mot-2"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "q63",
+   "conjunto": "base",
+   "pergunta": "Com motores 2306 2450KV em 4S, o ESC de 55 A aguenta?",
+   "esperados": [
+    "atlas:fpv/compat/mot-3"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "q64",
+   "conjunto": "base",
+   "pergunta": "Com os motores 2207 1950KV, a bateria do FPV aguenta a corrente máxima?",
+   "esperados": [
+    "atlas:fpv/compat/mot-2-2"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "q65",
+   "conjunto": "base",
+   "pergunta": "Uso hélice 5,1 × 3,1 de 3 pás no FPV: a bateria segura a aceleração total?",
+   "esperados": [
+    "atlas:fpv/compat/prop-2"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "q66",
+   "conjunto": "base",
+   "pergunta": "Uma bateria 6S de 1300 mAh 120C dá conta do FPV em aceleração total?",
+   "esperados": [
+    "atlas:fpv/compat/bat-2"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "q67",
+   "conjunto": "base",
+   "pergunta": "Posso voar o FPV de motores 6S com uma bateria 4S de 1500 mAh?",
+   "esperados": [
+    "atlas:fpv/compat/bat-3"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "q68",
+   "conjunto": "base",
+   "pergunta": "O conector de bala do F450 está folgado",
+   "esperados": [
+    "atlas:f450/falhas/4-3"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "q69",
+   "conjunto": "base",
+   "pergunta": "O ESC do drone de asa fixa esquenta porque fica sem ar dentro da fuselagem",
+   "esperados": [
+    "atlas:asa/falhas/4-3"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "q70",
+   "conjunto": "base",
+   "pergunta": "Posso usar bateria 4S de 2200 mAh na asa fixa com motor de 3S?",
+   "esperados": [
+    "atlas:asa/compat/bat-3"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Drones"
+   }
+  },
+  {
+   "id": "q71",
+   "conjunto": "base",
+   "pergunta": "O motor JGA25-370 de 12 V do carro robô está sem força",
+   "esperados": [
+    "atlas:carro/compat/mot-3"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Veículos"
+   }
+  },
+  {
+   "id": "q72",
+   "conjunto": "base",
+   "pergunta": "Com a ponte H DRV8833, o motor de 6 V do carro robô recebe tensão demais?",
+   "esperados": [
+    "atlas:carro/compat/drv-3"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Veículos"
+   }
+  },
+  {
+   "id": "q73",
+   "conjunto": "base",
+   "pergunta": "Posso usar o ESC escovado de 30 A com o motor brushless da lancha?",
+   "esperados": [
+    "atlas:lancha/compat/esc-3"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Barcos"
+   }
+  },
+  {
+   "id": "q74",
+   "conjunto": "base",
+   "pergunta": "Dá para furar metal com broca de aço rápido de 13 mm nessa furadeira?",
+   "esperados": [
+    "atlas:furadeira/compat/broca-5"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Ferramentas"
+   }
+  },
+  {
+   "id": "q75",
+   "conjunto": "base",
+   "pergunta": "É perigoso usar a furadeira sem o punho lateral?",
+   "esperados": [
+    "atlas:furadeira/compat/punho-2"
+   ],
+   "origem": "escrita à mão (base, 2ª leva de 15/12/2026: um trecho de falha ou de troca de peça sem pergunta, lido antes; escrita antes de medir, mas DEPOIS do experimento da forma do verbo, cujos números já eram conhecidos; sem falhas de placa, que são do conjunto placa, e sem as que ficavam perto de uma pergunta só-medir)",
+   "filtros": {
+    "category": "Ferramentas"
    }
   },
   {
@@ -1293,7 +1677,7 @@
  },
  "linha_de_base": {
   "data": "2026-12-15",
-  "indice": "0.2.3, com a base ampliada (q26–q43)",
+  "indice": "0.2.3, com a base ampliada (q26–q75)",
   "aberto": {
    "bm25": [
     0.427,
@@ -1310,16 +1694,16 @@
   },
   "base": {
    "bm25": [
-    0.977,
-    0.932
+    0.987,
+    0.934
    ],
    "vetor": [
-    0.965,
-    0.833
+    0.967,
+    0.854
    ],
    "hibrido": [
-    0.965,
-    0.888
+    0.98,
+    0.903
    ]
   },
   "leigo": {
@@ -1392,7 +1776,7 @@
     0.795
    ]
   },
-  "nota": "Mesmo índice da linha anterior; só a base mudou: 18 perguntas novas (q26–q43) para os grupos Motores, Veículos e Barcos, escritas antes de medir. No bm25 só a q35 fica fora do top-5 (\"descolou\" na pergunta, \"descolado\" no trecho). Os outros conjuntos não mudaram.",
+  "nota": "Mesmo índice da linha anterior; só a base mudou: 50 perguntas novas (q26–q75). q26–q43 para os grupos Motores, Veículos e Barcos, escritas antes de medir; com elas a base ficou 0,977 / 0,932 no bm25. q44–q75, uma por trecho de falha ou de troca de peça sem pergunta, escritas depois do experimento da forma do verbo. No bm25 só a q35 fica fora do top-5 (\"descolou\" na pergunta, \"descolado\" no trecho). Os outros conjuntos não mudaram.",
   "anterior": {
    "data": "2026-12-14",
    "indice": "0.2.3 (as 14 máquinas: entram Motores, Veículos e Barcos), com filtro por grupo",

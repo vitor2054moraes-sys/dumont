@@ -53,11 +53,18 @@ híbrido nos dois conjuntos (tabela abaixo). Os outros dois modos continuam medi
 
 ## Avaliação (`avaliacao/perguntas-drones.json`)
 
-São 102 perguntas, cada uma com o trecho que deve aparecer:
+São 134 perguntas, cada uma com o trecho que deve aparecer:
 
-- **base (43):** escritas à mão: q01–q25 sobre os drones; q26–q43 (15/12/2026) sobre os grupos Motores, Veículos e
-  Barcos, escritas antes de medir e antes de mexer na busca, sobre trechos que os conjuntos motores e veiculos não
-  usam. **É o único conjunto que pode guiar um ajuste do tesauro ou da busca.**
+- **base (75):** escritas à mão. São três levas:
+  - q01–q25: sobre os drones;
+  - q26–q43 (15/12/2026): sobre os grupos Motores, Veículos e Barcos, escritas antes de medir e antes de mexer na
+    busca, sobre trechos que os conjuntos motores e veiculos não usam;
+  - q44–q75 (15/12/2026): uma por trecho de falha ou de troca de peça que ainda não tinha pergunta. Ficaram de fora as
+    falhas de placa (são do conjunto placa) e as que ficavam perto de uma pergunta só-medir. Quase todas são avisos de
+    troca de peça, com número de peça e valor, onde o BM25 é forte. Foram escritas depois do experimento da forma do
+    verbo (abaixo).
+
+  **É o único conjunto que pode guiar um ajuste do tesauro ou da busca.**
 - **leigo (12):** as mesmas perguntas em linguagem do dia a dia. O Ollama local sugeriu as paráfrases e cada uma foi
   conferida: das 25 sugestões, 13 foram recusadas por mudar o sentido ou repetir a original, com o motivo anotado no
   arquivo. **Este conjunto não serve para ajustar o tesauro nem a busca**, só para medir; senão o número deixa de ser
@@ -171,6 +178,10 @@ leigo e os veiculos no MRR; a v2 derrubou o leigo e os motores no MRR. Duas ress
 f07 não contam como prova, porque foram essas perguntas que deram a ideia; e a v2 foi escolhida depois de os números
 da v1 em todos os conjuntos estarem à vista, então ela também não é um teste limpo. Com 43 perguntas, uma pergunta
 vale 0,023 no recall: as diferenças estão no tamanho do ruído. Uma nova tentativa pede uma base maior antes.
+
+Depois do experimento, a base ganhou mais 32 perguntas (q44–q75, acima), e a medida passou para 0,987 / 0,934 (só a
+q35 fora do top-5). As duas variantes não foram medidas de novo: os conjuntos que caíram são só para medir e não
+mudaram, então a decisão seria a mesma.
 
 ## Falhas de placa (0.2.2, 14/12/2026)
 
