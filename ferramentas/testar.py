@@ -22,7 +22,7 @@ Uso:
         limitador e o Claude (sample) simulado com respostas boas, hostis e quebradas
     python ferramentas/testar.py --fotos pmsm/desenho/corte,bldc/dinamica
         também salva capturas em .tmp/fotos/ (id/seção[/vista[/azimute_elevação]],
-        vista: montado, explodido, corte, camadas)
+        vista: montado, explodido, corte, camadas ou espalhado, que é o explodido com as peças soltas nas bordas)
     python ferramentas/testar.py --so-fotos --grande --fotos inducao/desenho/corte/210_25
         só as capturas, com a figura ocupando a janela inteira
 
@@ -69,11 +69,116 @@ ROTEIRO = r"""
   const filtro = __FILTRO__;
   const res = {};
   const invalido = (pts) => !pts.length || pts.some((q) => q.some((v) => !Number.isFinite(v)));
+  // peças soltas (vista Explodido): eventos de ponteiro e de teclado de mentira, despachados na figura
+  const soltas = (m, r) => {
+    const falha = (t) => r.vazias.push(`peças soltas: ${t}`);
+    setView("explodido"); FIG.t = 1; FIG.measure(); FIG.apply(true); FIG.vb = FIG.vbT.slice(); FIG.setVB(); reiniciarPecas();
+    const svg = FIG.svg, so = soltasDe(m.id), z = zoomFig(), lim = SOLTA.limite * z, F = FIG.frame(1);
+    const gs = [...pecasSoltaveis().values()].map((g) => ({ ...g, b: caixaCasa(g) })).filter((g) => g.b);
+    r.soltas = { pecas: gs.length };
+    if (gs.length < 2) return falha(`só ${gs.length} peça(s) para arrastar`);
+    const tr = () => FIG.items.map((it) => it.el.getAttribute("transform")).join(";");
+    const base = tr(), vbAntes = FIG.vbT.join(",");
+    const alvo = (g) => g.items.find((it) => it.el.style.display !== "none").el;
+    const filho = (el) => el.querySelector("path,polygon,ellipse,circle,line,polyline,rect,text") || el;
+    const meio = (el) => { const q = el.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; };
+    const ev = (onde, tipo, x, y) => onde.dispatchEvent(new PointerEvent(tipo, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7, pointerType: "mouse", isPrimary: true, button: 0, buttons: tipo === "pointerup" ? 0 : 1 }));
+    const tecla = (key, shiftKey) => document.body.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }));
+    const escala = () => svg.getScreenCTM().a; // pixels da tela por unidade do SVG
+    const desce = (g) => { delete svg.dataset.dragged; const el = filho(alvo(g)), [x, y] = meio(el); ev(el, "pointerdown", x, y); return [x, y]; };
+    const arrasta = (g, dx, dy) => { const [x, y] = desce(g); ev(svg, "pointermove", x + 2, y + 1); ev(svg, "pointermove", x + dx, y + dy); ev(svg, "pointerup", x + dx, y + dy); };
+    const volta = (g, folga) => { const o = so.off[g.key] || [0, 0], k = escala(); arrasta(g, -o[0] * k + folga, -o[1] * k + folga); };
+    const dentro = (g, tol = 1) => { const o = so.off[g.key] || [0, 0], b = g.b;
+      return (b[2] > F[2] || (b[0] + o[0] >= F[0] - tol && b[0] + b[2] + o[0] <= F[0] + F[2] + tol)) && (b[3] > F[3] || (b[1] + o[1] >= F[1] - tol && b[1] + b[3] + o[1] <= F[1] + F[3] + tol)); };
+    // a menor peça (a que menos esbarra na borda do quadro)
+    const g = gs.slice().sort((a, b) => a.b[2] * a.b[3] - b.b[2] * b.b[3])[0];
+    // 1. clique sem mexer: abre a ficha, nada sai do lugar
+    S.sel = null; delete svg.dataset.dragged;
+    { const el = filho(alvo(g)), [x, y] = meio(el); ev(el, "pointerdown", x, y); ev(svg, "pointerup", x, y); el.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: x, clientY: y })); }
+    if (S.sel !== g.id) falha(`clique sem mexer em ${g.id} não abriu a ficha (sel = ${S.sel})`);
+    if (Object.keys(so.off).length) falha("clique sem mexer moveu peça");
+    if (S.sel) selectPart(S.sel);
+    // 2. arrastar a peça muda o transform dela; o clique do fim do arrasto não abre a ficha; o enquadramento não muda
+    const sentido = (g.b[0] + g.b[2] / 2 > F[0] + F[2] / 2) ? -1 : 1, para = (g.b[1] + g.b[3] / 2 > F[1] + F[3] / 2) ? -1 : 1;
+    arrasta(g, sentido * 45, para * 35);
+    const o1 = so.off[g.key];
+    if (!o1 || Math.hypot(...o1) < lim) falha(`arrastar ${g.key} não soltou a peça (${JSON.stringify(o1)}, limite ${lim.toFixed(1)})`);
+    if (tr() === base) falha(`arrastar ${g.key} não mudou o transform`);
+    if (!dentro(g)) falha(`${g.key} arrastada saiu do quadro`);
+    if (!document.querySelector(".fantasmas .fantasma:not([style*='none'])")) falha("peça solta sem o fantasma do lugar dela");
+    alvo(g).dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    if (S.sel) { falha("o clique do fim do arrasto abriu a ficha"); selectPart(S.sel); }
+    FIG.apply(false);
+    if (FIG.vbT.join(",") !== vbAntes) falha("o enquadramento mudou com a peça solta");
+    // 3. solta perto do lugar: encaixa (deslocamento 0, transform de antes)
+    volta(g, 2);
+    if (so.off[g.key]) falha(`${g.key} solta perto do lugar não encaixou (${JSON.stringify(so.off[g.key])})`);
+    if (tr() !== base) falha(`${g.key} encaixada com outro transform`);
+    if (!/Encaixou/.test($("#pz-status").textContent)) falha(`aviso do encaixe: ${$("#pz-status").textContent}`);
+    // 4. Esc durante o arrasto devolve a peça
+    { const [x, y] = desce(g); ev(svg, "pointermove", x + sentido * 45, y + para * 35); }
+    if (!so.off[g.key]) falha("o arrasto do Esc não mexeu a peça");
+    tecla("Escape", false);
+    if (so.off[g.key] || ARRASTO) falha("Esc durante o arrasto não devolveu a peça");
+    ev(svg, "pointerup", 0, 0);
+    // 5. teclado: Shift + seta move a peça escolhida, a seta de volta encaixa; a seta sozinha gira
+    selectPart(g.id);
+    const cam = camOf(m.id), az0 = cam.az;
+    tecla(sentido > 0 ? "ArrowRight" : "ArrowLeft", true);
+    const ok = so.off[g.key];
+    if (!ok || Math.abs(ok[0]) < lim) falha(`Shift + seta não moveu ${g.key} (${JSON.stringify(ok)})`);
+    if (cam.az !== az0) falha("Shift + seta girou a figura");
+    tecla(sentido > 0 ? "ArrowLeft" : "ArrowRight", true);
+    if (so.off[g.key]) falha(`Shift + seta de volta não encaixou ${g.key} (${JSON.stringify(so.off[g.key])})`);
+    tecla("ArrowRight", false);
+    if (cam.az === az0) falha("a seta sozinha não girou a figura");
+    clearTimeout(rotateBy.t); cam.az = az0; FIG.endOrbit();
+    selectPart(g.id);
+    // 6. arrastar o fundo continua girando e não solta peça
+    { delete svg.dataset.dragged; const q = svg.getBoundingClientRect(), x = q.left + 3, y = q.top + 3;
+      ev(svg, "pointerdown", x, y); ev(svg, "pointermove", x + 30, y); ev(svg, "pointermove", x + 60, y); ev(svg, "pointerup", x + 60, y); }
+    if (cam.az === az0) falha("arrastar o fundo não girou a figura");
+    if (Object.keys(so.off).length) falha("arrastar o fundo soltou peça");
+    clearTimeout(rotateBy.t); cam.az = az0; FIG.build(); FIG.measure(); FIG.orbiting = false; FIG.apply(true); FIG.vb = FIG.vbT.slice(); FIG.setVB();
+    // 7. espalhar: todas saem do lugar e ficam dentro do quadro; reiniciar põe tudo de volta
+    $("#pz-espalhar").click();
+    const fora = gs.filter((x) => !so.off[x.key] || Math.hypot(...so.off[x.key]) < lim).map((x) => x.key);
+    if (fora.length) falha(`espalhar deixou no lugar: ${fora.join(", ")}`);
+    const saiu = gs.filter((x) => !dentro(x)).map((x) => x.key);
+    if (saiu.length) falha(`espalhar levou para fora do quadro: ${saiu.join(", ")}`);
+    if (!$("#pz-status").textContent.includes(`0 de ${gs.length} peças no lugar`)) falha(`status depois de espalhar: ${$("#pz-status").textContent}`);
+    if (FIG.vbT.join(",") !== vbAntes) falha("o enquadramento mudou ao espalhar");
+    r.soltas.espalhadas = gs.length - fora.length;
+    // girar com as peças espalhadas: no fim do giro, nenhuma fica fora do quadro
+    FIG.setCam(az0 + 90, cam.el, true); FIG.endOrbit();
+    { const F2 = FIG.frame(1), fora2 = [...pecasSoltaveis().values()].filter((x) => { const b = caixaCasa(x), o = so.off[x.key] || [0, 0];
+        return b && ((b[2] <= F2[2] && (b[0] + o[0] < F2[0] - 1 || b[0] + b[2] + o[0] > F2[0] + F2[2] + 1)) || (b[3] <= F2[3] && (b[1] + o[1] < F2[1] - 1 || b[1] + b[3] + o[1] > F2[1] + F2[3] + 1))); }).map((x) => x.key);
+      if (fora2.length) falha(`depois de girar, fora do quadro: ${fora2.join(", ")}`); }
+    cam.az = az0; FIG.build(); FIG.measure(); FIG.orbiting = false; FIG.apply(true);
+    // fora do Explodido o deslocamento fica guardado, mas não aparece
+    setView("montado"); FIG.t = 0; FIG.apply(true);
+    if (FIG.items.some((it) => it.el.getAttribute("transform") !== translateAlong(FIG.P, [0, 0, 0]))) falha("peça solta aparece fora do Explodido");
+    if (!Object.keys(so.off).length) falha("sair do Explodido apagou as peças soltas");
+    setView("explodido"); FIG.t = 1; FIG.apply(true);
+    $("#pz-reiniciar").click();
+    if (Object.keys(so.off).length || tr() !== base) falha("Reiniciar não pôs as peças de volta");
+    if (document.querySelector(".fantasmas .fantasma:not([style*='none'])")) falha("fantasma visível depois de Reiniciar");
+    // 8. espalhar e trazer uma a uma: a última dá "Todas as peças no lugar"
+    $("#pz-espalhar").click();
+    for (const x of gs) volta(x, 1);
+    const resto = gs.filter((x) => so.off[x.key]).map((x) => x.key);
+    if (resto.length) falha(`não encaixaram ao voltar: ${resto.join(", ")}`);
+    else if (!$("#pz-status").textContent.includes("Todas as peças no lugar")) falha(`sem o aviso final: ${$("#pz-status").textContent}`);
+    r.soltas.encaixadas = gs.length - resto.length;
+    reiniciarPecas(); delete svg.dataset.dragged;
+    setView("montado"); FIG.t = 0; FIG.apply(true);
+  };
   for (const m of MACHINES.filter((x) => !filtro.length || filtro.includes(x.id))) {
     const r = { vazias: [], trocas: 0, semDesenho: [], pecasPlaca: 0 };
     pega(`${m.id} abrir`, () => setMachine(m.id, "desenho"));
     for (const [v] of VISTAS) pega(`${m.id} vista ${v}`, () => { setView(v); FIG.t = FIG.target; FIG.measure(); FIG.apply(true); });
     pega(`${m.id} vista montado`, () => { setView("montado"); FIG.t = 0; FIG.apply(true); });
+    pega(`${m.id} peças soltas`, () => soltas(m, r));
     for (const az of [0, 90, 180, 270]) for (const el of [8, 30, 80]) pega(`${m.id} câmera ${az}/${el}`, () => { FIG.setCam(az, el); FIG.build(); FIG.measure(); FIG.apply(true); });
     for (const [sec] of SECOES) pega(`${m.id} seção ${sec}`, () => setSec(sec));
     pega(`${m.id} profundidade`, () => { setSec("desenho"); for (let d = 1; d <= 5; d++) setDepth(d); });
@@ -131,12 +236,13 @@ FOTO = r"""
 (() => {
   const v = __VISTA__, cam = __CAM__, grande = __GRANDE__;
   if (cam) { const c = camOf(S.m); c.az = cam[0]; c.el = cam[1]; FIG.build(true); FIG.measure(); FIG.vb = null; FIG.apply(true); }
-  if (v) { setView(v); FIG.t = FIG.target; FIG.measure(); FIG.vb = null; FIG.apply(true); }
+  if (v) { setView(v === "espalhado" ? "explodido" : v); FIG.t = FIG.target; FIG.measure(); FIG.vb = null; FIG.apply(true); }
+  if (v === "espalhado") espalharPecas(); // as peças soltas nas bordas, como um quebra-cabeça desmontado
   if (grande && FIG.host) FIG.host.style.cssText = "position:fixed;inset:0;z-index:9999;background:#111";
 })();
 </script>
 """
-VISTAS_FOTO = ("", "montado", "explodido", "corte", "camadas")
+VISTAS_FOTO = ("", "montado", "explodido", "corte", "camadas", "espalhado")
 
 # índice de busca: exporta e roda cada pergunta da avaliação nos três modos (vale para o teste completo e o rápido)
 INDICE_JS = r"""let indice = null, busca = null, conserto = null;
@@ -706,7 +812,9 @@ def testar(filtro: list[str], grafos: bool = False) -> int:
         estado = "ok" if not info["vazias"] else f"{len(info['vazias'])} problema(s)"
         placa = f", {info['pecasPlaca']:>2} peças da placa" if info.get("pecasPlaca") else ""
         grafo = f"grafo {len(g['nodes']):>2} nós/{len(g['edges']):>2} arestas"
-        print(f"  {mid:<12} {info['trocas']:>3} trocas de peça{placa:<22}  {grafo}  {estado}")
+        pz = info.get("soltas") or {}
+        soltas = f"  soltas {pz.get('encaixadas', 0):>2}/{pz.get('pecas', 0):>2}"
+        print(f"  {mid:<12} {info['trocas']:>3} trocas de peça{placa:<22}  {grafo}{soltas}  {estado}")
         if info.get("semDesenho"):
             print(f"      sem desenho próprio na ficha: {', '.join(info['semDesenho'])}")
         for v in info["vazias"][:12]:

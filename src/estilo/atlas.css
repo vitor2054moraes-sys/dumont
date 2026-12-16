@@ -195,6 +195,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .cam-read{font:11px var(--anatomy-mono);color:var(--anatomy-muted);padding:0 6px;min-width:70px;text-align:center;font-variant-numeric:tabular-nums}
 .fig-svg{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .fig-svg.dragging,.pcb3d-svg.dragging{cursor:grabbing}
+.fig-host[data-view="explodido"] .fig-svg{touch-action:none}
+.fig-host[data-view="explodido"] .pt{cursor:grab}
+.fantasma{opacity:.4;pointer-events:none}
+.fantasma *{fill:none!important;stroke-dasharray:3 2}
+.pz-status{font:11px var(--anatomy-mono);color:var(--anatomy-muted);padding:0 6px;font-variant-numeric:tabular-nums}
 .fig-svg:focus,.pcb3d-svg:focus{outline:none}.fig-svg:focus-visible,.pcb3d-svg:focus-visible{outline:2px solid var(--c-uart);outline-offset:4px}
 .foot{font-size:11.5px;color:var(--anatomy-muted);margin:18px 0 0;line-height:1.5}
 /* ---- projetos ---- */

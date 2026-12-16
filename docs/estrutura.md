@@ -28,9 +28,53 @@ Todo arquivo de `src/` precisa estar no modelo (a montagem recusa arquivo solto)
 | `pipeline/consertar.js` | Fase 4: identificação pela foto, diagnóstico e recomendação a partir do rascunho do Claude, montados e conferidos pela página |
 | `pipeline/grafo-montagem.js` | `grafoMontagem(máquina, escolhas)`: converte os dados da máquina e a vista explodida no contrato AssemblyGraph (ver [contratos.md](contratos.md)) |
 | `interface/` | estado, figura animada, abas, painel lateral, diagrama, lista de peças, dinâmica, seção Consertar (`consertar.js`: foto sem EXIF, relato, resultado conferido), eventos; `peca-imagem.js` desenha só a peça escolhida na ficha (a do desenho 3D, no ângulo atual; a da placa, vista de cima com os pinos numerados) |
+| `interface/quebra-cabeca.js` | peças soltas da vista Explodido: arrastar, encaixar, "Espalhar nas bordas", "Reiniciar", Shift + setas e Esc (ver abaixo) |
 
 A ordem importa só para constantes (`const`): `MACHINES` antes das máquinas, `GEO` antes dos desenhos, `MODELS`
 depois dos modelos. Funções declaradas com `function` podem ser usadas antes de aparecerem.
+
+## A figura do Desenho 3D
+
+- `figura.js` (`FIG`) monta os itens de `GEO[id].build`, ordena por profundidade e anima a explosão: `t` vai de 0
+  (montado) a 1 (explodido), e cada item anda `ex × t` em 3D. O enquadramento sai de `measure()` (a caixa da figura
+  montada e explodida no ângulo atual) e, enquanto gira, de uma moldura fixa do tamanho da esfera que envolve a máquina.
+- `giro.js`: arrastar gira (horizontal = azimute, vertical = elevação). O 5º parâmetro de `orbitControl` deixa um
+  toque para outro controle; a figura usa isso para as peças soltas.
+
+### Peças soltas (vista Explodido)
+
+Na vista Explodido as peças se arrastam como num quebra-cabeça (`quebra-cabeca.js`):
+
+- **O que é uma peça:** o grupo de itens do desenho com o mesmo id e o mesmo `ex` (chave `id|ex`). Os 4 motores de um
+  drone saem cada um para um lado: são 4 peças. Os 4 espaçadores que sobem juntos são uma. O clique continua abrindo
+  a ficha pelo id, como antes.
+- **Arrastar:** apertar numa peça e mexer mais de 4 px leva a peça, que segue o ponteiro em unidades do SVG (captura do
+  ponteiro; mouse e toque). Apertar no fundo continua girando, e o clique sem mexer continua abrindo a ficha. A peça
+  não sai do quadro: a caixa dela fica dentro do enquadramento da vista explodida. Na vista Explodido o SVG tem
+  `touch-action: none` (no celular, arrastar na figura não rola a página; nas outras vistas continua `pan-y`).
+- **Onde fica guardado:** `S.soltas[máquina].off[chave] = [dx, dy]`, em unidades do SVG, por cima da projeção
+  normal. Girar mantém a peça no mesmo lugar em relação ao lugar projetado dela; ao fim do giro, a peça que saiu do
+  quadro volta para a borda. Só na memória: recarregar a página limpa tudo.
+- **Fora do Explodido:** o deslocamento continua guardado, mas `FIG.apply` o multiplica por `t`, então ele some ao
+  montar (com a mesma animação da explosão) e volta ao explodir. Montado, Corte e Camadas não mudaram.
+- **Enquadramento:** a medição (`measure`) ignora as peças soltas, então o quadro não pula durante o arrasto.
+- **Encaixe:** solta a menos de 18 unidades do lugar (× zoom, isto é, a largura do viewBox / 760), a peça volta ao
+  deslocamento 0. A linha "N de M peças no lugar" (`role="status"`, `aria-live="polite"`) fica na barra, ao lado
+  dos botões; depois de "Espalhar nas bordas", a última peça encaixada mostra "Todas as peças no lugar".
+- **Fantasma:** o lugar de cada peça solta aparece em traço claro (camada `.fantasmas`, fora da `.scene`, para não
+  entrar na medida do quadro). A peça solta é pintada por cima das montadas, e a que está sendo arrastada por cima de
+  todas.
+- **"Espalhar nas bordas":** as peças são ordenadas pelo ângulo em que estão em volta do centro do quadro, e cada
+  uma ganha um trecho do contorno proporcional ao tamanho dela, na mesma ordem; a volta inicial é a que deixa as
+  peças mais perto de onde estavam. Em máquinas de peças grandes (motor de indução) algumas ainda se cobrem em parte.
+  **"Reiniciar"** zera tudo.
+- **Teclado:** com uma peça escolhida (clique ou lista), Shift + ← → ↑ ↓ move a peça em passos de 24 unidades × zoom
+  (a última peça tocada daquele id; se nenhuma, todas as cópias dele). Chegando perto do lugar, ela encaixa. As setas
+  sozinhas continuam girando. Esc durante o arrasto devolve a peça para onde estava quando o arrasto começou.
+- **Teste:** o `testar.py` despacha eventos de ponteiro e de teclado de mentira em todas as máquinas: clique sem mexer
+  abre a ficha, arrastar muda o transform, soltar perto encaixa, Esc devolve, Shift + seta move e encaixa, arrastar o
+  fundo gira, espalhar tira todas do lugar sem sair do quadro, fora do Explodido nada aparece, "Reiniciar" restaura
+  e trazer todas de volta dá "Todas as peças no lugar". Para ver: `--fotos id/desenho/espalhado`.
 
 ## Como acrescentar uma máquina
 
@@ -64,5 +108,6 @@ depois dos modelos. Funções declaradas com `function` podem ser usadas antes d
 4. **Modelo da página** — acrescente as linhas `@incluir` em `src/index.html`, monte e rode `ferramentas/testar.py`.
    O teste também gera o AssemblyGraph da máquina nova e confere com o contrato ([contratos.md](contratos.md)).
    Para conferir o desenho: `python ferramentas/testar.py --so-fotos --grande --fotos id/desenho/corte/210_25`
-   (vista e, se quiser, azimute_elevação da câmera); as capturas ficam em `.tmp/fotos/`.
+   (vista e, se quiser, azimute_elevação da câmera; a vista `espalhado` é a explodida com as peças soltas nas
+   bordas); as capturas ficam em `.tmp/fotos/`.
 5. Placa e firmware são opcionais: sem `PCB_OF[id]` e `CODE[id]` as abas mostram "ainda não tem".

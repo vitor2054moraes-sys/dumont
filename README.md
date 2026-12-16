@@ -17,7 +17,7 @@ Trocar uma peça recalcula o modelo físico e a simulação. Uma página HTML ú
 
 | Seção | O que mostra |
 |---|---|
-| **Desenho 3D** | Projeção isométrica que gira com o mouse ou as setas. Quatro vistas: montada, explodida (cada peça sai na direção em que é desmontada), em corte (meia casca pelo plano do eixo) e por camadas (mecânica, potência, eletrônica, estética). Clicar numa peça abre a ficha. |
+| **Desenho 3D** | Projeção isométrica que gira com o mouse ou as setas. Quatro vistas: montada, explodida (cada peça sai na direção em que é desmontada), em corte (meia casca pelo plano do eixo) e por camadas (mecânica, potência, eletrônica, estética). Clicar numa peça abre a ficha. Na vista explodida as peças se arrastam como num quebra-cabeça: "Espalhar nas bordas" desmonta tudo, perto do lugar a peça encaixa, e Shift + setas move a peça escolhida pelo teclado. |
 | **Peças** | Ficha técnica e equivalentes de cada peça. Trocar recalcula tudo e avisa quando a combinação não funciona. |
 | **Ligações** | Diagrama de fios e sinais, mais a tabela de/para com pino, tipo e cabo. |
 | **Dinâmica** | Simulação no tempo por integração passo a passo, com controles (acelerador, carga, inércia). |

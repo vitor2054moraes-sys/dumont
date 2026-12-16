@@ -311,6 +311,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .cam-read{font:11px var(--anatomy-mono);color:var(--anatomy-muted);padding:0 6px;min-width:70px;text-align:center;font-variant-numeric:tabular-nums}
 .fig-svg{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .fig-svg.dragging,.pcb3d-svg.dragging{cursor:grabbing}
+.fig-host[data-view="explodido"] .fig-svg{touch-action:none}
+.fig-host[data-view="explodido"] .pt{cursor:grab}
+.fantasma{opacity:.4;pointer-events:none}
+.fantasma *{fill:none!important;stroke-dasharray:3 2}
+.pz-status{font:11px var(--anatomy-mono);color:var(--anatomy-muted);padding:0 6px;font-variant-numeric:tabular-nums}
 .fig-svg:focus,.pcb3d-svg:focus{outline:none}.fig-svg:focus-visible,.pcb3d-svg:focus-visible{outline:2px solid var(--c-uart);outline-offset:4px}
 .foot{font-size:11.5px;color:var(--anatomy-muted);margin:18px 0 0;line-height:1.5}
 /* ---- projetos ---- */
@@ -417,7 +422,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <div id="stage" class="stage"></div>
     </div>
     <div id="legend" class="legend"></div>
-    <p class="foot">Desenhos isométricos feitos com uma adaptação do kit Anatomy (github.com/wheresryan22/anatomy, licença MIT, © 2026 Ryan); placas feitas no KiCad 7. Números são valores típicos de catálogo e modelos físicos simplificados: confira o datasheet de cada peça antes de comprar. Teclas: / pesquisar · 1–5 profundidade · E explodir · ← → ↑ ↓ girar · T giro automático · R vista inicial.</p>
+    <p class="foot">Desenhos isométricos feitos com uma adaptação do kit Anatomy (github.com/wheresryan22/anatomy, licença MIT, © 2026 Ryan); placas feitas no KiCad 7. Números são valores típicos de catálogo e modelos físicos simplificados: confira o datasheet de cada peça antes de comprar. Teclas: / pesquisar · 1–5 profundidade · E explodir · ← → ↑ ↓ girar · Shift + setas mover a peça escolhida (Explodido) · T giro automático · R vista inicial.</p>
   </main>
   <section class="info" id="info" aria-live="polite"></section>
 </div>
@@ -7040,6 +7045,7 @@ const S = {
   spin: !matchMedia("(prefers-reduced-motion: reduce)").matches,
   turn: false,
   cam: {},
+  soltas: {}, // peças soltas da vista Explodido, por máquina (só na memória)
   dyn: {},
   q: "",
   grp: "",
@@ -7061,10 +7067,11 @@ const camOf = (id) => {
 
 // ------------------------------------------------------------------ giro com o mouse/dedo
 // Arrastar na horizontal gira em torno do eixo vertical; na vertical muda a altura da câmera.
-function orbitControl(svg, get, set, done) {
+// `pula(e)`, se vier, deixa o toque para outro (na vista Explodido, o toque numa peça arrasta a peça).
+function orbitControl(svg, get, set, done, pula) {
   let start = null, moved = false;
   svg.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || (pula && pula(e))) { start = null; return; }
     start = { x: e.clientX, y: e.clientY, ...get(), id: e.pointerId };
     moved = false;
   });
@@ -7090,14 +7097,15 @@ const FIG = {
   W: 760, Hh: 500,
   init(host) {
     this.host = host;
-    host.innerHTML = `<svg class="iso-svg fig-svg" viewBox="0 0 ${this.W} ${this.Hh}" role="img" tabindex="0"><g class="scene"></g></svg>`;
-    this.svg = $("svg", host); this.scene = $(".scene", this.svg);
+    host.innerHTML = `<svg class="iso-svg fig-svg" viewBox="0 0 ${this.W} ${this.Hh}" role="img" tabindex="0"><g class="fantasmas" aria-hidden="true"></g><g class="scene"></g></svg>`;
+    this.svg = $("svg", host); this.scene = $(".scene", this.svg); this.ghosts = $(".fantasmas", this.svg);
     this.t = 0; this.target = 0; this.cut = false; this.clock = 0; this.last = performance.now(); this.lastLive = 0; this.lastBuild = 0;
-    this.vb = null; this.vbT = null; this.orbiting = false;
+    this.vb = null; this.vbT = null; this.orbiting = false; this.drag = null;
     this.svg.addEventListener("click", (e) => { if (this.svg.dataset.dragged) return; const g = e.target.closest("[data-part]"); if (g) selectPart(g.dataset.part); });
     this.svg.addEventListener("pointerover", (e) => { if (this.svg.classList.contains("dragging")) return; const g = e.target.closest("[data-part]"); if (g) hoverPart(g.dataset.part); });
     this.svg.addEventListener("pointerleave", () => hoverPart(null));
-    orbitControl(this.svg, () => ({ ...camOf(S.m) }), (az, el) => this.setCam(az, el, true), () => this.endOrbit());
+    ligarPecasSoltas(this.svg); // na vista Explodido, arrastar uma peça leva a peça; arrastar o fundo gira
+    orbitControl(this.svg, () => ({ ...camOf(S.m) }), (az, el) => this.setCam(az, el, true), () => this.endOrbit(), (e) => !!pecaSob(e));
     const io = new IntersectionObserver((en) => { this.visible = en[0].isIntersecting; if (this.visible) this.kick(); });
     io.observe(host);
     this.visible = true;
@@ -7120,6 +7128,7 @@ const FIG = {
     this.build(true);
     this.measure();
     this.apply(true);
+    renderPecasStatus();
   },
   project() {
     const c = camOf(S.m);
@@ -7134,7 +7143,7 @@ const FIG = {
     this.g.build(this.H, this.model.sel, (id, anchor, svg, o = {}) => items.push({ id, anchor, svg, ...o }));
     const parts = Object.fromEntries(m.parts.map((p) => [p.id, p]));
     const reuse = !fresh && this.items && this.items.length === items.length && items.every((it, i) => it.id === this.items[i].id);
-    if (!reuse) this.scene.innerHTML = "";
+    if (!reuse) { this.scene.innerHTML = ""; this.ghosts.innerHTML = ""; }
     this.items = items.map((it, i) => {
       const el = reuse ? this.items[i].el : document.createElementNS("http://www.w3.org/2000/svg", "g");
       if (!reuse) {
@@ -7143,7 +7152,9 @@ const FIG = {
         el.dataset.layer = parts[it.id]?.camada || "mec";
       }
       el.innerHTML = it.live ? it.live(this.clock) : typeof it.svg === "function" ? it.svg() : it.svg;
-      it.el = el; it.i = i; it.shell = !!parts[it.id]?.shell;
+      it.el = el; it.i = i; it.shell = !!parts[it.id]?.shell; it.pz = chavePeca(it);
+      it.gh = reuse ? this.items[i].gh : null; // o "fantasma": o lugar da peça solta, em traço claro
+      if (it.gh) it.gh.innerHTML = el.innerHTML;
       return it;
     });
     if (!reuse) this.order = null;
@@ -7198,15 +7209,29 @@ const FIG = {
   },
   apply(force, measuring) {
     const P = this.P, U = this.g.U, t = this.t;
+    // peças soltas (quebra-cabeça): deslocamento na tela por cima da projeção, só quando a figura está explodida (× t);
+    // nunca na medição, para o enquadramento não depender delas
+    const sol = !measuring && t > 0 && S.soltas[S.m] ? S.soltas[S.m].off : null;
     const keyed = [];
     for (const it of this.items) {
       const show = measuring ? !it.cutOnly && (t > 0 ? !it.closed : !(it.open || it.inside)) : this.visibleItem(it);
       it.el.style.display = show ? "" : "none";
       const ex = it.ex || [0, 0, 0];
       const off = [ex[0] * t * U, ex[1] * t * U, ex[2] * t * U];
-      it.el.setAttribute("transform", translateAlong(P, off));
+      const d = sol && sol[it.pz];
+      if (d) {
+        const [hx, hy] = axisVector(P, off);
+        it.el.setAttribute("transform", `translate(${fine(hx + d[0] * t)} ${fine(hy + d[1] * t)})`);
+      } else it.el.setAttribute("transform", translateAlong(P, off));
+      if (!measuring && (d || it.gh)) {
+        if (d && !it.gh) { it.gh = document.createElementNS("http://www.w3.org/2000/svg", "g"); it.gh.setAttribute("class", "fantasma"); it.gh.innerHTML = it.el.innerHTML; this.ghosts.appendChild(it.gh); }
+        it.gh.style.display = d && show ? "" : "none";
+        if (d) it.gh.setAttribute("transform", translateAlong(P, off));
+      }
       const anc = typeof it.anchor === "function" ? it.anchor(this.clock) : it.anchor;
-      const key = (it.lay || 0) * 1e6 + depthOf([anc[0] * U + off[0], anc[1] * U + off[1], anc[2] * U + off[2]], P) + (it.sub || 0) * 1e-2;
+      // a peça solta fica por cima das montadas, e a que está sendo arrastada por cima de todas
+      const lift = this.drag && this.drag.key === it.pz && t > 0 ? 2e9 : d ? 1e9 : 0;
+      const key = lift + (it.lay || 0) * 1e6 + depthOf([anc[0] * U + off[0], anc[1] * U + off[1], anc[2] * U + off[2]], P) + (it.sub || 0) * 1e-2;
       keyed.push([key, it]);
     }
     keyed.sort((a, b) => a[0] - b[0]);
@@ -7232,6 +7257,7 @@ const FIG = {
     this.measure();
     this.orbiting = false;
     this.apply(true);
+    prenderSoltas();
     renderOrbitInfo();
   },
   set(view) {
@@ -7314,6 +7340,228 @@ function renderOrbitInfo() {
   el.textContent = `${Math.round(c.az)}° · ${Math.round(c.el)}°`;
 }
 
+// ------------------------------------------------------------------ peças soltas (vista Explodido)
+// Na vista Explodido, cada peça pode ser arrastada como num quebra-cabeça. "Peça" aqui é o grupo de itens do desenho
+// com o mesmo id e o mesmo `ex` (os 4 motores de um drone saem em direções diferentes: são 4 peças; os 4 espaçadores
+// que sobem juntos são uma). O deslocamento fica em S.soltas[máquina].off[chave], em unidades do SVG (o viewBox),
+// por cima da projeção normal: girar a figura mantém cada peça no mesmo lugar em relação ao lugar projetado dela.
+// Só na memória (nada vai para o localStorage). Fora do Explodido o deslocamento continua guardado, mas não aparece
+// (FIG.apply multiplica por t, que é 0 nas outras vistas).
+const SOLTA = { limite: 18, passo: 24, mexe: 4, margem: 6 };
+let ARRASTO = null;
+
+function soltasDe(id) { return (S.soltas[id] = S.soltas[id] || { off: {}, espalhou: false, msg: "", ultima: null }); }
+// unidades do SVG por unidade do quadro de 760: o limite do encaixe e o passo do teclado acompanham o zoom
+function zoomFig() { const vb = FIG.vbT || FIG.vb; return vb ? vb[2] / FIG.W : 1; }
+function chavePeca(it) { return `${it.id}|${(it.ex || [0, 0, 0]).map((v) => Math.round(v * 1000) / 1000).join(",")}`; }
+
+function pecasSoltaveis() {
+  const gs = new Map();
+  if (!FIG.items) return gs;
+  for (const it of FIG.items) {
+    if (it.closed || it.cutOnly) continue; // o que não aparece na vista explodida
+    if (!gs.has(it.pz)) gs.set(it.pz, { key: it.pz, id: it.id, items: [] });
+    gs.get(it.pz).items.push(it);
+  }
+  return gs;
+}
+// caixa da peça no lugar dela (vista explodida, t = 1), em unidades do SVG
+function caixaCasa(g) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const it of g.items) {
+    if (it.el.style.display === "none") continue;
+    const b = it.el.getBBox();
+    if (!b.width && !b.height) continue;
+    const [hx, hy] = axisVector(FIG.P, (it.ex || [0, 0, 0]).map((v) => v * FIG.g.U));
+    x0 = Math.min(x0, b.x + hx); y0 = Math.min(y0, b.y + hy); x1 = Math.max(x1, b.x + b.width + hx); y1 = Math.max(y1, b.y + b.height + hy);
+  }
+  return x0 === Infinity ? null : [x0, y0, x1 - x0, y1 - y0];
+}
+// deslocamento que mantém a caixa da peça dentro do quadro F; peça maior que o quadro só anda enquanto cobre o quadro
+// inteiro naquela direção (assim ela ainda pode voltar ao lugar, que fica dentro do quadro)
+function prenderNoQuadro(o, b, F, m) {
+  const lim = (v, a, w, A, W) => { const lo = A + m - a, hi = A + W - m - (a + w); return clamp(v, Math.min(lo, hi), Math.max(lo, hi)); };
+  return [lim(o[0], b[0], b[2], F[0], F[2]), lim(o[1], b[1], b[3], F[1], F[3])];
+}
+function contarNoLugar() {
+  const so = soltasDe(S.m), gs = [...pecasSoltaveis().keys()];
+  return { n: gs.filter((k) => !so.off[k]).length, total: gs.length };
+}
+function renderPecasStatus() {
+  const el = $("#pz-status");
+  if (!el) return;
+  const { n, total } = contarNoLugar(), msg = soltasDe(S.m).msg;
+  el.textContent = `${msg ? msg + " · " : ""}${n} de ${total} peças no lugar`;
+}
+function nomePeca(id) { const p = partOf(machine(), id); return p ? p.nome : id; }
+
+// encaixe: perto do próprio lugar, a peça volta para o deslocamento 0
+function encaixar(so, key) {
+  const o = so.off[key];
+  if (!o || Math.hypot(o[0], o[1]) >= SOLTA.limite * zoomFig()) return false;
+  delete so.off[key];
+  return true;
+}
+function avisoEncaixe(so, ids) {
+  const { n, total } = contarNoLugar();
+  if (n === total && so.espalhou) { so.espalhou = false; so.msg = "Todas as peças no lugar"; }
+  else so.msg = `Encaixou: ${nomePeca(ids[0])}`;
+}
+
+function pecaSob(e) {
+  if (S.sec !== "desenho" || S.view !== "explodido" || FIG.target !== 1 || e.button !== 0 || !FIG.items) return null;
+  const g = e.target && e.target.closest ? e.target.closest("[data-part]") : null;
+  return g ? FIG.items.find((it) => it.el === g) || null : null;
+}
+function paraSvg(svg, x, y) {
+  const m = svg.getScreenCTM();
+  if (!m) return [x, y];
+  const q = new DOMPoint(x, y).matrixTransform(m.inverse());
+  return [q.x, q.y];
+}
+
+function ligarPecasSoltas(svg) {
+  svg.addEventListener("pointerdown", (e) => {
+    const it = pecaSob(e);
+    if (!it) return;
+    ARRASTO = { svg, pid: e.pointerId, x: e.clientX, y: e.clientY, key: it.pz, id: it.id, moved: false };
+  });
+  svg.addEventListener("pointermove", (e) => {
+    const a = ARRASTO;
+    if (!a || a.svg !== svg || e.pointerId !== a.pid) return;
+    if (!a.moved) {
+      if (Math.hypot(e.clientX - a.x, e.clientY - a.y) <= SOLTA.mexe) return;
+      const g = pecasSoltaveis().get(a.key);
+      a.caixa = g && caixaCasa(g);
+      if (!a.caixa) { ARRASTO = null; return; }
+      a.moved = true;
+      a.u0 = paraSvg(svg, a.x, a.y);
+      a.ini = (soltasDe(S.m).off[a.key] || [0, 0]).slice();
+      try { svg.setPointerCapture(e.pointerId); } catch {}
+      svg.classList.add("dragging");
+      FIG.drag = { key: a.key };
+      soltasDe(S.m).ultima = a.key;
+    }
+    e.preventDefault();
+    const u = paraSvg(svg, e.clientX, e.clientY);
+    const o = prenderNoQuadro([a.ini[0] + u[0] - a.u0[0], a.ini[1] + u[1] - a.u0[1]], a.caixa, FIG.frame(1), 4 * zoomFig());
+    soltasDe(S.m).off[a.key] = o;
+    FIG.apply(false);
+  });
+  const fim = (cancelar) => (e) => {
+    const a = ARRASTO;
+    if (!a || a.svg !== svg || e.pointerId !== a.pid) return;
+    if (a.moved) soltarPeca(cancelar); else ARRASTO = null;
+  };
+  svg.addEventListener("pointerup", fim(false));
+  svg.addEventListener("pointercancel", fim(true));
+  svg.addEventListener("lostpointercapture", fim(false));
+}
+function soltarPeca(cancelar) {
+  const a = ARRASTO;
+  if (!a) return;
+  ARRASTO = null; FIG.drag = null;
+  a.svg.classList.remove("dragging");
+  a.svg.dataset.dragged = "1"; setTimeout(() => delete a.svg.dataset.dragged, 0); // o clique do fim do arrasto não abre a ficha
+  try { a.svg.releasePointerCapture(a.pid); } catch {}
+  const so = soltasDe(S.m);
+  if (cancelar) {
+    if (a.ini[0] || a.ini[1]) so.off[a.key] = a.ini; else delete so.off[a.key];
+    so.msg = "A peça voltou para onde estava";
+  } else if (encaixar(so, a.key)) avisoEncaixe(so, [a.id]);
+  else so.msg = `${nomePeca(a.id)} solta`;
+  FIG.apply(false);
+  renderPecasStatus();
+}
+// Esc durante o arrasto: a peça volta para onde estava quando o arrasto começou
+function cancelarArrastoPeca() { if (ARRASTO && ARRASTO.moved) { soltarPeca(true); return true; } return false; }
+
+// Shift + setas: move a peça escolhida (a última tocada, se for da peça escolhida; senão, todas as cópias dela)
+function moverPecaTeclado(dx, dy) {
+  if (!FIG.svg || S.sec !== "desenho" || S.view !== "explodido" || !S.sel) return false;
+  const so = soltasDe(S.m);
+  let gs = [...pecasSoltaveis().values()].filter((g) => g.id === S.sel);
+  if (gs.some((g) => g.key === so.ultima)) gs = gs.filter((g) => g.key === so.ultima);
+  if (!gs.length) return false;
+  const z = zoomFig(), F = FIG.frame(1), step = SOLTA.passo * z;
+  let encaixou = false;
+  for (const g of gs) {
+    const b = caixaCasa(g);
+    if (!b) continue;
+    const o0 = so.off[g.key] || [0, 0];
+    const o = prenderNoQuadro([o0[0] + dx * step, o0[1] + dy * step], b, F, 4 * z);
+    so.off[g.key] = o;
+    if (Math.hypot(o[0], o[1]) < Math.hypot(o0[0], o0[1]) && encaixar(so, g.key)) encaixou = true;
+    else if (!o[0] && !o[1]) delete so.off[g.key];
+  }
+  if (encaixou) avisoEncaixe(so, [S.sel]); else so.msg = `${nomePeca(S.sel)} solta`;
+  FIG.apply(false);
+  renderPecasStatus();
+  return true;
+}
+
+// "Espalhar nas bordas": cada peça vai para um ponto da borda do quadro, na direção em que já estava, como as peças
+// de um quebra-cabeça ainda não montado
+function espalharPecas() {
+  if (!FIG.svg || S.view !== "explodido" || !FIG.items) return;
+  const F = FIG.frame(1), z = zoomFig(), m = SOLTA.margem * z;
+  const gs = [...pecasSoltaveis().values()].map((g) => ({ ...g, b: caixaCasa(g) })).filter((g) => g.b);
+  const n = gs.length;
+  if (!n) return;
+  const cx = F[0] + F[2] / 2, cy = F[1] + F[3] / 2;
+  const [x0, y0, w, h] = [F[0] + m, F[1] + m, F[2] - 2 * m, F[3] - 2 * m], P = 2 * (w + h);
+  // o ponto do contorno a s unidades do canto de cima à esquerda, no sentido horário
+  const naBorda = (s) => {
+    s = ((s % P) + P) % P;
+    if (s < w) return [x0 + s, y0];
+    if (s < w + h) return [x0 + w, y0 + s - w];
+    if (s < 2 * w + h) return [x0 + w - (s - w - h), y0 + h];
+    return [x0, y0 + h - (s - 2 * w - h)];
+  };
+  const ang = ([x, y]) => Math.atan2(y - cy, x - cx);
+  const centro = (b) => [b[0] + b[2] / 2, b[1] + b[3] / 2];
+  gs.sort((a, b) => ang(centro(a.b)) - ang(centro(b.b)));
+  // cada peça ganha um trecho do contorno do tamanho dela, na ordem do ângulo em que já estava (as grandes não
+  // ficam espremidas entre as vizinhas); a volta inicial é a que deixa as peças mais perto de onde estavam
+  const tam = gs.map((g) => (g.b[2] + g.b[3]) / 2), soma = tam.reduce((x, y) => x + y, 0);
+  const meio = []; let acc = 0;
+  for (const t of tam) { meio.push(((acc + t / 2) / soma) * P); acc += t; }
+  let melhor = 0, menor = Infinity;
+  for (let k = 0; k < 64; k++) {
+    const fase = (k / 64) * P;
+    let dist = 0;
+    gs.forEach((g, i) => { const c = centro(g.b), v = naBorda(fase + meio[i]); dist += Math.hypot(v[0] - c[0], v[1] - c[1]); });
+    if (dist < menor) { menor = dist; melhor = fase; }
+  }
+  const so = soltasDe(S.m);
+  gs.forEach((g, i) => {
+    const c = centro(g.b), v = naBorda(melhor + meio[i]);
+    so.off[g.key] = prenderNoQuadro([v[0] - c[0], v[1] - c[1]], g.b, F, m);
+  });
+  so.espalhou = true;
+  so.msg = "Peças espalhadas: arraste cada uma de volta ao lugar";
+  FIG.apply(true);
+  renderPecasStatus();
+}
+function reiniciarPecas() {
+  const so = soltasDe(S.m);
+  so.off = {}; so.espalhou = false; so.msg = ""; so.ultima = null;
+  if (FIG.svg) FIG.apply(true);
+  renderPecasStatus();
+}
+// depois de girar: a peça solta que saiu do quadro volta para dentro dele
+function prenderSoltas() {
+  if (!FIG.svg || S.view !== "explodido" || FIG.orbiting) return;
+  const so = soltasDe(S.m), gs = pecasSoltaveis(), F = FIG.frame(1), m = 4 * zoomFig();
+  let mudou = false;
+  for (const [k, o] of Object.entries(so.off)) {
+    const g = gs.get(k), b = g && caixaCasa(g);
+    if (!b) continue;
+    const p = prenderNoQuadro(o, b, F, m);
+    if (Math.abs(p[0] - o[0]) > 0.01 || Math.abs(p[1] - o[1]) > 0.01) { so.off[k] = p; mudou = true; }
+  }
+  if (mudou) FIG.apply(true);
+}
 // ------------------------------------------------------------------ ações
 function recompute() { MODEL = modelOf(machine(), choiceOf(S.m)); }
 
@@ -7397,8 +7645,14 @@ function renderBar() {
       <button id="reset" title="Voltar à vista inicial (R)">Inicial</button>
       <span id="cam-read" class="cam-read"></span>
       <button id="spin" aria-pressed="${S.spin}" title="Animação das partes que giram">Animar</button>
-    </div>`;
+    </div>${S.view === "explodido" ? `
+    <div class="orbit pz" role="group" aria-label="Peças soltas">
+      <button id="pz-espalhar" title="Levar todas as peças para as bordas, como um quebra-cabeça desmontado">Espalhar nas bordas</button>
+      <button id="pz-reiniciar" title="Pôr todas as peças de volta no lugar">Reiniciar</button>
+      <span id="pz-status" class="pz-status" role="status" aria-live="polite"></span>
+    </div>` : ""}`;
     renderOrbitInfo();
+    renderPecasStatus();
     return;
   }
   if (S.sec === "pcb") {
@@ -7428,7 +7682,7 @@ function renderCorners() {
   const idx = MACHINES.indexOf(m) + 1;
   const sec = S.sec;
   const hint = sec === "desenho"
-    ? { montado: "Arraste para girar · clique numa peça", explodido: "Peças separadas · arraste para girar", corte: "Carenagens removidas · arraste para girar", camadas: "Ligue e desligue as camadas" }[S.view]
+    ? { montado: "Arraste para girar · clique numa peça", explodido: "Arraste uma peça para soltá-la · o fundo gira", corte: "Carenagens removidas · arraste para girar", camadas: "Ligue e desligue as camadas" }[S.view]
     : { projetos: "Escolha um projeto", ligacoes: "Fios e sinais entre as peças", pecas: "Troque peças no painel", dinamica: "Mexa nos controles", pcb: S.pcb.modo === "3d" ? "Arraste para girar a placa" : "Clique numa trilha ou peça", codigo: "Firmware e configuração", consertar: "Foto, sintoma e causas prováveis" }[sec];
   let read = "";
   const pid = hoverId || S.sel;
@@ -7484,7 +7738,7 @@ function legendFor() {
   const view = S.sec === "desenho" ? S.view : S.sec;
   if (view === "camadas") return Object.entries(CAMADAS).map(([k, c]) => `<span class="key"><i style="background:var(--c-${k})"></i>${c.nome}: ${c.desc}</span>`).join("");
   if (view === "ligacoes") return Object.entries(TIPOS_LIG).map(([k, t]) => `<span class="key"><svg width="18" height="8"><path d="M1 4H17" stroke="${t.cor}" stroke-width="1.6" ${t.dash ? `stroke-dasharray="${t.dash}"` : ""}/></svg>${t.nome}</span>`).join("");
-  if (view === "explodido") return `<span class="key">Cada peça se afasta na direção em que é desmontada. Arraste para ver por outro ângulo; clique numa peça para ver a ficha.</span>`;
+  if (view === "explodido") return `<span class="key">Cada peça se afasta na direção em que é desmontada. Arraste uma peça para levá-la aonde quiser, como num quebra-cabeça: solta perto do lugar dela, ela encaixa. “Espalhar nas bordas” desmonta tudo; “Reiniciar” põe tudo de volta. Arraste o fundo para girar; clique numa peça para ver a ficha. Pelo teclado: escolha a peça e use Shift + ← → ↑ ↓; Esc durante o arrasto devolve a peça.</span>`;
   if (view === "corte") return `<span class="key">Carcaças, carenagens e tampas ficam ocultas para mostrar o interior.</span>`;
   if (view === "montado") return `<span class="key">Arraste a figura para girar (ou use ← → ↑ ↓). Passe o mouse sobre uma peça para ver o nome; clique para abrir a ficha.</span>`;
   if (view === "pcb") return `<span class="key"><i class="pl-F"></i>trilhas da frente</span><span class="key"><i class="pl-B"></i>trilhas do verso</span><span class="key"><i class="pl-P"></i>pads e vias</span><span class="key">Clique numa trilha para acender a net inteira; clique numa peça para ver a ficha.</span>`;
@@ -9356,6 +9610,8 @@ document.addEventListener("click", (e) => {
   if (d.tilt) return rotateBy(0, +d.tilt);
   if (b.id === "turn") return toggleTurn();
   if (b.id === "reset") return resetCam();
+  if (b.id === "pz-espalhar") return espalharPecas();
+  if (b.id === "pz-reiniciar") return reiniciarPecas();
   if (b.id === "spin") { S.spin = !S.spin; b.setAttribute("aria-pressed", S.spin); if (FIG.svg) FIG.kick(); return; }
   if (d.pm) { S.pcb.modo = d.pm; renderBar(); renderStage(); renderCorners(); return; }
   if (d.pl) { S.pcb[d.pl] = !S.pcb[d.pl]; renderBar(); renderStage(); return; }
@@ -9387,6 +9643,10 @@ document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
   const rot = S.sec === "desenho" || (S.sec === "pcb" && S.pcb.modo === "3d");
+  if (k === "Escape" && cancelarArrastoPeca()) { e.preventDefault(); return; }
+  // Explodido: Shift + setas move a peça escolhida (as setas sozinhas continuam girando)
+  const seta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+  if (seta && e.shiftKey && moverPecaTeclado(...seta)) { e.preventDefault(); return; }
   if (k >= "1" && k <= "5") setDepth(+k);
   else if (k === "e" || k === "E") setView(S.view === "explodido" ? "montado" : "explodido");
   else if (k === "Escape" && S.sel) selectPart(S.sel);

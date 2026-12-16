@@ -3,14 +3,15 @@ const FIG = {
   W: 760, Hh: 500,
   init(host) {
     this.host = host;
-    host.innerHTML = `<svg class="iso-svg fig-svg" viewBox="0 0 ${this.W} ${this.Hh}" role="img" tabindex="0"><g class="scene"></g></svg>`;
-    this.svg = $("svg", host); this.scene = $(".scene", this.svg);
+    host.innerHTML = `<svg class="iso-svg fig-svg" viewBox="0 0 ${this.W} ${this.Hh}" role="img" tabindex="0"><g class="fantasmas" aria-hidden="true"></g><g class="scene"></g></svg>`;
+    this.svg = $("svg", host); this.scene = $(".scene", this.svg); this.ghosts = $(".fantasmas", this.svg);
     this.t = 0; this.target = 0; this.cut = false; this.clock = 0; this.last = performance.now(); this.lastLive = 0; this.lastBuild = 0;
-    this.vb = null; this.vbT = null; this.orbiting = false;
+    this.vb = null; this.vbT = null; this.orbiting = false; this.drag = null;
     this.svg.addEventListener("click", (e) => { if (this.svg.dataset.dragged) return; const g = e.target.closest("[data-part]"); if (g) selectPart(g.dataset.part); });
     this.svg.addEventListener("pointerover", (e) => { if (this.svg.classList.contains("dragging")) return; const g = e.target.closest("[data-part]"); if (g) hoverPart(g.dataset.part); });
     this.svg.addEventListener("pointerleave", () => hoverPart(null));
-    orbitControl(this.svg, () => ({ ...camOf(S.m) }), (az, el) => this.setCam(az, el, true), () => this.endOrbit());
+    ligarPecasSoltas(this.svg); // na vista Explodido, arrastar uma peça leva a peça; arrastar o fundo gira
+    orbitControl(this.svg, () => ({ ...camOf(S.m) }), (az, el) => this.setCam(az, el, true), () => this.endOrbit(), (e) => !!pecaSob(e));
     const io = new IntersectionObserver((en) => { this.visible = en[0].isIntersecting; if (this.visible) this.kick(); });
     io.observe(host);
     this.visible = true;
@@ -33,6 +34,7 @@ const FIG = {
     this.build(true);
     this.measure();
     this.apply(true);
+    renderPecasStatus();
   },
   project() {
     const c = camOf(S.m);
@@ -47,7 +49,7 @@ const FIG = {
     this.g.build(this.H, this.model.sel, (id, anchor, svg, o = {}) => items.push({ id, anchor, svg, ...o }));
     const parts = Object.fromEntries(m.parts.map((p) => [p.id, p]));
     const reuse = !fresh && this.items && this.items.length === items.length && items.every((it, i) => it.id === this.items[i].id);
-    if (!reuse) this.scene.innerHTML = "";
+    if (!reuse) { this.scene.innerHTML = ""; this.ghosts.innerHTML = ""; }
     this.items = items.map((it, i) => {
       const el = reuse ? this.items[i].el : document.createElementNS("http://www.w3.org/2000/svg", "g");
       if (!reuse) {
@@ -56,7 +58,9 @@ const FIG = {
         el.dataset.layer = parts[it.id]?.camada || "mec";
       }
       el.innerHTML = it.live ? it.live(this.clock) : typeof it.svg === "function" ? it.svg() : it.svg;
-      it.el = el; it.i = i; it.shell = !!parts[it.id]?.shell;
+      it.el = el; it.i = i; it.shell = !!parts[it.id]?.shell; it.pz = chavePeca(it);
+      it.gh = reuse ? this.items[i].gh : null; // o "fantasma": o lugar da peça solta, em traço claro
+      if (it.gh) it.gh.innerHTML = el.innerHTML;
       return it;
     });
     if (!reuse) this.order = null;
@@ -111,15 +115,29 @@ const FIG = {
   },
   apply(force, measuring) {
     const P = this.P, U = this.g.U, t = this.t;
+    // peças soltas (quebra-cabeça): deslocamento na tela por cima da projeção, só quando a figura está explodida (× t);
+    // nunca na medição, para o enquadramento não depender delas
+    const sol = !measuring && t > 0 && S.soltas[S.m] ? S.soltas[S.m].off : null;
     const keyed = [];
     for (const it of this.items) {
       const show = measuring ? !it.cutOnly && (t > 0 ? !it.closed : !(it.open || it.inside)) : this.visibleItem(it);
       it.el.style.display = show ? "" : "none";
       const ex = it.ex || [0, 0, 0];
       const off = [ex[0] * t * U, ex[1] * t * U, ex[2] * t * U];
-      it.el.setAttribute("transform", translateAlong(P, off));
+      const d = sol && sol[it.pz];
+      if (d) {
+        const [hx, hy] = axisVector(P, off);
+        it.el.setAttribute("transform", `translate(${fine(hx + d[0] * t)} ${fine(hy + d[1] * t)})`);
+      } else it.el.setAttribute("transform", translateAlong(P, off));
+      if (!measuring && (d || it.gh)) {
+        if (d && !it.gh) { it.gh = document.createElementNS("http://www.w3.org/2000/svg", "g"); it.gh.setAttribute("class", "fantasma"); it.gh.innerHTML = it.el.innerHTML; this.ghosts.appendChild(it.gh); }
+        it.gh.style.display = d && show ? "" : "none";
+        if (d) it.gh.setAttribute("transform", translateAlong(P, off));
+      }
       const anc = typeof it.anchor === "function" ? it.anchor(this.clock) : it.anchor;
-      const key = (it.lay || 0) * 1e6 + depthOf([anc[0] * U + off[0], anc[1] * U + off[1], anc[2] * U + off[2]], P) + (it.sub || 0) * 1e-2;
+      // a peça solta fica por cima das montadas, e a que está sendo arrastada por cima de todas
+      const lift = this.drag && this.drag.key === it.pz && t > 0 ? 2e9 : d ? 1e9 : 0;
+      const key = lift + (it.lay || 0) * 1e6 + depthOf([anc[0] * U + off[0], anc[1] * U + off[1], anc[2] * U + off[2]], P) + (it.sub || 0) * 1e-2;
       keyed.push([key, it]);
     }
     keyed.sort((a, b) => a[0] - b[0]);
@@ -145,6 +163,7 @@ const FIG = {
     this.measure();
     this.orbiting = false;
     this.apply(true);
+    prenderSoltas();
     renderOrbitInfo();
   },
   set(view) {

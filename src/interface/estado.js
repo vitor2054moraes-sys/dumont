@@ -29,6 +29,7 @@ const S = {
   spin: !matchMedia("(prefers-reduced-motion: reduce)").matches,
   turn: false,
   cam: {},
+  soltas: {}, // peças soltas da vista Explodido, por máquina (só na memória)
   dyn: {},
   q: "",
   grp: "",

@@ -12,6 +12,8 @@ document.addEventListener("click", (e) => {
   if (d.tilt) return rotateBy(0, +d.tilt);
   if (b.id === "turn") return toggleTurn();
   if (b.id === "reset") return resetCam();
+  if (b.id === "pz-espalhar") return espalharPecas();
+  if (b.id === "pz-reiniciar") return reiniciarPecas();
   if (b.id === "spin") { S.spin = !S.spin; b.setAttribute("aria-pressed", S.spin); if (FIG.svg) FIG.kick(); return; }
   if (d.pm) { S.pcb.modo = d.pm; renderBar(); renderStage(); renderCorners(); return; }
   if (d.pl) { S.pcb[d.pl] = !S.pcb[d.pl]; renderBar(); renderStage(); return; }
@@ -43,6 +45,10 @@ document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
   const rot = S.sec === "desenho" || (S.sec === "pcb" && S.pcb.modo === "3d");
+  if (k === "Escape" && cancelarArrastoPeca()) { e.preventDefault(); return; }
+  // Explodido: Shift + setas move a peça escolhida (as setas sozinhas continuam girando)
+  const seta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+  if (seta && e.shiftKey && moverPecaTeclado(...seta)) { e.preventDefault(); return; }
   if (k >= "1" && k <= "5") setDepth(+k);
   else if (k === "e" || k === "E") setView(S.view === "explodido" ? "montado" : "explodido");
   else if (k === "Escape" && S.sel) selectPart(S.sel);

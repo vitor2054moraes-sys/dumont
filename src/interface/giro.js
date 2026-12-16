@@ -1,9 +1,10 @@
 // ------------------------------------------------------------------ giro com o mouse/dedo
 // Arrastar na horizontal gira em torno do eixo vertical; na vertical muda a altura da câmera.
-function orbitControl(svg, get, set, done) {
+// `pula(e)`, se vier, deixa o toque para outro (na vista Explodido, o toque numa peça arrasta a peça).
+function orbitControl(svg, get, set, done, pula) {
   let start = null, moved = false;
   svg.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || (pula && pula(e))) { start = null; return; }
     start = { x: e.clientX, y: e.clientY, ...get(), id: e.pointerId };
     moved = false;
   });

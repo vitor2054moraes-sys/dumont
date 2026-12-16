@@ -34,8 +34,14 @@ function renderBar() {
       <button id="reset" title="Voltar à vista inicial (R)">Inicial</button>
       <span id="cam-read" class="cam-read"></span>
       <button id="spin" aria-pressed="${S.spin}" title="Animação das partes que giram">Animar</button>
-    </div>`;
+    </div>${S.view === "explodido" ? `
+    <div class="orbit pz" role="group" aria-label="Peças soltas">
+      <button id="pz-espalhar" title="Levar todas as peças para as bordas, como um quebra-cabeça desmontado">Espalhar nas bordas</button>
+      <button id="pz-reiniciar" title="Pôr todas as peças de volta no lugar">Reiniciar</button>
+      <span id="pz-status" class="pz-status" role="status" aria-live="polite"></span>
+    </div>` : ""}`;
     renderOrbitInfo();
+    renderPecasStatus();
     return;
   }
   if (S.sec === "pcb") {
@@ -65,7 +71,7 @@ function renderCorners() {
   const idx = MACHINES.indexOf(m) + 1;
   const sec = S.sec;
   const hint = sec === "desenho"
-    ? { montado: "Arraste para girar · clique numa peça", explodido: "Peças separadas · arraste para girar", corte: "Carenagens removidas · arraste para girar", camadas: "Ligue e desligue as camadas" }[S.view]
+    ? { montado: "Arraste para girar · clique numa peça", explodido: "Arraste uma peça para soltá-la · o fundo gira", corte: "Carenagens removidas · arraste para girar", camadas: "Ligue e desligue as camadas" }[S.view]
     : { projetos: "Escolha um projeto", ligacoes: "Fios e sinais entre as peças", pecas: "Troque peças no painel", dinamica: "Mexa nos controles", pcb: S.pcb.modo === "3d" ? "Arraste para girar a placa" : "Clique numa trilha ou peça", codigo: "Firmware e configuração", consertar: "Foto, sintoma e causas prováveis" }[sec];
   let read = "";
   const pid = hoverId || S.sel;
@@ -121,7 +127,7 @@ function legendFor() {
   const view = S.sec === "desenho" ? S.view : S.sec;
   if (view === "camadas") return Object.entries(CAMADAS).map(([k, c]) => `<span class="key"><i style="background:var(--c-${k})"></i>${c.nome}: ${c.desc}</span>`).join("");
   if (view === "ligacoes") return Object.entries(TIPOS_LIG).map(([k, t]) => `<span class="key"><svg width="18" height="8"><path d="M1 4H17" stroke="${t.cor}" stroke-width="1.6" ${t.dash ? `stroke-dasharray="${t.dash}"` : ""}/></svg>${t.nome}</span>`).join("");
-  if (view === "explodido") return `<span class="key">Cada peça se afasta na direção em que é desmontada. Arraste para ver por outro ângulo; clique numa peça para ver a ficha.</span>`;
+  if (view === "explodido") return `<span class="key">Cada peça se afasta na direção em que é desmontada. Arraste uma peça para levá-la aonde quiser, como num quebra-cabeça: solta perto do lugar dela, ela encaixa. “Espalhar nas bordas” desmonta tudo; “Reiniciar” põe tudo de volta. Arraste o fundo para girar; clique numa peça para ver a ficha. Pelo teclado: escolha a peça e use Shift + ← → ↑ ↓; Esc durante o arrasto devolve a peça.</span>`;
   if (view === "corte") return `<span class="key">Carcaças, carenagens e tampas ficam ocultas para mostrar o interior.</span>`;
   if (view === "montado") return `<span class="key">Arraste a figura para girar (ou use ← → ↑ ↓). Passe o mouse sobre uma peça para ver o nome; clique para abrir a ficha.</span>`;
   if (view === "pcb") return `<span class="key"><i class="pl-F"></i>trilhas da frente</span><span class="key"><i class="pl-B"></i>trilhas do verso</span><span class="key"><i class="pl-P"></i>pads e vias</span><span class="key">Clique numa trilha para acender a net inteira; clique numa peça para ver a ficha.</span>`;
