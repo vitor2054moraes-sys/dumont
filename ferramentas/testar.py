@@ -221,11 +221,33 @@ ROTEIRO = r"""
     });
     res[m.id] = r;
   }
+  // guia de primeiro acesso: abre sozinho sem a marca, cada passo mostra um alvo visível, fecha, marca, volta e reabre
+  const guia = {};
+  pega("guia", () => {
+    localStorage.removeItem("atlas:guia");
+    setSec("desenho");
+    const antes = S.sec;
+    guiaNoPrimeiroAcesso();
+    guia.abriu = !$("#guia").hidden;
+    guia.passos = [];
+    for (const p of GUIA) {
+      const el = p.alvo && document.querySelector(p.alvo);
+      guia.passos.push({ titulo: p.titulo, alvo: p.alvo, ok: !p.alvo || (!!el && el.offsetParent !== null && el.classList.contains("guia-alvo")) });
+      $("#guia-proximo").click();
+    }
+    guia.fechou = $("#guia").hidden && !document.querySelector(".guia-alvo");
+    guia.marca = store.get("guia", 0);
+    guia.voltou = S.sec === antes;
+    $("#b-guia").click();
+    guia.reabre = !$("#guia").hidden && $("#guia-contagem").textContent === `Passo 1 de ${GUIA.length}`;
+    $("#guia").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    guia.esc = $("#guia").hidden;
+  });
   pega("projetos", () => setSec("projetos"));
   __INDICE_JS__
   const pre = document.createElement("pre");
   pre.id = "resultado-teste";
-  pre.textContent = JSON.stringify({ erros, res, total: MACHINES.length, indice, busca, conserto });
+  pre.textContent = JSON.stringify({ erros, res, total: MACHINES.length, indice, busca, conserto, guia });
   document.body.appendChild(pre);
 })();
 </script>
@@ -767,7 +789,9 @@ def pagina_com(tmp: Path, nome: str, script: str) -> Path:
     destino = tmp / nome
     # a última ocorrência: o código da página tem "</body>" dentro de strings
     antes, _, depois = texto.rpartition("</body>")
-    destino.write_text(antes + script + "</body>" + depois, encoding="utf-8")
+    # o guia de primeiro acesso não abre sozinho nas páginas de teste e nas fotos (o roteiro testa o guia à parte)
+    sem_guia = '<script>store.set("guia", 1);</script>'
+    destino.write_text(antes + sem_guia + script + "</body>" + depois, encoding="utf-8")
     return destino
 
 
@@ -822,6 +846,19 @@ def testar(filtro: list[str], grafos: bool = False) -> int:
         falhas += len(info["vazias"])
     for e in dados["erros"][:30]:
         print(f"  ERRO {e}")
+    g = dados.get("guia") or {}
+    prob_guia = [f"passo {p['titulo']}: o alvo {p['alvo']} não aparece contornado" for p in g.get("passos", []) if not p["ok"]]
+    for chave, texto in (("abriu", "não abriu sozinho na primeira visita"), ("fechou", "não fechou no Concluir"),
+                         ("voltou", "não voltou para a seção de antes"), ("reabre", "o botão Guia não reabriu no passo 1"),
+                         ("esc", "Esc não fechou")):
+        if not g.get(chave):
+            prob_guia.append(texto)
+    if g.get("marca") != 1:
+        prob_guia.append("não guardou a marca de visto")
+    print(f"  guia de primeiro acesso: {len(g.get('passos', []))} passos  {'ok' if not prob_guia else f'{len(prob_guia)} problema(s)'}")
+    for e in prob_guia:
+        print(f"      - {e}")
+    falhas += len(prob_guia)
     cadeia = contratos.conferir_exemplos(dados["res"].get("f450", {}).get("grafo"))
     n_fb, falhas_fb = contratos.conferir_feedback()
     cadeia += falhas_fb

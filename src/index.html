@@ -16,6 +16,7 @@
     <div class="brand">Atlas de Engenharia<small>máquinas elétricas por dentro</small></div>
     <nav id="secs" class="secs" role="tablist" aria-label="Seções"></nav>
     <button id="proj-chip" class="proj-chip" title="Trocar de projeto (/)"></button>
+    <button id="b-guia" class="guia-btn" type="button" title="Abrir o guia de primeiro acesso">Guia</button>
   </header>
   <main class="main">
     <div id="bar" class="bar"></div>
@@ -29,6 +30,12 @@
     <p class="foot">Desenhos isométricos feitos com uma adaptação do kit Anatomy (github.com/wheresryan22/anatomy, licença MIT, © 2026 Ryan); placas feitas no KiCad 7. Números são valores típicos de catálogo e modelos físicos simplificados: confira o datasheet de cada peça antes de comprar. Teclas: / pesquisar · 1–5 profundidade · E explodir · ← → ↑ ↓ girar · Shift + setas mover a peça escolhida (Explodido) · T giro automático · R vista inicial.</p>
   </main>
   <section class="info" id="info" aria-live="polite"></section>
+</div>
+<div class="guia" id="guia" role="dialog" aria-labelledby="guia-titulo" aria-describedby="guia-texto" tabindex="-1" hidden>
+  <p class="guia-contagem" id="guia-contagem"></p>
+  <h2 id="guia-titulo"></h2>
+  <p id="guia-texto"></p>
+  <div class="guia-botoes"><button type="button" id="guia-pular">Pular o guia</button><span></span><button type="button" id="guia-voltar">Voltar</button><button type="button" id="guia-proximo" class="guia-proximo">Próximo</button></div>
 </div>
 <script>
 @incluir kit/iso.js
@@ -109,6 +116,7 @@
 @incluir pipeline/consertar.js
 @incluir interface/consertar.js
 @incluir interface/eventos.js
+@incluir interface/guia.js
 </script>
 </body>
 </html>

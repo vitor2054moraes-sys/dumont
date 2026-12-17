@@ -404,6 +404,23 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 /* ---- telas menores ---- */
 @media (max-width:1180px){.app{grid-template-columns:minmax(0,1fr)}.info{height:auto;position:static;border-left:0;border-top:1px solid var(--line);padding:22px}.top .brand small{display:none}}
 @media (max-width:760px){.top{height:auto;flex-wrap:wrap;gap:6px 10px;padding:8px 12px;position:sticky}.brand{font-size:14px}.secs{order:3;flex-basis:100%}.proj-chip{margin-left:auto;padding:3px 9px;max-width:55vw}.main{padding:12px}.plate{padding:40px 8px 48px;min-height:300px}.dp span{display:none}.dp{padding:3px}.dp[aria-current] span{display:inline;padding-right:6px}.tiles{grid-template-columns:1fr 1fr}.projs{grid-template-columns:1fr 1fr;gap:8px}.pbody{padding:8px}.pn{font-size:13.5px}.ps{display:none}.search{min-width:0;flex-basis:100%}.cam-read{display:none}}
+/* guia de primeiro acesso: cartão no canto, sem cobrir a tela; o botão explicado ganha um contorno */
+.guia-btn{padding:5px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px;color:var(--anatomy-strong)}
+.guia-btn:hover{border-color:var(--anatomy-mid)}
+.guia{position:fixed;right:18px;bottom:18px;z-index:50;width:min(360px,calc(100vw - 36px));padding:14px 16px;border-radius:10px;background:var(--anatomy-card);color:var(--anatomy-text);box-shadow:0 0 0 1px var(--anatomy-mid),0 10px 30px #0006;font-family:var(--ui)}
+.guia[hidden]{display:none}
+.guia:focus{outline:none}
+.guia h2{margin:2px 0 6px;font-size:15px;color:var(--anatomy-strong)}
+.guia p{margin:0;font-size:13px;line-height:1.45}
+.guia .guia-contagem{font:500 10px var(--anatomy-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--anatomy-muted)}
+.guia-botoes{display:flex;gap:8px;align-items:center;margin-top:12px}
+.guia-botoes span{flex:1}
+.guia-botoes button{padding:5px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:12.5px;color:var(--anatomy-strong)}
+.guia-botoes button:disabled{opacity:.45}
+.guia-botoes .guia-proximo{border-color:var(--anatomy-blue);color:var(--anatomy-blue)}
+.guia-alvo{outline:2px solid var(--anatomy-blue)!important;outline-offset:3px;border-radius:6px}
+@media (pointer:coarse){.guia-btn,.guia-botoes button{min-height:44px}}
+@media (max-width:760px){.guia{right:8px;bottom:8px;width:calc(100vw - 16px)}}
 </style>
 </head>
 <body class="iso">
@@ -412,6 +429,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     <div class="brand">Atlas de Engenharia<small>máquinas elétricas por dentro</small></div>
     <nav id="secs" class="secs" role="tablist" aria-label="Seções"></nav>
     <button id="proj-chip" class="proj-chip" title="Trocar de projeto (/)"></button>
+    <button id="b-guia" class="guia-btn" type="button" title="Abrir o guia de primeiro acesso">Guia</button>
   </header>
   <main class="main">
     <div id="bar" class="bar"></div>
@@ -425,6 +443,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     <p class="foot">Desenhos isométricos feitos com uma adaptação do kit Anatomy (github.com/wheresryan22/anatomy, licença MIT, © 2026 Ryan); placas feitas no KiCad 7. Números são valores típicos de catálogo e modelos físicos simplificados: confira o datasheet de cada peça antes de comprar. Teclas: / pesquisar · 1–5 profundidade · E explodir · ← → ↑ ↓ girar · Shift + setas mover a peça escolhida (Explodido) · T giro automático · R vista inicial.</p>
   </main>
   <section class="info" id="info" aria-live="polite"></section>
+</div>
+<div class="guia" id="guia" role="dialog" aria-labelledby="guia-titulo" aria-describedby="guia-texto" tabindex="-1" hidden>
+  <p class="guia-contagem" id="guia-contagem"></p>
+  <h2 id="guia-titulo"></h2>
+  <p id="guia-texto"></p>
+  <div class="guia-botoes"><button type="button" id="guia-pular">Pular o guia</button><span></span><button type="button" id="guia-voltar">Voltar</button><button type="button" id="guia-proximo" class="guia-proximo">Próximo</button></div>
 </div>
 <script>
 /*
@@ -9683,6 +9707,88 @@ addEventListener("hashchange", () => {
 recompute();
 renderAll(true);
 
+// ------------------------------------------------------------------ guia de primeiro acesso
+// Pedido do adm (15/12/2026: "avisos de primeiro acesso para que um iniciante entenda o que é cada botão", e 16/12:
+// "Faço também um guia para o Atlas? sim"). Um cartão no canto, sem cobrir a tela, que passa pelas partes da página;
+// o botão explicado ganha um contorno. Abre sozinho só na primeira visita; o botão "Guia", no topo, reabre.
+// O Atlas não tem conta: no navegador fica só a marca "já viu" (atlas:guia), nada pessoal. Sem armazenamento (o
+// navegador recusa), o guia não abre sozinho, para não aparecer a cada visita.
+const GUIA = [
+  { titulo: "Bem-vindo", sec: "projetos", alvo: null,
+    texto: "O Atlas mostra máquinas elétricas por dentro: motores, drones, veículos e uma furadeira. Este guia mostra cada parte da página; dá para pular e rever no botão “Guia”, no topo." },
+  { titulo: "Projetos", sec: "projetos", alvo: "#busca",
+    texto: "Pesquise por projeto, peça ou assunto (ex.: ESP32, contator, hélice) ou filtre pelo tipo logo ao lado. Clique num cartão para abrir o projeto. A tecla / volta para esta busca." },
+  { titulo: "Seções", sec: "desenho", alvo: "#secs",
+    texto: "Cada seção mostra o projeto aberto de um jeito: Desenho 3D, Ligações (o diagrama), Peças (a lista), Dinâmica (a simulação), Placa PCB, Código e Consertar." },
+  { titulo: "Vistas do desenho", sec: "desenho", alvo: "#bar .views",
+    texto: "Montado, Explodido, Corte e Camadas. Na vista Explodido as peças se arrastam como num quebra-cabeça. A tecla E alterna entre montado e explodido." },
+  { titulo: "A figura", sec: "desenho", alvo: "#stage",
+    texto: "Arraste no fundo para girar (ou use as setas do teclado; R volta à vista inicial). Clique numa peça para abrir a ficha dela." },
+  { titulo: "Profundidade", sec: "desenho", alvo: "#depth",
+    texto: "Quanto detalhe os textos mostram, de 1 (Visão geral) a 5 (Especialista). No nível Engenharia aparecem as fórmulas dos cálculos. As teclas 1 a 5 trocam o nível." },
+  { titulo: "O painel", sec: "desenho", alvo: "#info",
+    texto: "A ficha do projeto ou da peça escolhida, com as peças equivalentes para trocar. Os números são valores típicos de catálogo: confira a folha de dados antes de comprar." },
+  { titulo: "Trocar de projeto", sec: "desenho", alvo: "#proj-chip",
+    texto: "O projeto aberto. Clique aqui para voltar à lista e escolher outro." },
+  { titulo: "Consertar", sec: "desenho", alvo: '#secs [data-sec="consertar"]',
+    texto: "Mande a foto e conte o defeito: o Atlas sugere causas prováveis e o que fazer, e uma checagem de segurança bloqueia ação perigosa." },
+  { titulo: "Pronto", sec: null, alvo: "#b-guia",
+    texto: "Este botão abre o guia de novo quando quiser." },
+];
+let guiaPasso = 0, guiaVoltarPara = null;
+
+function guiaArmazena() {
+  try { localStorage.setItem("atlas:teste-guia", "1"); localStorage.removeItem("atlas:teste-guia"); return true; } catch { return false; }
+}
+function guiaLimpar() { for (const x of document.querySelectorAll(".guia-alvo")) x.classList.remove("guia-alvo"); }
+
+function guiaDesenhar() {
+  const p = GUIA[guiaPasso];
+  if (p.sec) setSec(p.sec);
+  $("#guia-contagem").textContent = `Passo ${guiaPasso + 1} de ${GUIA.length}`;
+  $("#guia-titulo").textContent = p.titulo;
+  $("#guia-texto").textContent = p.texto;
+  $("#guia-voltar").disabled = guiaPasso === 0;
+  $("#guia-proximo").textContent = guiaPasso === GUIA.length - 1 ? "Concluir" : "Próximo";
+  guiaLimpar();
+  const alvo = p.alvo && document.querySelector(p.alvo);
+  if (alvo && alvo.offsetParent !== null) {
+    alvo.classList.add("guia-alvo");
+    alvo.scrollIntoView({ block: "nearest" });
+  }
+  $("#guia").focus({ preventScroll: true });
+}
+
+function abrirGuia() {
+  guiaPasso = 0;
+  guiaVoltarPara = S.sec;
+  $("#guia").hidden = false;
+  guiaDesenhar();
+}
+
+function fecharGuia() {
+  if ($("#guia").hidden) return;
+  $("#guia").hidden = true;
+  guiaLimpar();
+  store.set("guia", 1);
+  if (guiaVoltarPara) setSec(guiaVoltarPara); // volta para onde a pessoa estava
+  guiaVoltarPara = null;
+}
+
+function guiaNoPrimeiroAcesso() {
+  if (guiaArmazena() && !store.get("guia", 0)) abrirGuia();
+}
+
+$("#b-guia").addEventListener("click", abrirGuia);
+$("#guia-voltar").addEventListener("click", () => { guiaPasso = Math.max(0, guiaPasso - 1); guiaDesenhar(); });
+$("#guia-proximo").addEventListener("click", () => {
+  if (guiaPasso === GUIA.length - 1) return fecharGuia();
+  guiaPasso += 1;
+  guiaDesenhar();
+});
+$("#guia-pular").addEventListener("click", fecharGuia);
+$("#guia").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); fecharGuia(); } });
+setTimeout(guiaNoPrimeiroAcesso, 300);
 </script>
 </body>
 </html>

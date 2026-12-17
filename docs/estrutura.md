@@ -28,6 +28,7 @@ Todo arquivo de `src/` precisa estar no modelo (a montagem recusa arquivo solto)
 | `pipeline/consertar.js` | Fase 4: identificação pela foto, diagnóstico e recomendação a partir do rascunho do Claude, montados e conferidos pela página |
 | `pipeline/grafo-montagem.js` | `grafoMontagem(máquina, escolhas)`: converte os dados da máquina e a vista explodida no contrato AssemblyGraph (ver [contratos.md](contratos.md)) |
 | `interface/` | estado, figura animada, abas, painel lateral, diagrama, lista de peças, dinâmica, seção Consertar (`consertar.js`: foto sem EXIF, relato, resultado conferido), eventos; `peca-imagem.js` desenha só a peça escolhida na ficha (a do desenho 3D, no ângulo atual; a da placa, vista de cima com os pinos numerados) |
+| `interface/guia.js` | guia de primeiro acesso: cartão no canto com 10 passos (`GUIA`: título, seção, alvo, texto), o alvo ganha o contorno `.guia-alvo`; abre sozinho só na primeira visita (marca `atlas:guia` no navegador, e só se o navegador guarda) e reabre pelo botão "Guia" do topo; ao fechar volta para a seção de antes. O `testar.py` marca o guia como visto nas páginas de teste e nas fotos e testa o guia à parte |
 | `interface/quebra-cabeca.js` | peças soltas da vista Explodido: arrastar, encaixar, "Espalhar nas bordas", "Reiniciar", Shift + setas e Esc (ver abaixo) |
 
 A ordem importa só para constantes (`const`): `MACHINES` antes das máquinas, `GEO` antes dos desenhos, `MODELS`

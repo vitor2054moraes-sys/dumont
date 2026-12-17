@@ -27,6 +27,8 @@ single HTML page, no server, no dependencies.**
 
 Five depth levels, from overview to formulas (Engineering level) and specialist notes.
 
+On the first visit, a 10-step guide (in Portuguese) walks through each part of the page; the "Guia" button at the top opens it again.
+
 | Layers | Dynamics | Wiring |
 |---|---|---|
 | ![Electric motorcycle by layers](docs/imagens/camadas.png) | ![Traction PMSM: speed and shaft power over time, with field weakening above base speed](docs/imagens/dinamica.png) | ![Induction motor wiring diagram and cable table](docs/imagens/ligacoes.png) |

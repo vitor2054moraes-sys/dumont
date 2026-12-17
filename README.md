@@ -27,6 +27,8 @@ Trocar uma peça recalcula o modelo físico e a simulação. Uma página HTML ú
 
 Cinco níveis de profundidade: da visão geral às fórmulas (nível Engenharia) e às notas de especialista.
 
+Na primeira visita, um guia de 10 passos mostra cada parte da página; o botão "Guia", no topo, abre de novo.
+
 | Camadas | Dinâmica | Ligações |
 |---|---|---|
 | ![Moto elétrica por camadas: quadro e rodas em cinza, bateria e motor no cubo em laranja, carenagem em roxo](docs/imagens/camadas.png) | ![PMSM de tração: rotação e potência no eixo ao longo do tempo, com o enfraquecimento de campo acima da rotação base](docs/imagens/dinamica.png) | ![Motor de indução: diagrama da rede trifásica ao acionamento, à caixa de ligação e às bobinas, com a tabela de cabos](docs/imagens/ligacoes.png) |
