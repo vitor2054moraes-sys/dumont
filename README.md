@@ -91,10 +91,10 @@ python ferramentas/atalho.py     # cria um atalho na área de trabalho do Window
 
 ## Próximo passo
 
-Visão por foto: fotografar uma peça ou ferramenta com defeito e receber o projeto equivalente do atlas, com o que
-consertar ou melhorar. Os contratos das etapas e o índice de busca já existem ([docs/contratos.md](docs/contratos.md),
-[docs/indice.md](docs/indice.md)). Falta a identificação pela foto e a checagem de segurança que bloqueia. Plano em
-[docs/visao-e-rag.md](docs/visao-e-rag.md).
+A visão por foto já existe: na seção Consertar, a foto de uma peça ou ferramenta com defeito leva ao projeto
+equivalente do atlas, com causas prováveis e o que fazer, e a checagem de segurança bloqueia ação perigosa
+([docs/consertar.md](docs/consertar.md)). Falta a última fase do plano: ajustar a identificação com fotos reais,
+anotando o que ela acertou e o que errou ([docs/visao-e-rag.md](docs/visao-e-rag.md), seção 7).
 
 ## Sobre
 

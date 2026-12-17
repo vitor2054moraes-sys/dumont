@@ -95,11 +95,13 @@ As fotos não ficam guardadas: vão só para a análise. Guardar histórico de c
 
 1. **Índice vetorial e busca por texto.** `ferramentas/indexar.py` gera o índice a partir de `src/maquinas/` e da
    base de falhas; o Atlas ganha "descreva o defeito"; um conjunto de perguntas com respostas esperadas mede o acerto
-   (recall@5) sem gastar nada.
-2. **Furadeira** completa: dados, modelo, desenho e falhas.
+   (recall@5) sem gastar nada. *(Feito em 12/12/2026: `src/pipeline/indice.js`, com BM25 como padrão; o índice é
+   montado na página, sem banco vetorial; ver `docs/indice.md`.)*
+2. **Furadeira** completa: dados, modelo, desenho e falhas. *(Feito em 13/12/2026.)*
 3. **Visão:** botão "Analisar foto" (escolher o arquivo da foto; a câmera ao vivo é bloqueada dentro do artifact, mas no celular o seletor de arquivos costuma oferecer tirar a foto na hora), chamada a Claude, busca, resposta,
-   e o Atlas navega até a peça.
-4. **Ajuste com fotos reais**: o que ele identificou e o que errou.
+   e o Atlas navega até a peça. *(Feito em 13/12/2026: a seção Consertar, com a checagem de segurança que bloqueia;
+   ver `docs/consertar.md`.)*
+4. **Ajuste com fotos reais**: o que ele identificou e o que errou. *(Falta: depende de fotos do adm.)*
 
 ## Fontes
 

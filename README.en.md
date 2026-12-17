@@ -90,10 +90,10 @@ python ferramentas/atalho.py     # creates a Windows desktop shortcut (Edge in i
 
 ## Next
 
-Vision from a photo: photograph a faulty part or tool and get the atlas's equivalent project, with what to fix or
-improve. The stage contracts and the search index are in place ([docs/contratos.md](docs/contratos.md),
-[docs/indice.md](docs/indice.md)). Still to come: identification from the photo and the blocking safety check. Plan in
-[docs/visao-e-rag.md](docs/visao-e-rag.md) (Portuguese).
+Vision from a photo is in place: in the Consertar section, a photo of a faulty part or tool leads to the atlas's
+equivalent project, with likely causes and what to do, and the safety check blocks dangerous actions
+([docs/consertar.md](docs/consertar.md)). The last phase of the plan is still to come: tuning the identification with
+real photos, noting what it got right and wrong ([docs/visao-e-rag.md](docs/visao-e-rag.md), section 7, Portuguese).
 
 ## About
 
