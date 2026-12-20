@@ -135,7 +135,7 @@ function legendaMateriais() {
   const m = machine();
   const vistos = new Map(); let sem = 0;
   for (const p of m.parts) {
-    const mat = materialAgora(m, p.id);
+    const mat = corAgora(m, p.id);
     if (mat) vistos.set(mat.k, mat.nome); else sem++;
   }
   const keys = [...vistos].map(([k, nome]) => `<span class="key"><i class="mat-sw" style="background:var(--m-${k})"></i>${esc(nome)}</span>`);

@@ -191,7 +191,7 @@ ROTEIRO = r"""
       });
       for (let i = 0; i < p.opts.length; i++) pega(`${m.id} ${p.id}[${i}]`, () => {
         swap(p.id, i); r.trocas++;
-        const mat = materialDe(m, p, p.opts[i]);
+        const mat = corDe(m, p, p.opts[i]);
         const els = FIG.items.filter((it) => it.id === p.id).map((it) => it.el);
         if (els.some((el) => el.dataset.mat !== (mat ? mat.k : undefined))) r.vazias.push(`${p.id}[${i}] cor do material: esperado ${mat ? mat.k : "nenhum"}, no desenho ${els.map((el) => el.dataset.mat || "nenhum").join("/")}`);
         if (mat && S.view !== "camadas" && !$("#legend").textContent.includes(mat.nome)) r.vazias.push(`${p.id}[${i}] a legenda não mostra ${mat.nome}`);
@@ -262,6 +262,11 @@ ROTEIRO = r"""
       const mm = MACHINES.find((x) => x.id === mid), pp = mm.parts.find((x) => x.id === pid);
       const r = materialDe(mm, pp, pp.opts[i]);
       materiais.casos.push({ caso: `${mid}/${pid}[${i}]`, ok: (r ? r.k : null) === k && (r ? r.origem : null) === origem, achado: r ? `${r.k} (${r.origem}: ${r.trecho})` : "nenhum" });
+    }
+    // aerodinâmica: cinza claro na cor, o material continua na ficha
+    for (const [mid, pid, i, k] of [["f450", "prop", 1, "carbono"], ["carro", "roda", 0, "borracha"], ["asa", "asa", 0, "espuma"], ["inducao", "vent", 0, "plastico"]]) {
+      const mm = MACHINES.find((x) => x.id === mid), pp = mm.parts.find((x) => x.id === pid), c = corDe(mm, pp, pp.opts[i]);
+      materiais.casos.push({ caso: `${mid}/${pid}[${i}] aerodinâmica`, ok: !!c && c.k === "aero" && !!c.mat && c.mat.k === k, achado: c ? `${c.k}, material ${c.mat ? c.mat.k : "nenhum"}` : "nenhum" });
     }
     setMachine("motor", "desenho"); setView("montado"); FIG.t = 0; FIG.apply(true);
     const cobre = document.querySelector('.pt[data-mat="cobre"] .iso-top, .pt[data-mat="cobre"] .iso-shade, .pt[data-mat="cobre"] .tb-body');

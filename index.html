@@ -162,7 +162,7 @@ a{color:var(--c-uart)}
 /* Cor pelo material (src/dados/materiais.js, pedido do adm em 19/12/2026). As variáveis --anatomy-* são
    retingidas DENTRO da peça; --base-* guarda o tom do tema (calculado no .iso), então luz, emendas, seleção e
    tubos continuam como antes, só que na cor do material. A vista Camadas mantém as cores das camadas. */
-.iso{--base-paper:var(--anatomy-paper);--base-face:var(--anatomy-face);--base-top:var(--anatomy-top);--base-shade-0:var(--anatomy-shade-0);--base-shade-1:var(--anatomy-shade-1);--base-shade-2:var(--anatomy-shade-2);--base-shade-3:var(--anatomy-shade-3);--base-lit-top:var(--anatomy-lit-top);--base-lit-shade:var(--anatomy-lit-shade);--m-aco:#8e9cab;--m-acoel:#5e7391;--m-aluminio:#d3d7dc;--m-cobre:#d07a3e;--m-latao:#cfa83f;--m-ferrite:#7a675a;--m-ndfeb:#a8bfd6;--m-grafite:#5a5a5a;--m-fr4:#2e9a56;--m-carbono:#3a4150;--m-vidro:#ece6d2;--m-borracha:#4a4440;--m-espuma:#e4e1d6;--m-plastico:#7a6fa0;--mp:46%}
+.iso{--base-paper:var(--anatomy-paper);--base-face:var(--anatomy-face);--base-top:var(--anatomy-top);--base-shade-0:var(--anatomy-shade-0);--base-shade-1:var(--anatomy-shade-1);--base-shade-2:var(--anatomy-shade-2);--base-shade-3:var(--anatomy-shade-3);--base-lit-top:var(--anatomy-lit-top);--base-lit-shade:var(--anatomy-lit-shade);--m-aco:#8e9cab;--m-acoel:#5e7391;--m-aluminio:#d3d7dc;--m-cobre:#d07a3e;--m-latao:#cfa83f;--m-ferrite:#7a675a;--m-ndfeb:#a8bfd6;--m-grafite:#5a5a5a;--m-fr4:#2e9a56;--m-carbono:#3a4150;--m-vidro:#ece6d2;--m-borracha:#4a4440;--m-espuma:#e4e1d6;--m-plastico:#7a6fa0;--m-aero:#d9dbdd;--mp:46%}
 .iso[data-theme="light"]{--mp:58%}
 .fig-host:not([data-view="camadas"]) .pt[data-mat],.peca-img[data-mat]{--anatomy-paper:color-mix(in oklab,var(--mc) var(--mp),var(--base-paper));--anatomy-face:color-mix(in oklab,var(--mc) var(--mp),var(--base-face));--anatomy-top:color-mix(in oklab,var(--mc) var(--mp),var(--base-top));--anatomy-shade-0:color-mix(in oklab,var(--mc) var(--mp),var(--base-shade-0));--anatomy-shade-1:color-mix(in oklab,var(--mc) var(--mp),var(--base-shade-1));--anatomy-shade-2:color-mix(in oklab,var(--mc) var(--mp),var(--base-shade-2));--anatomy-shade-3:color-mix(in oklab,var(--mc) var(--mp),var(--base-shade-3));--anatomy-lit-top:color-mix(in oklab,var(--mc) var(--mp),var(--base-lit-top));--anatomy-lit-shade:color-mix(in oklab,var(--mc) var(--mp),var(--base-lit-shade))}
 .pt[data-mat="aco"],.peca-img[data-mat="aco"]{--mc:var(--m-aco)}
@@ -179,6 +179,7 @@ a{color:var(--c-uart)}
 .pt[data-mat="borracha"],.peca-img[data-mat="borracha"]{--mc:var(--m-borracha)}
 .pt[data-mat="espuma"],.peca-img[data-mat="espuma"]{--mc:var(--m-espuma)}
 .pt[data-mat="plastico"],.peca-img[data-mat="plastico"]{--mc:var(--m-plastico)}
+.pt[data-mat="aero"],.peca-img[data-mat="aero"]{--mc:var(--m-aero);--mp:72%}
 .mat-sw{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none;box-shadow:0 0 0 1px var(--anatomy-faint)}
 .mat-tit{color:var(--anatomy-text)}.mat-fim{flex-basis:100%;height:0}
 .mat-linha{display:flex;align-items:center;gap:7px;margin:8px 0 0;color:var(--anatomy-muted);font-size:12.5px}
@@ -6831,6 +6832,9 @@ const FALHAS_PLACAS = [
 // antitravamento, não o plástico). Uma única dedução, marcada "dedução do Atlas": rolamento é de aço.
 // Peça sem material escrito (placa eletrônica, bateria, motor inteiro, que juntam vários materiais) fica no cinza
 // de sempre, e a legenda diz "material não informado". As cores ficam no CSS (--m-<chave>), uma para cada tema.
+// Peças que dependem de aerodinâmica (hélices, rodas, asa, ventiladores) ficam num cinza clarinho, seja qual for o
+// material (pedido do adm, 19/12/2026: "aquilo que depende de aerodinâmica como rodas; hélices deixe em uma cor de
+// cinza clarinho"); a ficha continua dizendo o material delas.
 
 const MATERIAIS = {
   aco: { nome: "Aço e ferro fundido" },
@@ -6847,7 +6851,16 @@ const MATERIAIS = {
   borracha: { nome: "Borracha, TPU e silicone" },
   espuma: { nome: "Espuma (EPO, EPP)" },
   plastico: { nome: "Plástico" },
+  aero: { nome: "Cinza claro: hélices, rodas, asa e ventiladores (aerodinâmica)" },
 };
+
+// As peças de aerodinâmica, por máquina/peça.
+const MAT_AERO = new Set([
+  "microdrone/prop", "fpv/prop", "f450/prop", "asa/prop", "lancha/prop", // hélices
+  "carro/roda", "moto/roda",                                             // rodas
+  "asa/asa", "asa/fus", "asa/cauda",                                     // asa, fuselagem e empenagem
+  "inducao/vent", "relutancia/vent", "furadeira/vent",                   // ventiladores dos motores
+]);
 
 // [chave, palavras]. A ordem só desempata duas palavras que começam no mesmo ponto (a mais longa vence).
 const MAT_PALAVRAS = [
@@ -6923,6 +6936,17 @@ function materialAgora(m, id) {
   const p = partOf(m, id);
   if (!p) return null;
   return materialDe(m, p, p.opts[choiceOf(m.id)[id] ?? 0]);
+}
+
+// A cor do desenho: o cinza claro das peças de aerodinâmica ou a do material. → { k, nome, mat } ou null.
+function corDe(m, p, opt) {
+  const mat = materialDe(m, p, opt);
+  if (p && MAT_AERO.has(`${m.id}/${p.id}`)) return { k: "aero", nome: MATERIAIS.aero.nome, mat };
+  return mat ? { k: mat.k, nome: mat.nome, mat } : null;
+}
+function corAgora(m, id) {
+  const p = partOf(m, id);
+  return p ? corDe(m, p, p.opts[choiceOf(m.id)[id] ?? 0]) : null;
 }
 
 // Texto curto para o rodapé e a ficha: "aço e ferro fundido (lido na ficha: “aço doce”)".
@@ -7311,7 +7335,7 @@ const FIG = {
         el.dataset.part = it.id;
         el.dataset.layer = parts[it.id]?.camada || "mec";
       }
-      const mat = materialAgora(m, it.id);
+      const mat = corAgora(m, it.id);
       if (mat) el.dataset.mat = mat.k; else delete el.dataset.mat;
       el.innerHTML = it.live ? it.live(this.clock) : typeof it.svg === "function" ? it.svg() : it.svg;
       it.el = el; it.i = i; it.shell = !!parts[it.id]?.shell; it.pz = chavePeca(it);
@@ -7908,7 +7932,7 @@ function legendaMateriais() {
   const m = machine();
   const vistos = new Map(); let sem = 0;
   for (const p of m.parts) {
-    const mat = materialAgora(m, p.id);
+    const mat = corAgora(m, p.id);
     if (mat) vistos.set(mat.k, mat.nome); else sem++;
   }
   const keys = [...vistos].map(([k, nome]) => `<span class="key"><i class="mat-sw" style="background:var(--m-${k})"></i>${esc(nome)}</span>`);
@@ -8219,9 +8243,10 @@ function partCard(m, id, d) {
   const spec = Object.entries(opt.s || {});
   spec.push(["Massa", opt.m >= 1000 ? `${num(opt.m / 1000, 1)} kg` : `${num(opt.m, opt.m < 1 ? 2 : 1)} g${p.qtd > 1 ? ` (× ${p.qtd} = ${num(opt.m * p.qtd, 1)} g)` : ""}`]);
   o.push(`<table class="spec">${spec.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>`);
-  const mat = materialDe(m, p, opt);
-  o.push(`<p class="mat-linha"><i class="mat-sw" style="background:${mat ? `var(--m-${mat.k})` : "var(--anatomy-shade-2)"}"></i>Cor no desenho: ${esc(materialTexto(mat))}</p>`);
-  o.push(`<figure class="peca-img" data-peca="${esc(id)}"${mat ? ` data-mat="${mat.k}"` : ""}></figure>`);
+  const cor = corDe(m, p, opt), mat = cor && cor.mat;
+  const texto = cor && cor.k === "aero" ? `cinza claro, peça de aerodinâmica (material: ${materialTexto(mat)})` : materialTexto(mat);
+  o.push(`<p class="mat-linha"><i class="mat-sw" style="background:${cor ? `var(--m-${cor.k})` : "var(--anatomy-shade-2)"}"></i>Cor no desenho: ${esc(texto)}</p>`);
+  o.push(`<figure class="peca-img" data-peca="${esc(id)}"${cor ? ` data-mat="${cor.k}"` : ""}></figure>`);
   if (opt.nota) o.push(`<p class="note">${esc(opt.nota)}</p>`);
   const ligs = m.ligacoes.filter((l) => l[0] === id || l[2] === id);
   if (ligs.length) {

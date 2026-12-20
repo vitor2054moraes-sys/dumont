@@ -11,6 +11,9 @@
 // antitravamento, não o plástico). Uma única dedução, marcada "dedução do Atlas": rolamento é de aço.
 // Peça sem material escrito (placa eletrônica, bateria, motor inteiro, que juntam vários materiais) fica no cinza
 // de sempre, e a legenda diz "material não informado". As cores ficam no CSS (--m-<chave>), uma para cada tema.
+// Peças que dependem de aerodinâmica (hélices, rodas, asa, ventiladores) ficam num cinza clarinho, seja qual for o
+// material (pedido do adm, 19/12/2026: "aquilo que depende de aerodinâmica como rodas; hélices deixe em uma cor de
+// cinza clarinho"); a ficha continua dizendo o material delas.
 
 const MATERIAIS = {
   aco: { nome: "Aço e ferro fundido" },
@@ -27,7 +30,16 @@ const MATERIAIS = {
   borracha: { nome: "Borracha, TPU e silicone" },
   espuma: { nome: "Espuma (EPO, EPP)" },
   plastico: { nome: "Plástico" },
+  aero: { nome: "Cinza claro: hélices, rodas, asa e ventiladores (aerodinâmica)" },
 };
+
+// As peças de aerodinâmica, por máquina/peça.
+const MAT_AERO = new Set([
+  "microdrone/prop", "fpv/prop", "f450/prop", "asa/prop", "lancha/prop", // hélices
+  "carro/roda", "moto/roda",                                             // rodas
+  "asa/asa", "asa/fus", "asa/cauda",                                     // asa, fuselagem e empenagem
+  "inducao/vent", "relutancia/vent", "furadeira/vent",                   // ventiladores dos motores
+]);
 
 // [chave, palavras]. A ordem só desempata duas palavras que começam no mesmo ponto (a mais longa vence).
 const MAT_PALAVRAS = [
@@ -103,6 +115,17 @@ function materialAgora(m, id) {
   const p = partOf(m, id);
   if (!p) return null;
   return materialDe(m, p, p.opts[choiceOf(m.id)[id] ?? 0]);
+}
+
+// A cor do desenho: o cinza claro das peças de aerodinâmica ou a do material. → { k, nome, mat } ou null.
+function corDe(m, p, opt) {
+  const mat = materialDe(m, p, opt);
+  if (p && MAT_AERO.has(`${m.id}/${p.id}`)) return { k: "aero", nome: MATERIAIS.aero.nome, mat };
+  return mat ? { k: mat.k, nome: mat.nome, mat } : null;
+}
+function corAgora(m, id) {
+  const p = partOf(m, id);
+  return p ? corDe(m, p, p.opts[choiceOf(m.id)[id] ?? 0]) : null;
 }
 
 // Texto curto para o rodapé e a ficha: "aço e ferro fundido (lido na ficha: “aço doce”)".

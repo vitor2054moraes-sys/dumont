@@ -46,7 +46,7 @@ a{color:var(--c-uart)}
 /* Cor pelo material (src/dados/materiais.js, pedido do adm em 19/12/2026). As variáveis --anatomy-* são
    retingidas DENTRO da peça; --base-* guarda o tom do tema (calculado no .iso), então luz, emendas, seleção e
    tubos continuam como antes, só que na cor do material. A vista Camadas mantém as cores das camadas. */
-.iso{--base-paper:var(--anatomy-paper);--base-face:var(--anatomy-face);--base-top:var(--anatomy-top);--base-shade-0:var(--anatomy-shade-0);--base-shade-1:var(--anatomy-shade-1);--base-shade-2:var(--anatomy-shade-2);--base-shade-3:var(--anatomy-shade-3);--base-lit-top:var(--anatomy-lit-top);--base-lit-shade:var(--anatomy-lit-shade);--m-aco:#8e9cab;--m-acoel:#5e7391;--m-aluminio:#d3d7dc;--m-cobre:#d07a3e;--m-latao:#cfa83f;--m-ferrite:#7a675a;--m-ndfeb:#a8bfd6;--m-grafite:#5a5a5a;--m-fr4:#2e9a56;--m-carbono:#3a4150;--m-vidro:#ece6d2;--m-borracha:#4a4440;--m-espuma:#e4e1d6;--m-plastico:#7a6fa0;--mp:46%}
+.iso{--base-paper:var(--anatomy-paper);--base-face:var(--anatomy-face);--base-top:var(--anatomy-top);--base-shade-0:var(--anatomy-shade-0);--base-shade-1:var(--anatomy-shade-1);--base-shade-2:var(--anatomy-shade-2);--base-shade-3:var(--anatomy-shade-3);--base-lit-top:var(--anatomy-lit-top);--base-lit-shade:var(--anatomy-lit-shade);--m-aco:#8e9cab;--m-acoel:#5e7391;--m-aluminio:#d3d7dc;--m-cobre:#d07a3e;--m-latao:#cfa83f;--m-ferrite:#7a675a;--m-ndfeb:#a8bfd6;--m-grafite:#5a5a5a;--m-fr4:#2e9a56;--m-carbono:#3a4150;--m-vidro:#ece6d2;--m-borracha:#4a4440;--m-espuma:#e4e1d6;--m-plastico:#7a6fa0;--m-aero:#d9dbdd;--mp:46%}
 .iso[data-theme="light"]{--mp:58%}
 .fig-host:not([data-view="camadas"]) .pt[data-mat],.peca-img[data-mat]{--anatomy-paper:color-mix(in oklab,var(--mc) var(--mp),var(--base-paper));--anatomy-face:color-mix(in oklab,var(--mc) var(--mp),var(--base-face));--anatomy-top:color-mix(in oklab,var(--mc) var(--mp),var(--base-top));--anatomy-shade-0:color-mix(in oklab,var(--mc) var(--mp),var(--base-shade-0));--anatomy-shade-1:color-mix(in oklab,var(--mc) var(--mp),var(--base-shade-1));--anatomy-shade-2:color-mix(in oklab,var(--mc) var(--mp),var(--base-shade-2));--anatomy-shade-3:color-mix(in oklab,var(--mc) var(--mp),var(--base-shade-3));--anatomy-lit-top:color-mix(in oklab,var(--mc) var(--mp),var(--base-lit-top));--anatomy-lit-shade:color-mix(in oklab,var(--mc) var(--mp),var(--base-lit-shade))}
 .pt[data-mat="aco"],.peca-img[data-mat="aco"]{--mc:var(--m-aco)}
@@ -63,6 +63,7 @@ a{color:var(--c-uart)}
 .pt[data-mat="borracha"],.peca-img[data-mat="borracha"]{--mc:var(--m-borracha)}
 .pt[data-mat="espuma"],.peca-img[data-mat="espuma"]{--mc:var(--m-espuma)}
 .pt[data-mat="plastico"],.peca-img[data-mat="plastico"]{--mc:var(--m-plastico)}
+.pt[data-mat="aero"],.peca-img[data-mat="aero"]{--mc:var(--m-aero);--mp:72%}
 .mat-sw{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none;box-shadow:0 0 0 1px var(--anatomy-faint)}
 .mat-tit{color:var(--anatomy-text)}.mat-fim{flex-basis:100%;height:0}
 .mat-linha{display:flex;align-items:center;gap:7px;margin:8px 0 0;color:var(--anatomy-muted);font-size:12.5px}
