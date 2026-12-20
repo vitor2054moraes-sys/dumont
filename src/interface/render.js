@@ -77,7 +77,8 @@ function renderCorners() {
   const pid = hoverId || S.sel;
   if (pid && FIG.items && sec === "desenho") {
     const p = partOf(m, pid); const opt = p.opts[choiceOf(S.m)[pid] ?? 0];
-    read = `${p.nome} · ${opt.n}`;
+    const mat = materialAgora(m, pid);
+    read = `${p.nome} · ${opt.n}${mat ? ` · ${mat.nome.toLowerCase()}` : ""}`;
   } else if (sec === "pcb") {
     const B = PCBS[PCB_OF[S.m]];
     read = B ? `${B.slug} · ${num(B.bbox[2], 1)} × ${num(B.bbox[3], 1)} mm` : "";
@@ -125,6 +126,24 @@ function renderLayerbar() {
 
 function legendFor() {
   const view = S.sec === "desenho" ? S.view : S.sec;
+  if (view === "montado" || view === "explodido" || view === "corte") return legendaMateriais() + legendaVista(view);
+  return legendaVista(view);
+}
+
+// As cores do desenho: um quadrado por material que aparece na máquina, com as peças escolhidas agora.
+function legendaMateriais() {
+  const m = machine();
+  const vistos = new Map(); let sem = 0;
+  for (const p of m.parts) {
+    const mat = materialAgora(m, p.id);
+    if (mat) vistos.set(mat.k, mat.nome); else sem++;
+  }
+  const keys = [...vistos].map(([k, nome]) => `<span class="key"><i class="mat-sw" style="background:var(--m-${k})"></i>${esc(nome)}</span>`);
+  if (sem) keys.push(`<span class="key"><i class="mat-sw" style="background:var(--anatomy-shade-2)"></i>Cinza: material não informado na ficha</span>`);
+  return `<span class="key mat-tit">Cores pelo material:</span>${keys.join("")}<span class="mat-fim"></span>`;
+}
+
+function legendaVista(view) {
   if (view === "camadas") return Object.entries(CAMADAS).map(([k, c]) => `<span class="key"><i style="background:var(--c-${k})"></i>${c.nome}: ${c.desc}</span>`).join("");
   if (view === "ligacoes") return Object.entries(TIPOS_LIG).map(([k, t]) => `<span class="key"><svg width="18" height="8"><path d="M1 4H17" stroke="${t.cor}" stroke-width="1.6" ${t.dash ? `stroke-dasharray="${t.dash}"` : ""}/></svg>${t.nome}</span>`).join("");
   if (view === "explodido") return `<span class="key">Cada peça se afasta na direção em que é desmontada. Arraste uma peça para levá-la aonde quiser, como num quebra-cabeça: solta perto do lugar dela, ela encaixa. “Espalhar nas bordas” desmonta tudo; “Reiniciar” põe tudo de volta. Arraste o fundo para girar; clique numa peça para ver a ficha. Pelo teclado: escolha a peça e use Shift + ← → ↑ ↓; Esc durante o arrasto devolve a peça.</span>`;

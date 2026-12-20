@@ -60,7 +60,9 @@ function partCard(m, id, d) {
   const spec = Object.entries(opt.s || {});
   spec.push(["Massa", opt.m >= 1000 ? `${num(opt.m / 1000, 1)} kg` : `${num(opt.m, opt.m < 1 ? 2 : 1)} g${p.qtd > 1 ? ` (× ${p.qtd} = ${num(opt.m * p.qtd, 1)} g)` : ""}`]);
   o.push(`<table class="spec">${spec.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>`);
-  o.push(`<figure class="peca-img" data-peca="${esc(id)}"></figure>`);
+  const mat = materialDe(m, p, opt);
+  o.push(`<p class="mat-linha"><i class="mat-sw" style="background:${mat ? `var(--m-${mat.k})` : "var(--anatomy-shade-2)"}"></i>Cor no desenho: ${esc(materialTexto(mat))}</p>`);
+  o.push(`<figure class="peca-img" data-peca="${esc(id)}"${mat ? ` data-mat="${mat.k}"` : ""}></figure>`);
   if (opt.nota) o.push(`<p class="note">${esc(opt.nota)}</p>`);
   const ligs = m.ligacoes.filter((l) => l[0] === id || l[2] === id);
   if (ligs.length) {

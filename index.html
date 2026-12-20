@@ -159,6 +159,29 @@ a{color:var(--c-uart)}
 .fig-host[data-view="camadas"] .pt .iso-top{fill:color-mix(in oklab,var(--lc) 26%,var(--anatomy-top))}
 .fig-host[data-view="camadas"] .pt .iso-shade{fill:color-mix(in oklab,var(--lc) 16%,var(--anatomy-shade-2))}
 .fig-host[data-view="camadas"] .pt .tb-body{fill:color-mix(in oklab,var(--lc) 18%,var(--anatomy-shade-2))}
+/* Cor pelo material (src/dados/materiais.js, pedido do adm em 19/12/2026). As variáveis --anatomy-* são
+   retingidas DENTRO da peça; --base-* guarda o tom do tema (calculado no .iso), então luz, emendas, seleção e
+   tubos continuam como antes, só que na cor do material. A vista Camadas mantém as cores das camadas. */
+.iso{--base-paper:var(--anatomy-paper);--base-face:var(--anatomy-face);--base-top:var(--anatomy-top);--base-shade-0:var(--anatomy-shade-0);--base-shade-1:var(--anatomy-shade-1);--base-shade-2:var(--anatomy-shade-2);--base-shade-3:var(--anatomy-shade-3);--base-lit-top:var(--anatomy-lit-top);--base-lit-shade:var(--anatomy-lit-shade);--m-aco:#8e9cab;--m-acoel:#5e7391;--m-aluminio:#d3d7dc;--m-cobre:#d07a3e;--m-latao:#cfa83f;--m-ferrite:#7a675a;--m-ndfeb:#a8bfd6;--m-grafite:#5a5a5a;--m-fr4:#2e9a56;--m-carbono:#3a4150;--m-vidro:#ece6d2;--m-borracha:#4a4440;--m-espuma:#e4e1d6;--m-plastico:#7a6fa0;--mp:46%}
+.iso[data-theme="light"]{--mp:58%}
+.fig-host:not([data-view="camadas"]) .pt[data-mat],.peca-img[data-mat]{--anatomy-paper:color-mix(in oklab,var(--mc) var(--mp),var(--base-paper));--anatomy-face:color-mix(in oklab,var(--mc) var(--mp),var(--base-face));--anatomy-top:color-mix(in oklab,var(--mc) var(--mp),var(--base-top));--anatomy-shade-0:color-mix(in oklab,var(--mc) var(--mp),var(--base-shade-0));--anatomy-shade-1:color-mix(in oklab,var(--mc) var(--mp),var(--base-shade-1));--anatomy-shade-2:color-mix(in oklab,var(--mc) var(--mp),var(--base-shade-2));--anatomy-shade-3:color-mix(in oklab,var(--mc) var(--mp),var(--base-shade-3));--anatomy-lit-top:color-mix(in oklab,var(--mc) var(--mp),var(--base-lit-top));--anatomy-lit-shade:color-mix(in oklab,var(--mc) var(--mp),var(--base-lit-shade))}
+.pt[data-mat="aco"],.peca-img[data-mat="aco"]{--mc:var(--m-aco)}
+.pt[data-mat="acoel"],.peca-img[data-mat="acoel"]{--mc:var(--m-acoel)}
+.pt[data-mat="aluminio"],.peca-img[data-mat="aluminio"]{--mc:var(--m-aluminio)}
+.pt[data-mat="cobre"],.peca-img[data-mat="cobre"]{--mc:var(--m-cobre)}
+.pt[data-mat="latao"],.peca-img[data-mat="latao"]{--mc:var(--m-latao)}
+.pt[data-mat="ferrite"],.peca-img[data-mat="ferrite"]{--mc:var(--m-ferrite)}
+.pt[data-mat="ndfeb"],.peca-img[data-mat="ndfeb"]{--mc:var(--m-ndfeb)}
+.pt[data-mat="grafite"],.peca-img[data-mat="grafite"]{--mc:var(--m-grafite)}
+.pt[data-mat="fr4"],.peca-img[data-mat="fr4"]{--mc:var(--m-fr4)}
+.pt[data-mat="carbono"],.peca-img[data-mat="carbono"]{--mc:var(--m-carbono)}
+.pt[data-mat="vidro"],.peca-img[data-mat="vidro"]{--mc:var(--m-vidro)}
+.pt[data-mat="borracha"],.peca-img[data-mat="borracha"]{--mc:var(--m-borracha)}
+.pt[data-mat="espuma"],.peca-img[data-mat="espuma"]{--mc:var(--m-espuma)}
+.pt[data-mat="plastico"],.peca-img[data-mat="plastico"]{--mc:var(--m-plastico)}
+.mat-sw{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none;box-shadow:0 0 0 1px var(--anatomy-faint)}
+.mat-tit{color:var(--anatomy-text)}.mat-fim{flex-basis:100%;height:0}
+.mat-linha{display:flex;align-items:center;gap:7px;margin:8px 0 0;color:var(--anatomy-muted);font-size:12.5px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;color:var(--anatomy-muted);font-size:12.5px;line-height:1.5}
 .key{display:inline-flex;align-items:center;gap:7px}
 .info{border-left:1px solid var(--line);padding:22px 22px 40px;height:calc(100vh - 58px);overflow:auto;position:sticky;top:58px}
@@ -6795,6 +6818,119 @@ const FALHAS_PLACAS = [
     fonte: { titulo: "Altium, \"IPC-2221 Calculator for PCB Trace Current and Heating\"", url: "https://resources.altium.com/p/ipc-2221-calculator-pcb-trace-current-and-heating" },
   },
 ];
+// ------------------------------------------------------------------ cor de cada peça pelo material
+// Pedido do adm (19/12/2026): "coloque cores aos objetos do atlas de acordo com o material".
+// O material NÃO é inventado: sai do texto que a peça já tem, nesta ordem:
+//   1. o campo "Material" da ficha da opção escolhida;
+//   2. o nome da opção ("Aço prata 2 mm", "65 mm borracha");
+//   3. o campo "Tipo" da ficha;
+//   4. o nome da peça ("Rolamentos");
+//   5. a função da peça ("Fio esmaltado enrolado nos 3 polos").
+// Em cada texto vale a primeira palavra de material que aparece. No nome, na ficha e no tipo, o que vem depois de
+// " com " é acessório e fica de fora ("vedado com borracha" é um rolamento; "Hidráulico com ABS" é o freio
+// antitravamento, não o plástico). Uma única dedução, marcada "dedução do Atlas": rolamento é de aço.
+// Peça sem material escrito (placa eletrônica, bateria, motor inteiro, que juntam vários materiais) fica no cinza
+// de sempre, e a legenda diz "material não informado". As cores ficam no CSS (--m-<chave>), uma para cada tema.
+
+const MATERIAIS = {
+  aco: { nome: "Aço e ferro fundido" },
+  acoel: { nome: "Aço-silício (chapas)" },
+  aluminio: { nome: "Alumínio" },
+  cobre: { nome: "Cobre" },
+  latao: { nome: "Latão e bronze" },
+  ferrite: { nome: "Ferrite (ímã cerâmico)" },
+  ndfeb: { nome: "Neodímio (ímã niquelado)" },
+  grafite: { nome: "Grafite (carvão)" },
+  fr4: { nome: "Placa de circuito (FR4)" },
+  carbono: { nome: "Fibra de carbono" },
+  vidro: { nome: "Fibra de vidro" },
+  borracha: { nome: "Borracha, TPU e silicone" },
+  espuma: { nome: "Espuma (EPO, EPP)" },
+  plastico: { nome: "Plástico" },
+};
+
+// [chave, palavras]. A ordem só desempata duas palavras que começam no mesmo ponto (a mais longa vence).
+const MAT_PALAVRAS = [
+  ["acoel", "aço-silício|chapas de aço|chapas"],
+  ["ferrite", "ferrite"],
+  ["ndfeb", "NdFeB|neodímio"],
+  ["grafite", "eletrografite|grafite|carvão"],
+  ["latao", "latão|bronze"],
+  ["cobre", "cobre|fio esmaltado|esmaltad[oa]s?"],
+  ["aluminio", "alumínio|Al 6061|A356"],
+  ["aco", "aço|aços|inox|ferro fundido|SAE \\d+|42CrMo4"],
+  ["fr4", "FR4|PCB"],
+  ["carbono", "fibra de carbono|carbono"],
+  ["vidro", "fibra de vidro"],
+  ["borracha", "borracha|TPU|silicone"],
+  ["espuma", "EPO|EPP|espuma|isopor"],
+  ["plastico", "plástico|plásticos|nylon|náilon|PA66|poliamida|ABS|PETG|PLA|polipropileno|acrílico"],
+].map(([k, s]) => [k, new RegExp("(?<![\\p{L}\\d])(?:" + s + ")(?![\\p{L}])", "giu")]);
+
+// Dedução do Atlas (o texto da peça não diz o material, mas a peça só existe nele).
+const MAT_DEDUCOES = [
+  ["aco", /(?<![\p{L}])rolamentos?(?![\p{L}])/giu, "rolamento: anéis e esferas de aço"],
+];
+
+// Peças cuja função cita o material de OUTRA peça: ficam sem cor.
+const MAT_SEM = {
+  "pmsm/refrig": "a função fala do cobre e do ferro que a refrigeração resfria",
+  "inducao/bornes": "a caixa de ligação junta plástico, bornes e pontes de cobre",
+  "relutancia/bornes": "a caixa de ligação junta plástico, bornes e pontes de cobre",
+  "lancha/esc": "o controlador é uma placa eletrônica sobre a placa de alumínio da refrigeração",
+};
+
+function _matAcha(texto, regras) {
+  if (!texto) return null;
+  let melhor = null;
+  for (const [k, rx] of regras) {
+    rx.lastIndex = 0;
+    let r;
+    while ((r = rx.exec(texto))) {
+      if (!melhor || r.index < melhor.i || (r.index === melhor.i && r[0].length > melhor.trecho.length)) melhor = { k, i: r.index, trecho: r[0] };
+    }
+  }
+  return melhor;
+}
+const _matSemAcessorio = (t) => (t ? String(t).split(/\scom\s/iu)[0] : t);
+
+// materialDe(máquina, peça, opção) → { k, nome, origem, trecho } ou null.
+// origem: "ficha" | "nome da opção" | "tipo" | "nome da peça" | "função" | "dedução do Atlas".
+function materialDe(m, p, opt) {
+  if (!p || !opt || MAT_SEM[`${m.id}/${p.id}`]) return null;
+  const campos = [
+    ["ficha", _matSemAcessorio(opt.s?.Material)],
+    ["nome da opção", _matSemAcessorio(opt.n)],
+    ["tipo", _matSemAcessorio(opt.s?.Tipo)],
+    ["nome da peça", p.nome],
+    ["função", p.func],
+  ];
+  for (const [origem, texto] of campos) {
+    const r = _matAcha(texto, MAT_PALAVRAS);
+    if (r) return { k: r.k, nome: MATERIAIS[r.k].nome, origem, trecho: r.trecho };
+  }
+  for (const [origem, texto] of campos.slice(1, 4)) {
+    for (const [k, rx, porque] of MAT_DEDUCOES) {
+      rx.lastIndex = 0;
+      if (texto && rx.test(texto)) return { k, nome: MATERIAIS[k].nome, origem: "dedução do Atlas", trecho: porque, de: origem };
+    }
+  }
+  return null;
+}
+
+// O material da opção escolhida agora (na máquina aberta).
+function materialAgora(m, id) {
+  const p = partOf(m, id);
+  if (!p) return null;
+  return materialDe(m, p, p.opts[choiceOf(m.id)[id] ?? 0]);
+}
+
+// Texto curto para o rodapé e a ficha: "aço e ferro fundido (lido na ficha: “aço doce”)".
+function materialTexto(mat) {
+  if (!mat) return "material não informado";
+  const onde = mat.origem === "dedução do Atlas" ? `dedução do Atlas: ${mat.trecho}` : `lido em ${mat.origem}: “${mat.trecho}”`;
+  return `${mat.nome.toLowerCase()} (${onde})`;
+}
 // ------------------------------------------------------------------ tesauro de oficina (busca do índice)
 // Cada grupo reúne termos que valem o mesmo numa consulta: quem pergunta "drone treme" acha o trecho que diz
 // "vibração". Na consulta, o termo digitado pesa 1 e os outros do grupo pesam 0,5. Os termos passam pela mesma
@@ -7175,6 +7311,8 @@ const FIG = {
         el.dataset.part = it.id;
         el.dataset.layer = parts[it.id]?.camada || "mec";
       }
+      const mat = materialAgora(m, it.id);
+      if (mat) el.dataset.mat = mat.k; else delete el.dataset.mat;
       el.innerHTML = it.live ? it.live(this.clock) : typeof it.svg === "function" ? it.svg() : it.svg;
       it.el = el; it.i = i; it.shell = !!parts[it.id]?.shell; it.pz = chavePeca(it);
       it.gh = reuse ? this.items[i].gh : null; // o "fantasma": o lugar da peça solta, em traço claro
@@ -7628,7 +7766,7 @@ function hoverPart(id) { hoverId = id; renderCorners(); }
 function swap(partId, index) {
   choiceOf(S.m)[partId] = index; store.set("choice", S.choice);
   recompute();
-  if (S.sec === "desenho" && FIG.svg) { FIG.model = MODEL; FIG.build(true); FIG.measure(); FIG.apply(true); }
+  if (S.sec === "desenho" && FIG.svg) { FIG.model = MODEL; FIG.build(true); FIG.measure(); FIG.apply(true); $("#legend").innerHTML = legendFor(); }
   else renderStage();
   renderInfo(); renderCorners();
 }
@@ -7712,7 +7850,8 @@ function renderCorners() {
   const pid = hoverId || S.sel;
   if (pid && FIG.items && sec === "desenho") {
     const p = partOf(m, pid); const opt = p.opts[choiceOf(S.m)[pid] ?? 0];
-    read = `${p.nome} · ${opt.n}`;
+    const mat = materialAgora(m, pid);
+    read = `${p.nome} · ${opt.n}${mat ? ` · ${mat.nome.toLowerCase()}` : ""}`;
   } else if (sec === "pcb") {
     const B = PCBS[PCB_OF[S.m]];
     read = B ? `${B.slug} · ${num(B.bbox[2], 1)} × ${num(B.bbox[3], 1)} mm` : "";
@@ -7760,6 +7899,24 @@ function renderLayerbar() {
 
 function legendFor() {
   const view = S.sec === "desenho" ? S.view : S.sec;
+  if (view === "montado" || view === "explodido" || view === "corte") return legendaMateriais() + legendaVista(view);
+  return legendaVista(view);
+}
+
+// As cores do desenho: um quadrado por material que aparece na máquina, com as peças escolhidas agora.
+function legendaMateriais() {
+  const m = machine();
+  const vistos = new Map(); let sem = 0;
+  for (const p of m.parts) {
+    const mat = materialAgora(m, p.id);
+    if (mat) vistos.set(mat.k, mat.nome); else sem++;
+  }
+  const keys = [...vistos].map(([k, nome]) => `<span class="key"><i class="mat-sw" style="background:var(--m-${k})"></i>${esc(nome)}</span>`);
+  if (sem) keys.push(`<span class="key"><i class="mat-sw" style="background:var(--anatomy-shade-2)"></i>Cinza: material não informado na ficha</span>`);
+  return `<span class="key mat-tit">Cores pelo material:</span>${keys.join("")}<span class="mat-fim"></span>`;
+}
+
+function legendaVista(view) {
   if (view === "camadas") return Object.entries(CAMADAS).map(([k, c]) => `<span class="key"><i style="background:var(--c-${k})"></i>${c.nome}: ${c.desc}</span>`).join("");
   if (view === "ligacoes") return Object.entries(TIPOS_LIG).map(([k, t]) => `<span class="key"><svg width="18" height="8"><path d="M1 4H17" stroke="${t.cor}" stroke-width="1.6" ${t.dash ? `stroke-dasharray="${t.dash}"` : ""}/></svg>${t.nome}</span>`).join("");
   if (view === "explodido") return `<span class="key">Cada peça se afasta na direção em que é desmontada. Arraste uma peça para levá-la aonde quiser, como num quebra-cabeça: solta perto do lugar dela, ela encaixa. “Espalhar nas bordas” desmonta tudo; “Reiniciar” põe tudo de volta. Arraste o fundo para girar; clique numa peça para ver a ficha. Pelo teclado: escolha a peça e use Shift + ← → ↑ ↓; Esc durante o arrasto devolve a peça.</span>`;
@@ -8062,7 +8219,9 @@ function partCard(m, id, d) {
   const spec = Object.entries(opt.s || {});
   spec.push(["Massa", opt.m >= 1000 ? `${num(opt.m / 1000, 1)} kg` : `${num(opt.m, opt.m < 1 ? 2 : 1)} g${p.qtd > 1 ? ` (× ${p.qtd} = ${num(opt.m * p.qtd, 1)} g)` : ""}`]);
   o.push(`<table class="spec">${spec.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>`);
-  o.push(`<figure class="peca-img" data-peca="${esc(id)}"></figure>`);
+  const mat = materialDe(m, p, opt);
+  o.push(`<p class="mat-linha"><i class="mat-sw" style="background:${mat ? `var(--m-${mat.k})` : "var(--anatomy-shade-2)"}"></i>Cor no desenho: ${esc(materialTexto(mat))}</p>`);
+  o.push(`<figure class="peca-img" data-peca="${esc(id)}"${mat ? ` data-mat="${mat.k}"` : ""}></figure>`);
   if (opt.nota) o.push(`<p class="note">${esc(opt.nota)}</p>`);
   const ligs = m.ligacoes.filter((l) => l[0] === id || l[2] === id);
   if (ligs.length) {

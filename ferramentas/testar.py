@@ -191,6 +191,10 @@ ROTEIRO = r"""
       });
       for (let i = 0; i < p.opts.length; i++) pega(`${m.id} ${p.id}[${i}]`, () => {
         swap(p.id, i); r.trocas++;
+        const mat = materialDe(m, p, p.opts[i]);
+        const els = FIG.items.filter((it) => it.id === p.id).map((it) => it.el);
+        if (els.some((el) => el.dataset.mat !== (mat ? mat.k : undefined))) r.vazias.push(`${p.id}[${i}] cor do material: esperado ${mat ? mat.k : "nenhum"}, no desenho ${els.map((el) => el.dataset.mat || "nenhum").join("/")}`);
+        if (mat && S.view !== "camadas" && !$("#legend").textContent.includes(mat.nome)) r.vazias.push(`${p.id}[${i}] a legenda não mostra ${mat.nome}`);
         const md = MODEL, comErro = md.W.some((w) => w[0] === "erro");
         for (const x of md.M) if (!Number.isFinite(x.valor) && !comErro) r.vazias.push(`${p.id}[${i}] ${x.nome}`);
         const D = md.dyn;
@@ -243,11 +247,36 @@ ROTEIRO = r"""
     $("#guia").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     guia.esc = $("#guia").hidden;
   });
+  // cor pelo material: as regras nos casos difíceis e a cor que chega ao desenho
+  const materiais = { casos: [], css: null };
+  pega("materiais", () => {
+    const casos = [
+      ["motor", "ima", 1, "ndfeb", "ficha"], ["motor", "bob", 0, "cobre", "função"], ["motor", "man", 1, "aco", "dedução do Atlas"],
+      ["inducao", "rol", 1, "aco", "dedução do Atlas"], // "vedado com borracha": o rolamento não é de borracha
+      ["moto", "freio", 1, null, null],                   // "Hidráulico com ABS": freio antitravamento, não plástico
+      ["pmsm", "refrig", 0, null, null],                  // a função cita o cobre dos enrolamentos
+      ["f450", "frame", 0, "plastico", "nome da opção"], ["lancha", "agua", 0, "borracha", "nome da opção"],
+      ["fpv", "frame", 0, "carbono", "nome da peça"], ["furadeira", "carc", 0, "plastico", "ficha"],
+    ];
+    for (const [mid, pid, i, k, origem] of casos) {
+      const mm = MACHINES.find((x) => x.id === mid), pp = mm.parts.find((x) => x.id === pid);
+      const r = materialDe(mm, pp, pp.opts[i]);
+      materiais.casos.push({ caso: `${mid}/${pid}[${i}]`, ok: (r ? r.k : null) === k && (r ? r.origem : null) === origem, achado: r ? `${r.k} (${r.origem}: ${r.trecho})` : "nenhum" });
+    }
+    setMachine("motor", "desenho"); setView("montado"); FIG.t = 0; FIG.apply(true);
+    const cobre = document.querySelector('.pt[data-mat="cobre"] .iso-top, .pt[data-mat="cobre"] .iso-shade, .pt[data-mat="cobre"] .tb-body');
+    const cinza = document.querySelector('.pt:not([data-mat]) .iso-top, .pt:not([data-mat]) .iso-shade, .pt:not([data-mat]) .tb-body');
+    const cor = (el) => el && getComputedStyle(el).fill;
+    setView("camadas"); FIG.apply(true);
+    const camadas = cor(cobre);
+    setView("montado"); FIG.apply(true);
+    materiais.css = { cobre: cor(cobre), cinza: cor(cinza), camadas, legenda: $("#legend").textContent.includes("Cobre") };
+  });
   pega("projetos", () => setSec("projetos"));
   __INDICE_JS__
   const pre = document.createElement("pre");
   pre.id = "resultado-teste";
-  pre.textContent = JSON.stringify({ erros, res, total: MACHINES.length, indice, busca, conserto, guia });
+  pre.textContent = JSON.stringify({ erros, res, total: MACHINES.length, indice, busca, conserto, guia, materiais });
   document.body.appendChild(pre);
 })();
 </script>
@@ -257,6 +286,7 @@ FOTO = r"""
 <script>
 (() => {
   const v = __VISTA__, cam = __CAM__, grande = __GRANDE__;
+  if (__CLARO__) document.documentElement.dataset.theme = "light"; // --claro: o tema claro, para conferir as cores
   if (cam) { const c = camOf(S.m); c.az = cam[0]; c.el = cam[1]; FIG.build(true); FIG.measure(); FIG.vb = null; FIG.apply(true); }
   if (v) { setView(v === "espalhado" ? "explodido" : v); FIG.t = FIG.target; FIG.measure(); FIG.vb = null; FIG.apply(true); }
   if (v === "espalhado") espalharPecas(); // as peças soltas nas bordas, como um quebra-cabeça desmontado
@@ -859,6 +889,19 @@ def testar(filtro: list[str], grafos: bool = False) -> int:
     for e in prob_guia:
         print(f"      - {e}")
     falhas += len(prob_guia)
+    mt = dados.get("materiais") or {}
+    prob_mat = [f"{c['caso']}: achou {c['achado']}" for c in mt.get("casos", []) if not c["ok"]]
+    css = mt.get("css") or {}
+    if not css.get("cobre") or css.get("cobre") == css.get("cinza"):
+        prob_mat.append(f"a peça de cobre não ganhou cor no desenho ({css.get('cobre')} = {css.get('cinza')})")
+    if css.get("camadas") == css.get("cobre"):
+        prob_mat.append("na vista Camadas a cor do material passou por cima da cor da camada")
+    if not css.get("legenda"):
+        prob_mat.append("a legenda do motor não mostra o cobre")
+    print(f"  cor pelo material: {len(mt.get('casos', []))} casos difíceis e a cor no desenho  {'ok' if not prob_mat else f'{len(prob_mat)} problema(s)'}")
+    for e in prob_mat:
+        print(f"      - {e}")
+    falhas += len(prob_mat)
     cadeia = contratos.conferir_exemplos(dados["res"].get("f450", {}).get("grafo"))
     n_fb, falhas_fb = contratos.conferir_feedback()
     cadeia += falhas_fb
@@ -880,7 +923,7 @@ def testar(filtro: list[str], grafos: bool = False) -> int:
     return 1 if falhas else 0
 
 
-def fotos(pedidos: list[str], grande: bool = False) -> int:
+def fotos(pedidos: list[str], grande: bool = False, claro: bool = False) -> int:
     FOTOS.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="atlas-foto-") as t:
         tmp = Path(t)
@@ -899,9 +942,9 @@ def fotos(pedidos: list[str], grande: bool = False) -> int:
                     print(f"  câmera inválida em {pedido!r}: use azimute_elevação (ex.: 210_25)")
                     return 1
                 cam = [az, el]
-            script = FOTO.replace("__VISTA__", json.dumps(vista)).replace("__CAM__", json.dumps(cam)).replace("__GRANDE__", json.dumps(grande))
+            script = FOTO.replace("__VISTA__", json.dumps(vista)).replace("__CAM__", json.dumps(cam)).replace("__GRANDE__", json.dumps(grande)).replace("__CLARO__", json.dumps(claro))
             pag = pagina_com(tmp, f"foto{k}.html", script)
-            nome = [mid, sec, vista] + ([f"{cam[0]:g}_{cam[1]:g}"] if cam else []) + (["grande"] if grande else [])
+            nome = [mid, sec, vista] + ([f"{cam[0]:g}_{cam[1]:g}"] if cam else []) + (["grande"] if grande else []) + (["claro"] if claro else [])
             saida = FOTOS / f"{'-'.join(p for p in nome if p)}.png"
             rodar_edge(["--window-size=1400,900", f"--screenshot={saida}", f"{pag.as_uri()}#{mid}/{sec}"], tmp / f"perfil{k}")
             print(f"  foto: {saida.relative_to(RAIZ)}" if saida.exists() else f"  FALHOU a foto {pedido}")
@@ -913,6 +956,7 @@ def main() -> int:
     ap.add_argument("--maquinas", default="", help="ids separados por vírgula (padrão: todas)")
     ap.add_argument("--fotos", default="", help="capturas id/seção[/vista[/azimute_elevação]], separadas por vírgula")
     ap.add_argument("--grande", action="store_true", help="nas capturas, a figura ocupa a janela inteira")
+    ap.add_argument("--claro", action="store_true", help="as capturas no tema claro (o padrão do Edge sem janela é o escuro)")
     ap.add_argument("--so-fotos", action="store_true", help="só tira as capturas, sem rodar o teste")
     ap.add_argument("--grafos", action="store_true", help="grava o AssemblyGraph de cada máquina em .tmp/grafos/")
     ap.add_argument("--so-indice", action="store_true", help="só o índice de busca e a avaliação (rápido)")
@@ -926,7 +970,7 @@ def main() -> int:
         return 1 if testar_conserto() else 0
     codigo = 0 if args.so_fotos else testar([x for x in args.maquinas.split(",") if x], args.grafos)
     if args.fotos:
-        codigo = fotos([x for x in args.fotos.split(",") if x], args.grande) or codigo
+        codigo = fotos([x for x in args.fotos.split(",") if x], args.grande, args.claro) or codigo
     return codigo
 
 

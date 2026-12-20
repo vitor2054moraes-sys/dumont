@@ -57,6 +57,8 @@ const FIG = {
         el.dataset.part = it.id;
         el.dataset.layer = parts[it.id]?.camada || "mec";
       }
+      const mat = materialAgora(m, it.id);
+      if (mat) el.dataset.mat = mat.k; else delete el.dataset.mat;
       el.innerHTML = it.live ? it.live(this.clock) : typeof it.svg === "function" ? it.svg() : it.svg;
       it.el = el; it.i = i; it.shell = !!parts[it.id]?.shell; it.pz = chavePeca(it);
       it.gh = reuse ? this.items[i].gh : null; // o "fantasma": o lugar da peça solta, em traço claro
