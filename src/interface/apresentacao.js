@@ -8,6 +8,7 @@
 // - os números da troca de bateria do F450 vêm do modelOf, com uma escolha à parte (as do visitante não mudam);
 // - os vereditos são das regras do Consertar (perigosDoTexto), calculados na hora.
 // Nada fica guardado no navegador. Com prefers-reduced-motion, o desenho muda de estado sem deslizar.
+const APR_CURVA = "cubic-bezier(.22,1,.36,1)";   // a mesma --a-saida do CSS: desacelera e não passa do ponto
 const APR_MAQ = "inducao"; // a máquina do desenho
 // peças com nome no desenho explodido (no corte as peças de dentro são concêntricas: os nomes ficam no texto do passo)
 const APR_ROTULOS = ["vent", "tampas", "rotor", "bornes", "acion"];
@@ -202,7 +203,7 @@ function aprCamadas() {
 function aprTroca(m) {
   const p = partOf(m, APR_TROCA), base = modelOf(m, {});
   $("#apr-troca-peca").textContent = `${p.nome} do ${m.nome}`;
-  $("#apr-troca-base").textContent = `Diferenças em relação à ${p.opts[0].n}, a bateria do projeto.`;
+  $("#apr-troca-base").textContent = `Diferenças em relação à ${p.opts[0].n}, a bateria do projeto`;
   $("#apr-troca-opcoes").innerHTML = p.opts.map((o, i) =>
     `<button type="button" class="apr-opcao" data-apr-opcao="${i}" aria-pressed="${i === 0}">${esc(o.n)}</button>`).join("");
   const unidade = (un) => (un.startsWith(":") ? "" : ` ${un}`);
@@ -222,7 +223,7 @@ function aprTroca(m) {
       ? r.W.map(([tipo, texto]) => `<p class="apr-aviso" data-tipo="${esc(tipo)}">${tipo === "info" ? APR_ICONE.allow : APR_ICONE.warn}<span><b>${nomes[tipo] || "Aviso"}</b>${esc(texto)}</span></p>`).join("")
       : `<p class="apr-sem-aviso">O modelo não vê problema nesta combinação.</p>`;
     if (!APR_REDUZ.matches) for (const el of document.querySelectorAll("#apr-troca-numeros .apr-num-valor"))
-      el.animate([{ opacity: 0.25, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 520, easing: "cubic-bezier(.32,.72,0,1)" });
+      el.animate([{ opacity: 0.25, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 400, easing: APR_CURVA });
   };
   desenhar(0);
   return desenhar;
@@ -247,7 +248,7 @@ function aprCatalogo() {
     `<li><button type="button" class="apr-maq" data-apr-maq="${esc(m.id)}"><span>${esc(m.nome)}</span><small>${esc(m.sub)}</small></button></li>`).join("")}</ul></div>`).join("");
 }
 
-// o título entra palavra por palavra, com a mola
+// o título entra palavra por palavra: opacidade e 8 px de subida, uma curva só (unslop: sem mola, sem blur)
 function aprEntrada() {
   const h = $(".apr-titulo");
   if (!h.dataset.dividido) {
@@ -263,12 +264,11 @@ function aprEntrada() {
     h.dataset.dividido = "1";
   }
   if (APR_REDUZ.matches) return;
-  const mola = getComputedStyle($("#apr")).getPropertyValue("--a-mola").trim() || "cubic-bezier(.32,.72,0,1)";
-  [...h.children].forEach((s, i) => s.animate([{ opacity: 0, transform: "translateY(0.5em)", filter: "blur(8px)" }, { opacity: 1, transform: "none", filter: "none" }],
-    { duration: 1100, delay: 120 + i * 55, easing: mola, fill: "backwards" }));
+  [...h.children].forEach((s, i) => s.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+    { duration: 500, delay: 120 + i * 50, easing: APR_CURVA, fill: "backwards" }));
   const resto = [".apr-lede", ".apr-acoes", ".apr-legenda", ".apr-barra"].map((q) => $(q));
-  resto.forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(14px)", filter: "blur(4px)" }, { opacity: 1, transform: "none", filter: "none" }],
-    { duration: 900, delay: 420 + i * 90, easing: "cubic-bezier(.32,.72,0,1)", fill: "backwards" }));
+  resto.forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+    { duration: 450, delay: 360 + i * 50, easing: APR_CURVA, fill: "backwards" }));
 }
 
 function abrirApresentacao() {
@@ -280,7 +280,7 @@ function abrirApresentacao() {
   $(".app").inert = true;
   document.documentElement.classList.add("apr-aberta");
   FIG.visible = false; // a figura da página não anima por baixo
-  $("#apr-legenda").textContent = `Na figura: ${m.nome}, desenhado pelo próprio atlas.`;
+  $("#apr-legenda").textContent = `Na figura: ${m.nome}, desenhado pelo próprio atlas`;
   aprCamadas();
   APR.trocar = aprTroca(conta);
   aprSeguranca();
@@ -318,7 +318,7 @@ function fecharApresentacao(imediato = false, id = null) {
   };
   if (imediato || APR_REDUZ.matches) return fim();
   const saida = apr.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-12px) scale(1.01)" }],
-    { duration: 460, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" });
+    { duration: 400, easing: APR_CURVA, fill: "forwards" });
   saida.finished.then(fim, fim);
   setTimeout(fim, 700); // se o navegador segurar a animação (aba em segundo plano), a página volta do mesmo jeito
 }
