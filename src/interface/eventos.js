@@ -1,5 +1,6 @@
 // ------------------------------------------------------------------ eventos
 document.addEventListener("click", (e) => {
+  if (e.target.closest("#apr")) return; // a apresentação cuida dos próprios botões (interface/apresentacao.js)
   const b = e.target.closest("button,tr[data-refs]"); if (!b) return;
   const d = b.dataset;
   if (d.sec) return setSec(d.sec);
@@ -41,6 +42,7 @@ document.addEventListener("input", (e) => {
   if (e.target.id === "busca") { S.q = e.target.value; const w = $(".projs"); if (w) w.redraw(); }
 });
 document.addEventListener("keydown", (e) => {
+  if (aprAberta()) return; // com a apresentação aberta, as teclas são da rolagem dela
   if (e.target.closest("input,select,textarea")) { if (e.key === "Enter" && e.target.id === "busca") { const first = $(".pcard"); if (first) first.click(); } return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;

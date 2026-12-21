@@ -8,6 +8,10 @@ src/index.html é o modelo: cada linha `@incluir <caminho>` é trocada pelo cont
 src/<caminho>. A ordem das linhas no modelo é a ordem do código na página (as constantes
 de cima precisam vir antes de quem as usa).
 
+Arquivos binários (as fontes da apresentação) entram como `@dados(recursos/<caminho>)`
+dentro de um arquivo incluído: vira `data:<tipo>;base64,...`. Só vale para arquivos de
+recursos/ com tipo conhecido (TIPOS_DADOS), porque o artifact não carrega arquivo de fora.
+
 Uso:
     python ferramentas/montar.py              monta e grava index.html
     python ferramentas/montar.py --verificar  só confere se index.html está em dia (sai com 1 se não estiver)
@@ -15,6 +19,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import re
 import sys
@@ -24,6 +29,25 @@ RAIZ = Path(__file__).resolve().parent.parent
 SRC = RAIZ / "src"
 SAIDA = RAIZ / "index.html"
 INCLUIR = re.compile(r"^@incluir (\S+)$")
+RECURSOS = RAIZ / "recursos"
+DADOS = re.compile(r"@dados\(([^)\s]+)\)")
+TIPOS_DADOS = {".woff2": "font/woff2"}
+
+
+def embutir(texto: str, origem: str) -> str:
+    """Troca cada @dados(recursos/...) pelo arquivo em base64 (data: URI)."""
+    def troca(m: re.Match) -> str:
+        caminho = m.group(1)
+        arquivo = (RAIZ / caminho).resolve()
+        if RECURSOS.resolve() not in arquivo.parents:
+            raise SystemExit(f"src/{origem}: @dados fora de recursos/: {caminho}")
+        tipo = TIPOS_DADOS.get(arquivo.suffix.lower())
+        if not tipo:
+            raise SystemExit(f"src/{origem}: @dados de tipo desconhecido: {caminho}")
+        if not arquivo.is_file():
+            raise SystemExit(f"src/{origem}: @dados não encontrado: {caminho}")
+        return f"data:{tipo};base64," + base64.b64encode(arquivo.read_bytes()).decode("ascii")
+    return DADOS.sub(troca, texto)
 
 
 def montar() -> str:
@@ -51,7 +75,7 @@ def montar() -> str:
         if any(INCLUIR.match(l) for l in texto.split("\n")):
             raise SystemExit(f"src/{caminho}: @incluir dentro de arquivo incluído não é aceito")
         usados.add(caminho)
-        partes.append(texto)
+        partes.append(embutir(texto, caminho))
     soltos = sorted(
         str(p.relative_to(SRC)).replace("\\", "/")
         for p in SRC.rglob("*")

@@ -27,7 +27,10 @@ Trocar uma peça recalcula o modelo físico e a simulação. Uma página HTML ú
 
 Cinco níveis de profundidade: da visão geral às fórmulas (nível Engenharia) e às notas de especialista.
 
-Na primeira visita, um guia de 10 passos mostra cada parte da página; o botão "Guia", no topo, abre de novo.
+A página abre numa apresentação: o motor de indução se monta, se desmonta com a rolagem e passa pelas vistas
+Camadas e Corte; a troca de bateria do F450 mostra a conta do modelo, e quatro frases passam pela checagem de
+segurança na hora. "Abrir o atlas" (ou o nome de uma máquina) leva à página de sempre. Na primeira visita, depois
+dela, um guia de 10 passos mostra cada parte da página; o botão "Guia", no topo, abre de novo.
 
 | Camadas | Dinâmica | Ligações |
 |---|---|---|
@@ -109,3 +112,4 @@ MIT ([LICENSE](LICENSE)). O kit Anatomy adaptado tem a sua própria licença MIT
 [TERCEIROS.md](TERCEIROS.md).
 Os trechos de documentação aberta no índice de busca ficam com a licença de origem: CC BY-SA 3.0 (ArduPilot) e
 CC BY 4.0 (PX4), com a atribuição em cada trecho e em [TERCEIROS.md](TERCEIROS.md).
+As letras da apresentação, Overpass e Overpass Mono, são SIL Open Font License 1.1 (licenças em `recursos/letras/`).

@@ -2,12 +2,15 @@
 
 `src/index.html` é o modelo da página. Cada linha `@incluir <caminho>` vira o conteúdo de `src/<caminho>`, na ordem
 em que aparece. `ferramentas/montar.py` faz essa colagem e grava o `index.html` da raiz, que é o arquivo publicado.
-Todo arquivo de `src/` precisa estar no modelo (a montagem recusa arquivo solto).
+Todo arquivo de `src/` precisa estar no modelo (a montagem recusa arquivo solto). Arquivo binário (hoje, só as letras
+da apresentação, em `recursos/letras/`) entra como `@dados(recursos/<caminho>)` dentro de um arquivo incluído: a
+montagem troca por `data:<tipo>;base64,...`, porque o artifact não carrega arquivo de fora.
 
 | Pasta | O que tem |
 |---|---|
 | `estilo/anatomy.css` | estilo do kit de desenho isométrico (tons, linhas, sólidos, tubos) |
 | `estilo/atlas.css` | interface do atlas (cabeçalho, painel, abas, tabelas, gráfico, telas menores) |
+| `estilo/apresentacao.css` | a apresentação da abertura: as letras Overpass e Overpass Mono (`@dados`), o cobre como acento, a mola, o texto que surge com a rolagem (`animation-timeline: view()`) e o modo sem animação |
 | `kit/iso.js` | projeção isométrica, câmera, primitivas em SVG (lajes, cilindros, linhas, texto) |
 | `kit/geometria.js` | `G`: geometria em 3D (quadros, tornos, prismas, nervuras, esferas, visibilidade) |
 | `kit/tubos.js` | `T`: cabos e tubos com curvas |
@@ -30,10 +33,29 @@ Todo arquivo de `src/` precisa estar no modelo (a montagem recusa arquivo solto)
 | `pipeline/grafo-montagem.js` | `grafoMontagem(máquina, escolhas)`: converte os dados da máquina e a vista explodida no contrato AssemblyGraph (ver [contratos.md](contratos.md)) |
 | `interface/` | estado, figura animada, abas, painel lateral, diagrama, lista de peças, dinâmica, seção Consertar (`consertar.js`: foto sem EXIF, relato, resultado conferido), eventos; `peca-imagem.js` desenha só a peça escolhida na ficha (a do desenho 3D, no ângulo atual; a da placa, vista de cima com os pinos numerados) |
 | `interface/guia.js` | guia de primeiro acesso: cartão no canto com 10 passos (`GUIA`: título, seção, alvo, texto), o alvo ganha o contorno `.guia-alvo`; abre sozinho só na primeira visita (marca `atlas:guia` no navegador, e só se o navegador guarda) e reabre pelo botão "Guia" do topo; ao fechar volta para a seção de antes. O `testar.py` marca o guia como visto nas páginas de teste e nas fotos e testa o guia à parte |
+| `interface/apresentacao.js` | a apresentação que abre por cima do atlas toda vez que a página carrega (ver abaixo) |
 | `interface/quebra-cabeca.js` | peças soltas da vista Explodido: arrastar, encaixar, "Espalhar nas bordas", "Reiniciar", Shift + setas e Esc (ver abaixo) |
 
 A ordem importa só para constantes (`const`): `MACHINES` antes das máquinas, `GEO` antes dos desenhos, `MODELS`
 depois dos modelos. Funções declaradas com `function` podem ser usadas antes de aparecerem.
+
+## A apresentação da abertura
+
+- **Quando:** toda vez que a página abre (pedido do adm, 20/12/2026). O texto fixo está em `src/index.html` (`#apr`);
+  o resto sai do próprio atlas. Com ela aberta, a `.app` fica `inert`, as teclas e os cliques do atlas não agem e a
+  FIG não anima por baixo. "Abrir o atlas" fecha; o nome de uma máquina no catálogo fecha e abre a máquina
+  (`setMachine`). Ao fechar, o guia de primeiro acesso abre se for a primeira visita. Nada fica no navegador.
+- **O desenho:** `aprPalco` monta o GEO do motor de indução (`APR_MAQ`) com o mesmo kit, numa figura própria: a
+  mesma projeção, ordem de pintura, regras de visibilidade (corte, peças de dentro) e moldura da FIG, sem giro.
+  `aprAlvo` lê a rolagem: o passo Explodido leva o `t` de 0 a 1, Camadas pinta pelas camadas (ainda explodido) e
+  Corte monta de novo e abre a carcaça. `aprQuadro` persegue o alvo com amortecimento (τ = 0,16 s; 0,42 s na
+  entrada, quando a máquina se monta sozinha). Os nomes das peças (`APR_ROTULOS`) saem para fora do eixo da explosão.
+- **A conta:** a troca de bateria do F450 (`APR_CONTA`, `APR_TROCA`) chama `modelOf` com uma escolha à parte: as
+  escolhas do visitante não mudam. O texto diz que a de 4S faz o modelo avisar; o teste confere.
+- **A segurança:** `APR_FRASES` passam por `perigosDoTexto` na hora; o veredito e o texto da regra são os do Consertar.
+- **Movimento reduzido:** o desenho muda de estado sem deslizar e o texto não anima.
+- **Teste:** `testar_apresentacao()` no `testar.py` (as outras páginas de teste fecham a apresentação na hora, em
+  `pagina_com`). No Edge sem janela o `requestAnimationFrame` quase não roda: o roteiro chama `aprQuadro` à mão.
 
 ## A figura do Desenho 3D
 

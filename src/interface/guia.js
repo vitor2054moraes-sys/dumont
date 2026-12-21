@@ -79,4 +79,5 @@ $("#guia-proximo").addEventListener("click", () => {
 });
 $("#guia-pular").addEventListener("click", fecharGuia);
 $("#guia").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); fecharGuia(); } });
-setTimeout(guiaNoPrimeiroAcesso, 300);
+// com a apresentação aberta, o guia espera: ela chama guiaNoPrimeiroAcesso() ao fechar (interface/apresentacao.js)
+setTimeout(() => { if (!aprAberta()) guiaNoPrimeiroAcesso(); }, 300);

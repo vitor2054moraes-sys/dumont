@@ -27,7 +27,10 @@ single HTML page, no server, no dependencies.**
 
 Five depth levels, from overview to formulas (Engineering level) and specialist notes.
 
-On the first visit, a 10-step guide (in Portuguese) walks through each part of the page; the "Guia" button at the top opens it again.
+The page opens on a presentation: the induction motor assembles itself, comes apart as you scroll and goes through
+the Layers and Cut views; the F450 battery swap shows the model's numbers, and four sentences go through the safety
+check live. "Abrir o atlas" (or a machine's name) leads to the usual page. On the first visit, after it, a 10-step
+guide (in Portuguese) walks through each part of the page; the "Guia" button at the top opens it again.
 
 | Layers | Dynamics | Wiring |
 |---|---|---|
@@ -108,3 +111,4 @@ MIT ([LICENSE](LICENSE)). The adapted Anatomy kit keeps its own MIT license, wit
 [TERCEIROS.md](TERCEIROS.md).
 The open-documentation excerpts in the search index keep their original licenses: CC BY-SA 3.0 (ArduPilot) and
 CC BY 4.0 (PX4), with the attribution in each excerpt and in [TERCEIROS.md](TERCEIROS.md).
+The presentation typefaces, Overpass and Overpass Mono, are under the SIL Open Font License 1.1 (licenses in `recursos/letras/`).

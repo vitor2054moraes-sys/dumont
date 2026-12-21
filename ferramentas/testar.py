@@ -287,6 +287,76 @@ ROTEIRO = r"""
 </script>
 """
 
+# A apresentação da abertura (src/interface/apresentacao.js), numa página própria: ela abre sozinha, isola o atlas,
+# desenha as peças da máquina, segue a rolagem, mostra os números do modelo e os vereditos das regras do Consertar,
+# não guarda nada e fecha na máquina escolhida, devolvendo as teclas e o guia.
+ROTEIRO_APRESENTACAO = r"""
+<script>
+(async () => {
+  const erros = [];
+  addEventListener("error", (e) => erros.push(String(e.message)));
+  addEventListener("unhandledrejection", (e) => erros.push(String(e.reason)));
+  const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const r = {}, apr = $("#apr");
+  try {
+    r.abriu = aprAberta() && !apr.hidden && $(".app").inert && document.documentElement.classList.contains("apr-aberta");
+    const m = MACHINES.find((x) => x.id === APR_MAQ), g = GEO[m.id];
+    const ids = new Set([...document.querySelectorAll("#apr-palco .scene > g")].map((x) => x.dataset.parte));
+    const esperadas = new Set();
+    g.build(mkH({ origin: [0, 0], scale: 1, azimuth: g.az, elevation: g.el }, g.U), modelOf(m, {}).sel, (id) => esperadas.add(id));
+    r.desenho = { pecas: ids.size, faltam: [...esperadas].filter((x) => !ids.has(x)), rotulos: APR_ROTULOS.filter((x) => !ids.has(x)) };
+    await Promise.all([document.fonts.load('16px "Overpass"'), document.fonts.load('16px "Overpass Mono"')]);
+    r.fontes = [document.fonts.check('16px "Overpass"'), document.fonts.check('16px "Overpass Mono"')];
+    const vistaAntes = S.view, nivelAntes = S.depth;
+    for (const key of ["e", "3", "/"]) document.body.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    r.teclas = S.view === vistaAntes && S.depth === nivelAntes;
+    const vai = async (sel, frac) => {
+      const e = $(sel);
+      apr.scrollTo({ top: e.getBoundingClientRect().top + apr.scrollTop + e.offsetHeight * frac, behavior: "instant" });
+      apr.dispatchEvent(new Event("scroll"));
+      await espera(50);
+      // no Edge sem janela, com tempo virtual, o requestAnimationFrame quase não roda: os quadros vão à mão, 16 ms
+      // cada um, pela mesma aprQuadro da página (alvo pela rolagem, amortecimento, desenho)
+      for (let k = 0; k < 600 && (k < 2 || APR.t !== APR.alvo); k++) { cancelAnimationFrame(APR.raf); APR.raf = 0; aprQuadro(APR.last + 16); }
+      return { t: +APR.t.toFixed(3), vista: APR.vista, view: $("#apr-palco").dataset.view, nomes: [...document.querySelectorAll(".apr-rot-peca")].filter((x) => x.style.opacity === "1").length };
+    };
+    r.rolagem = { explodido: await vai("#apr-passo-explodido", 0.4), camadas: await vai("#apr-passo-camadas", 0.3), corte: await vai("#apr-passo-corte", 0.1), topo: await vai(".apr-heroi", 0) };
+    const conta = MACHINES.find((x) => x.id === APR_CONTA), peca = partOf(conta, APR_TROCA);
+    r.troca = [];
+    for (let i = 0; i < peca.opts.length; i++) {
+      $(`[data-apr-opcao="${i}"]`).click();
+      const mod = modelOf(conta, { [APR_TROCA]: i });
+      const tela = [...document.querySelectorAll("#apr-troca-numeros .apr-num-valor")].map((x) => x.dataset.valor);
+      const certo = mod.M.filter((x) => x.destaque).map((x) => num(x.valor, x.dig));
+      r.troca.push({ ok: tela.length > 0 && JSON.stringify(tela) === JSON.stringify(certo), avisos: document.querySelectorAll("#apr-troca-avisos .apr-aviso").length === mod.W.length,
+        erroModelo: mod.W.some((w) => w[0] === "erro"), marcada: $(`[data-apr-opcao="${i}"]`).getAttribute("aria-pressed") === "true" });
+    }
+    r.escolhaIntacta = !(S.choice[APR_CONTA] && APR_TROCA in S.choice[APR_CONTA]);
+    const ctx = segContextoMaquina(null);
+    r.frases = [...document.querySelectorAll("#apr-seg-lista .apr-frase")].map((li, i) => {
+      const regras = perigosDoTexto(APR_FRASES[i], ctx);
+      return { frase: APR_FRASES[i], tela: li.dataset.veredito, regras: regras.some((x) => x.severity === "block") ? "block" : regras.length ? "warn" : "allow" };
+    });
+    r.catalogo = document.querySelectorAll("#apr-cat .apr-maq").length === MACHINES.length;
+    r.guardou = Object.keys(localStorage).filter((k) => !["atlas:guia"].includes(k));
+    localStorage.removeItem("atlas:guia");
+    $('#apr-cat [data-apr-maq="moto"]').click();
+    await espera(1500);
+    r.fechou = { aberta: aprAberta(), oculta: apr.hidden, inert: $(".app").inert, classe: document.documentElement.classList.contains("apr-aberta"),
+      m: S.m, guia: !$("#guia").hidden, palco: $("#apr-palco").childElementCount };
+    $("#guia-pular").click();
+    r.fechou.sec = S.sec; // o guia passa pela seção Projetos e, ao fechar, volta para a de antes
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "3", bubbles: true }));
+    r.teclasDepois = S.depth === 3;
+  } catch (e) { erros.push("roteiro: " + e.message); }
+  const pre = document.createElement("pre");
+  pre.id = "resultado-apresentacao";
+  pre.textContent = JSON.stringify({ erros, r });
+  document.body.appendChild(pre);
+})();
+</script>
+"""
+
 FOTO = r"""
 <script>
 (() => {
@@ -817,17 +887,84 @@ def rodar_edge(args: list[str], perfil: Path, virtual: bool = True) -> subproces
     return subprocess.run(base + args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
 
 
-def pagina_com(tmp: Path, nome: str, script: str) -> Path:
+def pagina_com(tmp: Path, nome: str, script: str, apresentacao: bool = False) -> Path:
     texto = PAGINA.read_text(encoding="utf-8")
     if "</body>" not in texto:
         raise SystemExit("index.html sem </body>")
     destino = tmp / nome
     # a última ocorrência: o código da página tem "</body>" dentro de strings
     antes, _, depois = texto.rpartition("</body>")
-    # o guia de primeiro acesso não abre sozinho nas páginas de teste e nas fotos (o roteiro testa o guia à parte)
-    sem_guia = '<script>store.set("guia", 1);</script>'
+    # o guia de primeiro acesso não abre sozinho nas páginas de teste e nas fotos (o roteiro testa o guia à parte),
+    # e a apresentação da abertura fecha na hora (testar_apresentacao() testa a apresentação à parte)
+    sem_guia = '<script>store.set("guia", 1);' + ("" if apresentacao else " fecharApresentacao(true);") + '</script>'
     destino.write_text(antes + sem_guia + script + "</body>" + depois, encoding="utf-8")
     return destino
+
+
+def testar_apresentacao() -> int:
+    """A apresentação da abertura, numa página só dela (as outras páginas de teste fecham a apresentação na hora)."""
+    with tempfile.TemporaryDirectory(prefix="atlas-apresentacao-") as t:
+        tmp = Path(t)
+        pag = pagina_com(tmp, "apresentacao.html", ROTEIRO_APRESENTACAO, apresentacao=True)
+        saida = rodar_edge(["--window-size=1400,900", "--dump-dom", pag.as_uri()], tmp / "perfil")
+    m = re.search(r'<pre id="resultado-apresentacao">(.*?)</pre>', saida.stdout, re.S)
+    if not m:
+        print("  apresentação da abertura: o roteiro não terminou")
+        print(sintaxe() or saida.stderr[-1500:])
+        return 1
+    d = json.loads(html.unescape(m.group(1)))
+    r, prob = d["r"], [f"erro na página: {e}" for e in d["erros"]]
+    if not r.get("abriu"):
+        prob.append("não abriu sozinha por cima do atlas (inert, classe na raiz)")
+    des = r.get("desenho") or {}
+    if not des.get("pecas") or des.get("faltam"):
+        prob.append(f"o desenho não tem todas as peças da máquina: faltam {des.get('faltam')}")
+    if des.get("rotulos"):
+        prob.append(f"nome de peça que não está no desenho: {des['rotulos']}")
+    if r.get("fontes") != [True, True]:
+        prob.append(f"as fontes Overpass e Overpass Mono não carregaram: {r.get('fontes')}")
+    if not r.get("teclas"):
+        prob.append("as teclas do atlas agiram com a apresentação aberta")
+    rol = r.get("rolagem") or {}
+    esperado = {"explodido": (1, "montado"), "camadas": (1, "camadas"), "corte": (0, "corte"), "topo": (0, "montado")}
+    for passo, (t_, vista) in esperado.items():
+        v = rol.get(passo) or {}
+        if v.get("t") != t_ or v.get("vista") != vista or v.get("view") != vista:
+            prob.append(f"rolagem no passo {passo}: esperava t={t_} e vista {vista}, veio {v}")
+    if (rol.get("explodido") or {}).get("nomes") != 5 or (rol.get("topo") or {}).get("nomes") != 0:
+        prob.append(f"os nomes das peças: {(rol.get('explodido') or {}).get('nomes')} no explodido (esperava 5) e {(rol.get('topo') or {}).get('nomes')} montado (esperava 0)")
+    troca = r.get("troca") or []
+    for i, x in enumerate(troca):
+        if not (x["ok"] and x["avisos"] and x["marcada"]):
+            prob.append(f"troca, opção {i}: números ou avisos diferentes do modelOf ({x})")
+    # o texto da seção diz que a de 4S (opção 1) faz o modelo avisar, e a do projeto (opção 0) não
+    if len(troca) < 2 or troca[0]["erroModelo"] or not troca[1]["erroModelo"]:
+        prob.append("o texto da troca não confere mais: a bateria de 4S precisa dar erro no modelo e a do projeto não")
+    if not r.get("escolhaIntacta"):
+        prob.append("a troca da apresentação mexeu nas escolhas do visitante")
+    for f in r.get("frases") or []:
+        if f["tela"] != f["regras"]:
+            prob.append(f"frase {f['frase']!r}: a tela diz {f['tela']}, as regras dizem {f['regras']}")
+    if len(r.get("frases") or []) != 4:
+        prob.append("faltam frases na seção de segurança")
+    if not r.get("catalogo"):
+        prob.append("o catálogo não tem um botão por máquina")
+    if r.get("guardou"):
+        prob.append(f"a apresentação guardou algo no navegador: {r['guardou']}")
+    f = r.get("fechou") or {}
+    if f.get("aberta") or not f.get("oculta") or f.get("inert") or f.get("classe") or f.get("palco"):
+        prob.append(f"não fechou direito: {f}")
+    if f.get("m") != "moto" or f.get("sec") != "desenho":
+        prob.append(f"o catálogo não abriu a máquina escolhida: {f.get('m')}/{f.get('sec')}")
+    if not f.get("guia"):
+        prob.append("o guia de primeiro acesso não abriu depois da apresentação")
+    if not r.get("teclasDepois"):
+        prob.append("as teclas do atlas não voltaram depois de fechar")
+    print(f"  apresentação da abertura: desenho com {des.get('pecas', 0)} peças, {len(troca)} baterias, {len(r.get('frases') or [])} frases"
+          f"  {'ok' if not prob else f'{len(prob)} problema(s)'}")
+    for e in prob:
+        print(f"      - {e}")
+    return len(prob)
 
 
 def sintaxe() -> str:
@@ -894,6 +1031,7 @@ def testar(filtro: list[str], grafos: bool = False) -> int:
     for e in prob_guia:
         print(f"      - {e}")
     falhas += len(prob_guia)
+    falhas += testar_apresentacao()
     mt = dados.get("materiais") or {}
     prob_mat = [f"{c['caso']}: achou {c['achado']}" for c in mt.get("casos", []) if not c["ok"]]
     css = mt.get("css") or {}

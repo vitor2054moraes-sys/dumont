@@ -32,6 +32,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Overpass e Overpass Mono (letras da apresentação)
+
+- Origem: <https://github.com/RedHatOfficial/Overpass>, baixadas do Google Fonts (só o recorte latino, sem
+  alteração): `recursos/letras/Overpass-latin.woff2` e `recursos/letras/OverpassMono-latin.woff2`.
+- O `index.html` montado leva as duas dentro do CSS, em base64 (`ferramentas/montar.py`, `@dados`).
+- Licença: SIL Open Font License 1.1, texto completo em `recursos/letras/OFL-Overpass.txt` e
+  `recursos/letras/OFL-OverpassMono.txt` ("Copyright 2021 The Overpass Project Authors"). **As letras não estão sob
+  a MIT do Atlas.**
+
 ## Documentação aberta no índice de busca (texto, não código)
 
 `src/dados/docs-abertos.js` é gerado por `ferramentas/docs_abertos.py` com trechos destas páginas, em inglês, como
