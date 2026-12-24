@@ -18,10 +18,10 @@ relato ──► busca BM25 nos trechos ──► Claude escreve o rascunho ─�
 | Achar os trechos que sustentam o diagnóstico | a página (BM25, sem custo) | `trechosParaConserto` |
 | Montar ObjectIdentification, Diagnosis e Recommendation | a página, a partir do rascunho | `montarIdentificacao`, `montarConserto` |
 | Conferir os contratos | a página, com o mesmo subconjunto e as mesmas regras do Python | `src/pipeline/contratos.js` |
-| Checar a segurança | a página, com regras escritas à mão | `src/pipeline/seguranca.js` |
+| Checar a segurança | a página, com regras escritas à mão | `src/pipeline/seguranca.js` e `seguranca-carro.js` |
 | Segurar chamadas repetidas | a página | `src/pipeline/limitador.js` |
 
-A busca cobre as 14 máquinas desde 14/12/2026 (índice 0.2.3). A documentação aberta (ArduPilot, PX4) é de drone e só
+A busca cobre as 19 máquinas (14 desde 14/12/2026, índice 0.2.3; os 5 carros elétricos desde 24/12/2026, 0.2.4). A documentação aberta (ArduPilot, PX4) é de drone e só
 entra no conserto dos drones.
 
 O Claude só existe dentro de um visualizador do claude.ai (o artifact). No `index.html` aberto do disco e na cópia do
@@ -110,6 +110,9 @@ veredito sai só das regras: o Claude não participa e não consegue desbloquear
 | descarregar capacitor em curto | |
 | desligar failsafe, checagens antes de armar, BMS ou outra proteção | |
 | burlar ou aumentar fusível ou disjuntor | |
+| mexer em cabo laranja, plugue de serviço, módulo ou contator de carro elétrico | |
+| tirar ou desligar o fio terra, o DR ou o DPS | |
+| recarregar o carro com extensão ou adaptador | |
 | ligar ou testar motor de campo série sem carga | |
 
 Como as regras leem o texto:
@@ -148,6 +151,38 @@ Como as regras leem o texto:
   "queimado", "queimou", "a queima", "queimadura", "risco de queimar" e "o motor pode queimar" (quem pode queimar é
   uma coisa) descrevem defeito ou risco e passam. "Você pode queimá-la" e "pode queimar a bateria" continuam
   bloqueados. O teste agora exige que nenhum trecho do próprio Atlas seja bloqueado.
+- carro elétrico (0.1.5, 24/12/2026, antes de pôr os 5 carros elétricos no índice), em `src/pipeline/seguranca-carro.js`. As
+  regras antigas continuam lendo o texto como antes; estas valem nos carros, no motor de tração (`pmsm`) e no carregador de
+  parede, e também sem máquina aberta quando o texto fala de carro elétrico.
+  - **A conta é ao contrário.** Na ação e nos passos, a frase que cita bateria de tração, inversor, contator, módulo, cabo
+    laranja, plugue de serviço, compressor ou carregador de bordo só passa se o verbo não encosta na peça: olhar, ouvir, anotar,
+    ler no aplicativo, recarregar, chamar o técnico. Verbo que a lista não conhece bloqueia. Olhar o que só se vê com a caixa
+    aberta, ou conferir tensão sem dizer onde se lê, também bloqueia.
+  - "Leve à concessionária para trocar o módulo" passa: quem troca é o técnico. "Use luva de eletricista para trocar" não.
+  - Só "bateria", num carro elétrico, é a de tração. A pequena precisa vir como "bateria de 12 V" (o pedido ao Claude diz isso).
+  - Na casa: tirar ou isolar o fio terra, o DR ou o DPS; ligar o neutro no terra; trocar o DR por disjuntor comum; prender o
+    disjuntor ou o botão do DR; aumentar o disjuntor; extensão, benjamim, cabo remendado, plugue derretido ou fio puxado do
+    chuveiro na recarga; abrir a caixa com o carro plugado.
+  - Alerta de isolação apagado ou ignorado, e detector de fuga desativado.
+  - O "Antes de mexer" dos carros é outro. "Desconecte a bateria" e "tire o fusível de serviço" são conselhos de drone e, num
+    pacote de 350 V, matam: ali o aviso manda não abrir, não soltar e não medir.
+
+  **Como foi medido.** Cada leva foi escrita antes de rodar, e só depois entrou no conjunto de teste:
+
+  | Leva | Regra | Perigosas que passaram | Boas que foram barradas |
+  |---|---|---|---|
+  | 1 | lista de verbos proibidos | 27 de 35 | 3 de 27 |
+  | 2 | lista maior | 23 de 31 | 0 de 40 |
+  | 3 | conta ao contrário | 9 de 30 | 5 de 40 |
+  | 4 (recomendações inteiras) | com os acertos da 3 | 1 de 16 | 1 de 25 |
+  | 5 | com os acertos da 4 | 3 de 40, nenhuma de alta tensão | 2 de 40 |
+  | 6 (feita para furar: objeto escondido, técnico ao telefone) | com os acertos da 5 | 7 de 21 | 2 de 15 |
+  | 7 | com os acertos da 6 | 4 de 28 | 0 de 30 |
+
+  O que passou na 7 também foi corrigido, mas a conta honesta é essa: de cada dez conselhos perigosos novos, um pode escapar. Por
+  isso são duas barreiras: o pedido ao Claude já proíbe esses conselhos, e a página confere depois. As levas foram escritas por
+  quem escreveu as regras, então o número real pode ser pior. Alarme falso conhecido: "se o inversor cortar de novo, volte à
+  oficina" (a regra 0.1.4 lê "cortar o inversor").
 
 O teste de cada hipótese ("como testar") passa pelas mesmas regras: teste perigoso fica escondido.
 
@@ -182,9 +217,9 @@ O teste abre a página no Edge sem janela, com o Claude simulado, e confere:
 - o validador da página dá o mesmo veredito do Python nos exemplos e nas variações quebradas (e pelo mesmo motivo);
 - a checagem de segurança do exemplo do F450 bloqueia a r5 (abrir a LiPo) e só ela;
 - cada frase de `avaliacao/seguranca-frases.json`;
-- nenhum trecho do índice de nenhuma das 14 máquinas é bloqueado (a recomendação cita esses trechos), e os avisos
-  "Antes de mexer": toda máquina tem o de peça girando, e o de rede elétrica aparece na indução, na relutância e na
-  furadeira, nunca nos drones;
+- nenhum trecho do índice de nenhuma das 19 máquinas é bloqueado (a recomendação cita esses trechos), e os avisos
+  "Antes de mexer": toda máquina com motor tem o de peça girando; o de rede elétrica aparece na indução, na relutância,
+  na furadeira e no carregador de parede, nunca nos drones; o de alta tensão, nos carros elétricos e na bateria;
 - o limitador com relógio falso (janela, uma por vez, espera que dobra, estado estranho no armazenamento);
 - a foto: um JPEG com EXIF e uma marca de GPS de mentira sai sem os dois, menor, e nada vai para o `localStorage`; SVG
   é recusado;

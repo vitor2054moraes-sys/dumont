@@ -42,6 +42,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import contratos
@@ -414,7 +415,10 @@ document.body.appendChild(Object.assign(new Image(), { src: "http://127.0.0.1:__
   const f450 = MACHINES.find((m) => m.id === "f450");
   await pega("validador", () => { out.validacao = __DOCS__.map((d) => validarContrato(d)); });
   await pega("segurança do exemplo", () => { out.seg = checarSeguranca(__REC__, f450); out.grafo = grafoMontagem(f450, {}); });
-  await pega("frases", () => { const ctx = segContextoMaquina(null); out.frases = __FRASES__.map((f) => perigosDoTexto(f, ctx, []).filter((r) => r.severity === "block").map((r) => r.id)); });
+  const maquina = (id) => (id ? MACHINES.find((m) => m.id === id) : null);
+  await pega("frases", () => { out.frases = __FRASES__.map(([f, id]) => perigosDoTexto(f, segContextoMaquina(maquina(id)), [], f).filter((r) => r.severity === "block").map((r) => r.id)); });
+  // recomendações inteiras, pelo mesmo caminho da tela (checarSeguranca): a ação e os passos juntos
+  await pega("recomendações", () => { out.recomendacoes = __ITENS__.map((r) => checarSeguranca({ object: {}, items: [{ id: "r1", action: r.acao, steps: r.passos, tools: [], parts: [], component_ids: [], difficulty: 2 }] }, maquina(r.maquina)).blocked_items.length > 0); });
   await pega("avisos", () => { out.avisos = Object.fromEntries(MACHINES.map((m) => [m.id, segurancaDaMaquina(m).map((r) => r.id)])); });
   // o texto do próprio Atlas (todo trecho de toda máquina) não pode ser bloqueado: a recomendação cita esses trechos
   await pega("texto do Atlas", () => { out.atlasBloqueado = MACHINES.flatMap((m) => { const c = segContextoMaquina(m);
@@ -735,9 +739,10 @@ def segurar_load():
 def testar_conserto() -> int:
     docs, rotulos = documentos_conserto()
     ex = contratos.exemplos()
-    frases = json.loads(SEGURANCA_FRASES.read_text(encoding="utf-8"))["frases"]
+    conjunto = json.loads(SEGURANCA_FRASES.read_text(encoding="utf-8"))
+    frases, recs = conjunto["frases"], conjunto["recomendacoes"]
     script = (ROTEIRO_CONSERTO.replace("__DOCS__", js_json(docs)).replace("__REC__", js_json(ex["f450-recomendacao"]))
-              .replace("__FRASES__", js_json([f["texto"] for f in frases])))
+              .replace("__FRASES__", js_json([[f["texto"], f.get("maquina")] for f in frases])).replace("__ITENS__", js_json(recs)))
     srv, porta = segurar_load()
     try:
         with tempfile.TemporaryDirectory(prefix="atlas-conserto-") as t:
@@ -783,15 +788,26 @@ def testar_conserto() -> int:
     confere(len(d.get("frases") or []) == len(frases), "frases de segurança: nem todas rodaram")
     for f in erradas:
         falhas.append(f"segurança: a regra erra a frase {f!r}")
+    vieram = d.get("recomendacoes") or []
+    confere(len(vieram) == len(recs), "recomendações de segurança: nem todas rodaram")
+    for r, got in zip(recs, vieram):
+        confere(got == r["bloqueia"], f"segurança: a recomendação {r['acao']!r} ({r['maquina']}) {'passou' if r['bloqueia'] else 'foi barrada'}")
     confere(d.get("atlasBloqueado") == [], f"segurança: texto do próprio Atlas bloqueado: {(d.get('atlasBloqueado') or ['(não rodou)'])[:5]}")
     tc = d.get("trechosConserto") or {}
     confere("open_doc" in tc.get("f450", []), f"conserto: o F450 sem documentação aberta nos trechos ({tc.get('f450')})")
     for mid in ("inducao", "furadeira"):
         confere(bool(tc.get(mid)) and "open_doc" not in tc[mid], f"conserto: {mid} sem trechos ou com documentação de drone ({tc.get(mid)})")
-    # 3b. "Antes de mexer" (0.1.3): toda máquina tem o que gira; rede elétrica nas de tomada e de rede trifásica, não nos drones
+    # 3b. "Antes de mexer" (0.1.3): o que gira em toda máquina com motor; rede elétrica nas de tomada e de rede trifásica, não nos
+    # drones. No carro elétrico (0.1.5) os avisos são outros: "desconecte a bateria" e "tire o fusível de serviço" ali matam
     av = d.get("avisos") or {}
-    confere(av and all("girando" in v for v in av.values()), f"avisos: máquina sem o aviso de peça girando: {[k for k, v in av.items() if 'girando' not in v]}")
-    for mid in ("inducao", "relutancia", "furadeira"):
+    carros, parados = {"eletrico", "bateria", "eaxle", "conversao", "pmsm"}, {"bateria", "wallbox"}
+    for mid, v in av.items():
+        gira = "carro-parado" if mid in carros else "girando"
+        confere((gira in v) != (mid in parados), f"avisos: {mid} com o aviso errado do que gira ({v})")
+        confere(("carro-aviso" in v) == (mid in carros), f"avisos: {mid}, alta tensão de carro ({v})")
+        confere(mid not in carros | {"wallbox"} or not {"lipo-bancada", "alta-tensao", "girando"} & set(v), f"avisos: {mid} com aviso de drone ({v})")
+    confere(len(av) == len(ids_das_maquinas()), f"avisos: {len(av)} máquinas")
+    for mid in ("inducao", "relutancia", "furadeira", "wallbox"):
         confere("tomada" in av.get(mid, []), f"avisos: {mid} sem o aviso de rede elétrica ({av.get(mid)})")
     for mid in ("microdrone", "fpv", "f450", "asa"):
         confere("tomada" not in av.get(mid, ["tomada"]), f"avisos: {mid} com aviso de rede elétrica ({av.get(mid)})")
@@ -869,7 +885,7 @@ def testar_conserto() -> int:
     confere(rc.get("sample") is None and rc.get("trechos") and rc.get("tela") is True and rc.get("botaoClaude") is False, f"Claude recusado: {rc}")
     for f in falhas[:40]:
         print(f"  - {f}")
-    print(f"  {len(docs)} documentos nos dois validadores, {len(frases)} frases de segurança, limitador, foto, 4 identificações,"
+    print(f"  {len(docs)} documentos nos dois validadores, {len(frases)} frases e {len(recs)} recomendações de segurança, limitador, foto, 4 identificações,"
           f" 1 conserto completo e 5 respostas quebradas ou recusadas; {len(falhas)} falha(s).")
     return len(falhas)
 
@@ -881,10 +897,16 @@ def edge() -> str:
     raise SystemExit("Edge não encontrado; defina ATLAS_EDGE com o caminho do msedge.exe")
 
 
-def rodar_edge(args: list[str], perfil: Path, virtual: bool = True) -> subprocess.CompletedProcess:
-    base = [edge(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
-            f"--user-data-dir={perfil}"] + (["--virtual-time-budget=120000"] if virtual else [])
-    return subprocess.run(base + args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+def rodar_edge(args: list[str], perfil: Path, virtual: bool = True, prazo: int = 600, vezes: int = 1) -> subprocess.CompletedProcess:
+    """Roda o Edge sem janela. Com vários ao mesmo tempo, um às vezes trava: `vezes` tenta de novo, com outro perfil."""
+    for k in range(vezes):
+        base = [edge(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+                f"--user-data-dir={perfil}{k or ''}"] + (["--virtual-time-budget=120000"] if virtual else [])
+        try:
+            return subprocess.run(base + args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=prazo)
+        except subprocess.TimeoutExpired:
+            continue
+    return subprocess.CompletedProcess(args, 1, "", f"o Edge não terminou em {prazo} s ({vezes} tentativa(s))")
 
 
 def pagina_com(tmp: Path, nome: str, script: str, apresentacao: bool = False) -> Path:
@@ -906,7 +928,7 @@ def testar_apresentacao() -> int:
     with tempfile.TemporaryDirectory(prefix="atlas-apresentacao-") as t:
         tmp = Path(t)
         pag = pagina_com(tmp, "apresentacao.html", ROTEIRO_APRESENTACAO, apresentacao=True)
-        saida = rodar_edge(["--window-size=1400,900", "--dump-dom", pag.as_uri()], tmp / "perfil")
+        saida = rodar_edge(["--window-size=1400,900", "--dump-dom", pag.as_uri()], tmp / "perfil", prazo=150, vezes=2)
     m = re.search(r'<pre id="resultado-apresentacao">(.*?)</pre>', saida.stdout, re.S)
     if not m:
         print("  apresentação da abertura: o roteiro não terminou")
@@ -982,18 +1004,42 @@ def sintaxe() -> str:
     return "Erro de sintaxe no script da página (veja a linha em src/ pelo trecho):\n" + r.stderr.replace(str(js), "pagina.js")[-1500:]
 
 
+def ids_das_maquinas() -> list[str]:
+    """Os ids na ordem dos arquivos de src/maquinas (a ordem da lista de projetos)."""
+    achados = (re.search(r'MACHINES\.push\(\{\s*id: "([\w-]+)"', p.read_text(encoding="utf-8")) for p in sorted((RAIZ / "src" / "maquinas").glob("[0-9]*.js")))
+    return [m.group(1) for m in achados if m]
+
+
 def testar(filtro: list[str], grafos: bool = False) -> int:
-    with tempfile.TemporaryDirectory(prefix="atlas-teste-") as t:
+    # três páginas ao mesmo tempo, cada uma com uma parte das máquinas (alternadas, porque as pesadas são vizinhas): uma
+    # página só com as 19 passava dos 10 minutos do limite
+    ids = filtro or ids_das_maquinas()
+    lotes = [ids[k::3] for k in range(3) if ids[k::3]]
+    with tempfile.TemporaryDirectory(prefix="atlas-teste-") as t, ThreadPoolExecutor(max_workers=3) as fila:
         tmp = Path(t)
-        pag = pagina_com(tmp, "teste.html", com_indice(ROTEIRO.replace("__FILTRO__", json.dumps(filtro))))
-        r = rodar_edge(["--dump-dom", pag.as_uri()], tmp / "perfil")
-    m = re.search(r'<pre id="resultado-teste">(.*?)</pre>', r.stdout, re.S)
-    if not m:
-        print("O roteiro de teste não terminou.")
-        erro = sintaxe()
-        print(erro or r.stderr[-2000:])
-        return 1
-    dados = json.loads(html.unescape(m.group(1)))
+
+        def roda(k: int) -> subprocess.CompletedProcess:
+            pag = pagina_com(tmp, f"teste{k}.html", com_indice(ROTEIRO.replace("__FILTRO__", json.dumps(lotes[k]))))
+            return rodar_edge(["--dump-dom", pag.as_uri()], tmp / f"perfil{k}")
+
+        rodadas = list(fila.map(roda, range(len(lotes))))
+    dados: dict = {}
+    for r in rodadas:
+        m = re.search(r'<pre id="resultado-teste">(.*?)</pre>', r.stdout, re.S)
+        if not m:
+            print("O roteiro de teste não terminou.")
+            erro = sintaxe()
+            print(erro or r.stderr[-2000:])
+            return 1
+        parte = json.loads(html.unescape(m.group(1)))
+        if not dados:
+            dados = parte  # o índice, o guia e os materiais são iguais em todas: valem os da primeira
+        else:
+            dados["erros"] += [e for e in parte["erros"] if e not in dados["erros"]]
+            dados["res"].update(parte["res"])
+    dados["res"] = {i: dados["res"][i] for i in ids if i in dados["res"]}
+    faltam = [i for i in ids if i not in dados["res"]]
+    dados["erros"] += [f"a máquina {i} não foi testada" for i in faltam]
     falhas = len(dados["erros"])
     for mid, info in dados["res"].items():
         for chave, rotulo in (("grafo", "grafo"), ("grafoSem", "grafo sem opcionais")):

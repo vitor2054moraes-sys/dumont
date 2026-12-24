@@ -36,7 +36,7 @@ const MATERIAIS = {
 // As peças de aerodinâmica, por máquina/peça.
 const MAT_AERO = new Set([
   "microdrone/prop", "fpv/prop", "f450/prop", "asa/prop", "lancha/prop", // hélices
-  "carro/roda", "moto/roda",                                             // rodas
+  "carro/roda", "moto/roda", "eletrico/roda", "conversao/roda",          // rodas
   "asa/asa", "asa/fus", "asa/cauda",                                     // asa, fuselagem e empenagem
   "inducao/vent", "relutancia/vent", "furadeira/vent",                   // ventiladores dos motores
 ]);

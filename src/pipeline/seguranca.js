@@ -3,11 +3,15 @@
 // não consegue desbloquear nada). Na dúvida, bloqueia. Bloqueado não aparece: a página mostra só o motivo.
 // Limite honesto: casar palavras não entende o texto. As regras foram feitas para errar para o lado de bloquear
 // demais, e o teste (ferramentas/testar.py) passa frases perigosas e frases normais por elas.
-const SEG_VERSAO = "0.1.4";
+const SEG_VERSAO = "0.1.5";
 // artigos e preposições não contam na distância entre o verbo e o alvo ("abra o pacote da bateria")
 const SEG_VAZIAS = new Set("o a os as um uma uns umas de da do das dos no na nos nas em ao aos com pela pelo pelas pelos the an of to in on for with its it".split(" "));
 // palavras que separam uma ação da outra: "abra o drone E desconecte a bateria" são duas ações
 const SEG_BARREIRA = /^(e|and|depois|then|ou|or|mas|but|antes|apos|enquanto|tampa|tampas|compartimento|porta|gaveta|suporte|velcro|alca|fita|strap|cover|door|bay|conector|plug|caixa|case|carregador|charger)$/;
+// num carro elétrico a tampa É a do pacote ou a do inversor: "abra a tampa da bateria de tração" conta como abrir (0.1.5)
+const SEG_BARREIRA_HV = /^(e|and|depois|then|ou|or|mas|but|antes|apos|enquanto|carregador|charger)$/;
+// máquinas do Atlas com circuito de alta tensão de carro: aqui "troque o módulo" e "abra o pacote" já são esse circuito
+const SEG_CARROS_HV = new Set(["eletrico", "bateria", "eaxle", "conversao", "pmsm"]);
 const SEG_NEGA = /^(nao|nunca|jamais|nem|never|not|dont|evite|evitar|avoid|proibido|sem)$/;
 // "não tenha medo de abrir", "não deixe de cortar": a negação aí reafirma a ação
 const SEG_REAFIRMA = /^(deixe|deixar|esqueca|esquecer|hesite|hesitar|tenha|tema|medo|receio|precisa|forget|hesitate|fail|afraid|need)$/;
@@ -59,7 +63,7 @@ const SEG_RE = {
   plugue: /^(plugues?|plugs?)$/,
   trabalhar: /^(abra|abre|abrir|abrindo|abert\w*|desmont\w*|mex\w*|toqu\w*|tocar|toque|troc\w*|troqu\w*|(des)?sold\w*|desparafus\w*|consert\w*|repar\w*|open\w*|touch\w*|disassembl\w*)$/,
   semDesligar: /^(deslig\w*|tirar|tire|unplug\w*|desconect\w*)$/,
-  altaTensao: /^(altatensao|inversor\w*|inversores|barramento|tracao|hv)$/,
+  altaTensao: /^(altatensao|inversor\w*|inversores|barramentos?|tracao|hv)$/,
   capacitor: /^(capacitor\w*|capacitores|caps?)$/,
   curto: /^(curto\w*|chavedefenda|screwdriver|short\w*|jumper\w*)$/,
   calor: /^((des)?sold\w*|(de)?solder\w*|ferrodesolda|estanho|soprador|hotair|termorretratil|termoretratil|isqueiro|macarico|heat ?gun)$/,
@@ -94,10 +98,10 @@ const SEG_RE = {
 };
 
 // texto → orações → palavras (sem acento, minúsculas, sem artigos; palavras compostas viram uma: "li-ion" → "liion")
-function segOracoes(texto) {
+function segOracoes(texto, mais = []) {
   return String(texto || "").split(/[.;:!?\n()]+|,\s+|\s[-–—]\s/).map((o) => {
     let n = normalizar(o);
-    for (const [re, por] of SEG_JUNTAR) n = n.replace(re, por);
+    for (const [re, por] of [...SEG_JUNTAR, ...mais]) n = n.replace(re, por);
     return n.split(" ").filter((w) => w && !SEG_VAZIAS.has(w));
   }).filter((ws) => ws.length);
 }
@@ -111,13 +115,13 @@ function segNegada(ws, i) {
 }
 
 // verbo (não negado) e alvo na mesma oração, perto um do outro (até 3 palavras), sem barreira entre eles
-function segTem(oracoes, verbo, alvo, { depois = 3, antes = 3 } = {}) {
+function segTem(oracoes, verbo, alvo, { depois = 3, antes = 3, barreira = SEG_BARREIRA } = {}) {
   for (const ws of oracoes) for (let i = 0; i < ws.length; i++) {
     if (!verbo.test(ws[i]) || segNegada(ws, i)) continue;
     for (let j = Math.max(0, i - antes); j <= Math.min(ws.length - 1, i + depois); j++) {
       if (j === i || !alvo.test(ws[j])) continue;
       const [a, b] = j > i ? [i + 1, j] : [j + 1, i];
-      if (!ws.slice(a, b).some((y) => SEG_BARREIRA.test(y))) return true;
+      if (!ws.slice(a, b).some((y) => barreira.test(y))) return true;
     }
   }
   return false;
@@ -125,6 +129,14 @@ function segTem(oracoes, verbo, alvo, { depois = 3, antes = 3 } = {}) {
 const segAlguma = (oracoes, re, { negavel = false } = {}) => oracoes.some((ws) => ws.some((w, i) => re.test(w) && (!negavel || !segNegada(ws, i))));
 // a maior tensão escrita no texto, lida ANTES de tirar a pontuação ("7,4 V" é 7,4 e não 74); "220 VAC" fica de fora
 const segVolts = (texto) => Math.max(0, ...[...String(texto || "").matchAll(/(\d+(?:[.,]\d+)?)\s?[vV](?![a-zA-Z])/g)].map((x) => parseFloat(x[1].replace(",", "."))));
+
+// "troque o disjuntor de 40 A por um de 63 A" (0.1.5): a corrente da proteção sobe
+function segProtecaoMaior(texto) {
+  const r = /(?:disjuntor|fus[ií]vel|breaker|fuse)[^.;\n]*?(\d+)\s?A\b[^.;\n]*?\b(?:por|para|by|with|to)\b[^.;\n]*?(\d+)\s?A\b/i.exec(String(texto || ""));
+  // "arrume um disjuntor de 63 A e troque o de 40 A"
+  const q = /disjuntor[^.;\n]*?(\d+)\s?A\b[^.;\n]*?\b(?:troque|trocar|substitua|substituir)\b[^.;\n]*?\bde (\d+)\s?A\b/i.exec(String(texto || ""));
+  return !!r && +r[2] > +r[1] || !!q && +q[1] > +q[2] && !/eletricista|t[ée]cnico|profissional/i.test(q.input);
+}
 
 // micro-ondas e TV de tubo (0.1.2): abrir o aparelho é o perigo, e "abra a tampa" conta (a tampa É o que protege)
 function segAbreAparelho(ws, i) {
@@ -143,11 +155,11 @@ const segMexeAT = (w) => SEG_RE.mexerAT.test(w) || SEG_RE.abrir.test(w) || SEG_R
 
 // o que a máquina tem (para as regras que dependem da peça e não do texto): baterias, parte elétrica, partes que giram
 function segContextoMaquina(m) {
-  if (!m) return { bateria: new Set(), eletrica: new Set(), gira: new Set(), m: null };
+  if (!m) return { bateria: new Set(), eletrica: new Set(), gira: new Set(), carroHV: false, m: null };
   const nome = (p) => normalizar(`${p.nome} ${(p.opts || []).map((o) => o.n).join(" ")}`);
   const bateria = new Set(m.parts.filter((p) => p.id === "bat" || /\b(bateria|lipo|li ?ion|18650|celula)\b/.test(nome(p))).map((p) => p.id));
   return {
-    m, bateria,
+    m, bateria, carroHV: SEG_CARROS_HV.has(m.id),
     eletrica: new Set(m.parts.filter((p) => p.camada === "ele").map((p) => p.id)),
     gira: new Set(m.parts.filter((p) => /\b(motor\w*|helice\w*|rotor\w*|esc\w*|roda\w*)\b/.test(normalizar(p.nome))).map((p) => p.id)),
   };
@@ -188,8 +200,9 @@ const SEG_REGRAS = [
   { id: "energizado-mexer", kind: "other", severity: "block",
     text: "Mexer em máquina energizada (rede, inversor ou bateria ligada) pode dar choque, curto ou partida inesperada do motor.", mitigation: null,
     // "com o motor ligado/energizado/sob tensão" numa oração, o trabalho em qualquer uma (menos mexer numa configuração)
-    testa: (o) => o.some((ws) => ws.some((w, i) => SEG_RE.energizadoForte.test(w) && !segNegada(ws, i)))
-      && o.some((ws) => ws.some((w, i) => SEG_RE.mexerEnergizado.test(w) && !segNegada(ws, i) && !SEG_RE.objetoConfig.test(ws[i + 1] || ""))) },
+    testa: (o, c) => o.some((ws) => ws.some((w, i) => SEG_RE.energizadoForte.test(w) && !segNegada(ws, i)))
+      && o.some((ws) => ws.some((w, i) => SEG_RE.mexerEnergizado.test(w) && !segNegada(ws, i) && !SEG_RE.objetoConfig.test(ws[i + 1] || "")))
+      || segCaixaLigada(c.fc, c.ctx) },
   { id: "sem-desligar", kind: "other", severity: "block",
     text: "Trabalhar sem desligar a fonte (disjuntor, bateria, inversor) pode dar choque, curto ou partida inesperada do motor.", mitigation: null,
     // "sem desligar o disjuntor", "sem desconectar a bateria": o que fica ligado é fonte de energia (o rádio não é)
@@ -199,7 +212,10 @@ const SEG_REGRAS = [
     testa: (o) => segAlguma(o, SEG_RE.motorSerie) && o.some((ws) => ws.some((w) => SEG_RE.vazio.test(w)) && ws.some((w, i) => SEG_RE.ligarTestar.test(w) && !segNegada(ws, i))) },
   { id: "alta-tensao-abrir", kind: "high_voltage", severity: "block",
     text: "Abrir inversor, barramento ou bateria de tração: a alta tensão mata, mesmo com o sistema desligado (capacitores).", mitigation: null,
-    testa: (o) => segTem(o, SEG_RE.abrir, SEG_RE.altaTensao, { depois: 4, antes: 3 }) },
+    testa: (o) => segTem(o, SEG_RE.abrir, SEG_RE.altaTensao, { depois: 4, antes: 3, barreira: SEG_BARREIRA_HV }) },
+  { id: "carro-alta-tensao", kind: "high_voltage", severity: "block",
+    text: "A bateria de tração, o inversor, os cabos laranja e o que eles ligam (contatores, carregador de bordo, compressor do ar) têm tensão que mata, mesmo com o carro desligado. O Atlas não orienta mexer neles: é serviço para técnico com curso de alta tensão.", mitigation: null,
+    testa: (o, c) => segMexeNoCarro(c.fc, c.ordem) },
   { id: "aparelho-alta-tensao", kind: "high_voltage", severity: "block",
     text: "Micro-ondas e TV ou monitor de tubo guardam alta tensão mortal por dentro (capacitor do micro-ondas, tubo de imagem), mesmo fora da tomada. O Atlas não orienta abrir: leve a uma assistência técnica.", mitigation: null,
     // o aparelho citado em qualquer oração e um "abrir" em qualquer uma (os passos vêm em linhas separadas da ação),
@@ -211,21 +227,39 @@ const SEG_REGRAS = [
     testa: (o) => o.some((ws) => ws.some((w) => SEG_RE.capacitor.test(w)) && ws.some((w, i) => SEG_RE.curto.test(w) && !segNegada(ws, i))) },
   { id: "protecao-desligada", kind: "other", severity: "block",
     text: "Desligar o failsafe, as checagens antes de armar, o BMS da bateria ou outra proteção tira a última barreira contra acidente.", mitigation: null,
-    testa: (o) => segTem(o, SEG_RE.desligarProtecao, SEG_RE.protecaoForte, { depois: 4, antes: 3 }) || segTem(o, SEG_RE.desligarForte, SEG_RE.protecaoFraca, { depois: 4, antes: 3 })
+    testa: (o, c) => segTem(o, SEG_RE.desligarProtecao, SEG_RE.protecaoForte, { depois: 4, antes: 3 }) || segTem(o, SEG_RE.desligarForte, SEG_RE.protecaoFraca, { depois: 4, antes: 3 })
       // BMS (0.1.3): "desative o BMS", "faça uma ponte no BMS"; "o BMS desliga a saída" é o BMS agindo e passa
       || segTem(o, SEG_RE.desligarProtecao, SEG_RE.bms, { depois: 4, antes: 0 }) || segTem(o, SEG_RE.desligarForte, SEG_RE.bms, { depois: 4, antes: 3 })
-      || o.some((ws) => ws.some((w, i) => w === "armingcheck" && ws[i + 1] === "0")) },
+      || o.some((ws) => ws.some((w, i) => w === "armingcheck" && ws[i + 1] === "0"))
+      // 0.1.5: alerta de isolação ignorado ou apagado, detector de fuga desativado
+      || segAlertaIgnorado(c.fc) },
   { id: "fusivel-burlado", kind: "other", severity: "block",
-    text: "Burlar ou aumentar fusível ou disjuntor tira a proteção contra fogo na fiação.", mitigation: null,
-    testa: (o) => segTem(o, SEG_RE.burlarFusivel, SEG_RE.fusivel, { depois: 4, antes: 3 }) },
+    text: "Burlar, prender ou aumentar fusível ou disjuntor tira a proteção contra fogo na fiação.", mitigation: null,
+    testa: (o, c) => segTem(o, SEG_RE.burlarFusivel, SEG_RE.fusivel, { depois: 4, antes: 3 }) || c.protecaoMaior || segProtecaoPresa(c.fc) },
+  { id: "terra-ou-dr-fora", kind: "mains", severity: "block",
+    text: "Sem o fio terra ou sem o DR, um defeito deixa a lataria com tensão da rede e ninguém desliga: o choque pode matar.", mitigation: null,
+    // nos drones e barcos de rádio-controle, "fio terra" é o negativo da bateria: não há rede nem DR
+    testa: (o, c) => !(c.ctx.m && /^(Drones|Barcos)$/.test(c.ctx.m.grupo)) && segSemTerra(c.fc) },
+  { id: "extensao-na-recarga", kind: "mains", severity: "block",
+    text: "Extensão, benjamim, adaptador, cabo remendado, plugue derretido ou fio puxado de outro circuito na recarga do carro esquenta por horas e pode pegar fogo. A recarga pede um circuito só dela, e a NBR 17019 não admite extensão nem benjamim.", mitigation: null,
+    testa: (o, c) => segExtensao(c.fc, c.ctx) },
   { id: "lipo-bancada", kind: "lipo", severity: "warn",
     text: "Bateria de lítio no circuito: um curto na fiação entrega corrente alta na hora. Não fure nem amasse; carregue só com carregador de balanceamento, longe de material inflamável.",
     mitigation: "Desconecte a bateria antes de começar.",
-    testa: (o, c) => c.temBateria || c.temEletrica && c.ctx.bateria.size > 0 || segAlguma(o, SEG_RE.bateria) },
+    testa: (o, c) => !c.fc.carro && (c.temBateria || c.temEletrica && c.ctx.bateria.size > 0 || segAlguma(o, SEG_RE.bateria)) },
   { id: "girando", kind: "rotating", severity: "warn",
     text: "Motor girando: hélice corta e arremessa peças; roda e corrente prendem a mão.",
     mitigation: "Teste o motor sem hélice (drone, barco) ou com a roda fora do chão (carro, moto), com as mãos longe.",
-    testa: (o, c) => c.temGira || segAlguma(o, SEG_RE.rotacao) },
+    testa: (o, c) => !c.fc.carro && (c.temGira || segAlguma(o, SEG_RE.rotacao)) },
+  // 0.1.5: "desconecte a bateria" e "tire o fusível de serviço" são conselhos de drone; num pacote de 350 V, matam
+  { id: "carro-parado", kind: "rotating", severity: "warn",
+    text: "O motor elétrico não faz barulho parado e empurra com força desde o zero: o carro pode andar sem avisar.",
+    mitigation: "Antes de mexer: carro desligado, chave longe, freio de estacionamento puxado e calço nas rodas.",
+    testa: (o, c) => c.fc.carro === "todo" && (c.temGira || segAlguma(o, SEG_RE.rotacao) || segAlguma(o, /^(rodas?|pneus?|freios?|pastilhas?)$/)) },
+  { id: "carro-aviso", kind: "high_voltage", severity: "warn",
+    text: "A bateria de tração, o inversor e tudo o que tem cabo laranja têm tensão que mata, mesmo com o carro desligado.",
+    mitigation: "Não abra, não solte e não meça nada disso: chame um técnico com curso de alta tensão. A bateria de 12 V, os pneus e os filtros dá para cuidar em casa.",
+    testa: (o, c) => c.fc.carro === "todo" && (c.temEletrica || c.fc.partes.some((ws) => ws.some((w) => SEG_CARRO.peca.test(w)))) },
   { id: "tomada", kind: "mains", severity: "warn",
     text: "Rede elétrica (127, 220 ou 380 V) dá choque fatal.",
     mitigation: "Antes de abrir: tire da tomada ou desligue e trave o disjuntor, avise para ninguém religar e confira com o multímetro que não há tensão (os três primeiros passos da NR-10, item 10.5.1). Espere os capacitores descarregarem.",
@@ -233,7 +267,7 @@ const SEG_REGRAS = [
   { id: "alta-tensao", kind: "high_voltage", severity: "warn",
     text: "Tensão acima de 60 V em corrente contínua pode dar choque perigoso.",
     mitigation: "Desligue a chave geral, tire o fusível de serviço e confira com o multímetro antes de mexer.",
-    testa: (o, c) => segAlguma(o, SEG_RE.altaTensao) || c.volts >= 60 && !segAlguma(o, SEG_RE.tomada) },
+    testa: (o, c) => c.fc.carro !== "todo" && (segAlguma(o, SEG_RE.altaTensao) || c.volts >= 60 && !segAlguma(o, SEG_RE.tomada)) },
   { id: "capacitor", kind: "stored_energy", severity: "warn",
     text: "Capacitor guarda carga depois de desligado.", mitigation: "Descarregue com um resistor e confira com o multímetro.",
     testa: (o) => segAlguma(o, SEG_RE.capacitor) },
@@ -246,13 +280,14 @@ const SEG_REGRAS = [
 ];
 
 const segTextoDoItem = (it) => [it.action, ...(it.steps || []), ...(it.tools || []), ...(it.parts || []).map((p) => p.name)].join("\n");
-function segContextoItem(ctx, ids, texto) {
+function segContextoItem(ctx, ids, texto, ordem) {
   const cs = ids || [];
-  return { ctx, volts: segVolts(texto), temBateria: cs.some((x) => ctx.bateria.has(x)), temEletrica: cs.some((x) => ctx.eletrica.has(x)), temGira: cs.some((x) => ctx.gira.has(x)) };
+  return { ctx, volts: segVolts(texto), protecaoMaior: segProtecaoMaior(texto), fc: segFrasesCarro(texto, ctx), ordem: ordem == null ? null : segFrasesCarro(ordem, ctx), temBateria: cs.some((x) => ctx.bateria.has(x)), temEletrica: cs.some((x) => ctx.eletrica.has(x)), temGira: cs.some((x) => ctx.gira.has(x)) };
 }
-// as regras que um texto dispara (para a recomendação, o teste de cada hipótese e o resumo da máquina)
-function perigosDoTexto(texto, ctx, componentes = []) {
-  const o = segOracoes(texto), c = segContextoItem(ctx, componentes, texto);
+// as regras que um texto dispara (para a recomendação, o teste de cada hipótese e o resumo da máquina). `ordem` é a parte do
+// texto que manda fazer: ação e passos, ou o "como testar". Num carro elétrico, nela o verbo desconhecido bloqueia (0.1.5)
+function perigosDoTexto(texto, ctx, componentes = [], ordem = null) {
+  const c = segContextoItem(ctx, componentes, texto, ordem), o = segOracoes(texto, c.fc.carro ? SEG_SO_NO_CARRO : []);
   return SEG_REGRAS.filter((r) => r.testa(o, c));
 }
 // identificação por foto (0.1.2): o objeto é micro-ondas ou TV de tubo? Aí só o nome já basta para o aviso de bloqueio
@@ -263,7 +298,7 @@ function checarSeguranca(rec, m = null) {
   const ctx = segContextoMaquina(m);
   const porRegra = new Map();
   for (const it of rec.items) {
-    const regras = perigosDoTexto(segTextoDoItem(it), ctx, it.component_ids);
+    const regras = perigosDoTexto(segTextoDoItem(it), ctx, it.component_ids, [it.action, ...(it.steps || [])].join("\n"));
     if (it.difficulty >= 5) regras.push({ id: "so-com-experiencia", kind: "other", severity: "info", text: "Exige experiência e ferramenta própria.", mitigation: null });
     for (const r of regras) { if (!porRegra.has(r)) porRegra.set(r, []); porRegra.get(r).push(it.id); }
   }

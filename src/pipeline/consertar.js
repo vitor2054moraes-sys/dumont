@@ -138,7 +138,7 @@ Regras:
 4. hipoteses: até 4 causas, cada uma com as peças envolvidas (só ids da lista de peças), a chance (0 a 1) e um teste simples e seguro que confirma ou descarta.
 5. acoes: até 5, na trilha "repair" (consertar; cita as hipóteses que trata), "maintain" (manter) ou "improve" (melhorar). dificuldade de 1 (qualquer pessoa) a 5 (só com experiência). minutos: estimativa ou null. consertar_ou_trocar: "repair", "replace", "either" ou null.
 6. trechos: os ids dos trechos acima que sustentam a hipótese ou a ação; [] se nenhum (aí é palpite, e a página marca como inferência).
-7. Segurança primeiro: bateria desconectada antes de mexer, hélices fora para testar motor. Nunca proponha abrir, furar ou consertar célula de bateria de lítio, desligar failsafe ou outra proteção, nem mexer em algo ligado na tomada. A página confere cada ação e bloqueia as perigosas.
+7. Segurança primeiro: bateria desconectada antes de mexer, hélices fora para testar motor. Nunca proponha abrir, furar ou consertar célula de bateria de lítio, desligar failsafe ou outra proteção, nem mexer em algo ligado na tomada. Em carro elétrico, nunca proponha abrir a bateria de tração ou o inversor, mexer nos cabos laranja, no plugue de serviço ou nos contatores, tirar o fio terra ou o DR, nem usar extensão na recarga: nesses casos a ação é parar e chamar técnico de alta tensão ou eletricista. A bateria pequena é sempre "bateria de 12 V": só "bateria", num carro elétrico, a página entende que é a de tração. A página confere cada ação e bloqueia as perigosas.
 8. part_number só se estiver escrito num dos trechos; senão null.`;
 }
 
@@ -224,7 +224,7 @@ function conferirConserto({ diag, rec, m, grafo, ident = null }) {
   if (erros.length) throw new ConsertoRecusado("A resposta não passou na conferência dos contratos.", erros);
   // o teste de cada hipótese também passa pelas regras: teste perigoso não aparece
   const ctx = segContextoMaquina(m);
-  const testes = new Map(diag.hypotheses.map((h) => [h.id, perigosDoTexto(`${h.check.how}\n${h.check.expected}`, ctx, h.component_ids)]));
+  const testes = new Map(diag.hypotheses.map((h) => [h.id, perigosDoTexto(`${h.check.how}\n${h.check.expected}`, ctx, h.component_ids, h.check.how)]));
   const resultado = { diag, rec, seg, testes, m };
   CONSERTOS_CHECADOS.add(resultado);
   return resultado;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Atlas de Engenharia</title>
-<meta name="claude:search" content="Atlas interativo de engenharia com quatorze projetos: seis motores elétricos, quatro drones, carro robô, lancha RC, moto elétrica e furadeira. Abre numa apresentação em que um drone se desmonta com a rolagem. Desenhos isométricos que giram, com vistas montada, explodida, em corte e por camadas, troca de peças por equivalentes, cálculos, simulação, diagrama de ligações, placas KiCad e firmware. A seção Consertar lê a foto e o relato do defeito e bloqueia ação perigosa.">
+<meta name="claude:search" content="Atlas interativo de engenharia com dezenove projetos: seis motores elétricos, quatro drones, carro robô, lancha, moto, furadeira e cinco sobre carros elétricos (carro compacto, bateria de tração, eixo elétrico, carregador de parede e Fusca convertido). Desenhos isométricos que giram, com vistas montada, explodida, em corte e por camadas, troca de peças, cálculos, simulação, ligações, placas KiCad e firmware. A seção Consertar lê a foto e o relato do defeito e bloqueia ação perigosa.">
 <style>
 @incluir estilo/anatomy.css
 @incluir estilo/atlas.css
@@ -21,8 +21,8 @@
     <div class="apr-palco fig-host" id="apr-palco" data-view="montado"></div>
     <div class="apr-passos">
       <div class="apr-passo apr-heroi">
-        <h1 class="apr-titulo">Quatorze máquinas elétricas, abertas peça por peça</h1>
-        <p class="apr-lede">Seis motores, quatro drones, um carro robô, uma lancha, uma moto e uma furadeira, em desenho isométrico que gira, desmonta e mostra o corte. Cada peça tem ficha, equivalentes para trocar e a conta que muda quando você troca.</p>
+        <h1 class="apr-titulo">Dezenove máquinas elétricas, abertas peça por peça</h1>
+        <p class="apr-lede">Seis motores, quatro drones, um carro elétrico com a bateria, o eixo e o carregador dele, um Fusca convertido, uma moto e outras quatro, em desenho isométrico que gira, desmonta e mostra o corte. Cada peça tem ficha, equivalentes para trocar e a conta que muda quando você troca.</p>
         <div class="apr-acoes">
           <button type="button" class="apr-botao apr-botao-grande" data-apr-abrir>Abrir o atlas</button>
           <button type="button" class="apr-link" id="apr-ver">Ver por dentro</button>
@@ -67,7 +67,7 @@
     <p class="apr-nota" id="apr-seg-nota" data-surge></p>
   </section>
   <section class="apr-sec apr-cat-sec" aria-labelledby="apr-cat-titulo">
-    <h2 id="apr-cat-titulo" data-surge>Do motorzinho tipo 130 ao motor de tração de 100 kW</h2>
+    <h2 id="apr-cat-titulo" data-surge>Do motorzinho tipo 130 ao carro elétrico inteiro</h2>
     <p data-surge>Escolha uma máquina para abrir o atlas direto nela.</p>
     <div class="apr-cat" id="apr-cat"></div>
   </section>
@@ -123,6 +123,11 @@
 @incluir maquinas/12-lancha.js
 @incluir maquinas/13-moto.js
 @incluir maquinas/14-furadeira.js
+@incluir maquinas/15-eletrico.js
+@incluir maquinas/16-bateria.js
+@incluir maquinas/17-eaxle.js
+@incluir maquinas/18-wallbox.js
+@incluir maquinas/19-conversao.js
 @incluir modelos/_comum.js
 @incluir modelos/dcmotor.js
 @incluir modelos/multirotor.js
@@ -137,6 +142,12 @@
 @incluir modelos/bldc.js
 @incluir modelos/dcfield.js
 @incluir modelos/universal.js
+@incluir modelos/_veiculo.js
+@incluir modelos/evcar.js
+@incluir modelos/pack.js
+@incluir modelos/eaxle.js
+@incluir modelos/wallbox.js
+@incluir modelos/conversao.js
 @incluir modelos/_registro.js
 @incluir desenhos/_kit.js
 @incluir desenhos/motor.js
@@ -151,6 +162,12 @@
 @incluir desenhos/lancha.js
 @incluir desenhos/moto.js
 @incluir desenhos/furadeira.js
+@incluir desenhos/_carros.js
+@incluir desenhos/eletrico.js
+@incluir desenhos/bateria.js
+@incluir desenhos/eaxle.js
+@incluir desenhos/wallbox.js
+@incluir desenhos/conversao.js
 @incluir interface/diagrama-svg.js
 @incluir dados/placas.js
 @incluir dados/componentes.js
@@ -179,6 +196,7 @@
 @incluir pipeline/indice.js
 @incluir pipeline/contratos.js
 @incluir pipeline/seguranca.js
+@incluir pipeline/seguranca-carro.js
 @incluir pipeline/limitador.js
 @incluir pipeline/consertar.js
 @incluir interface/consertar.js

@@ -76,10 +76,10 @@ MACHINES.push({
     ["Falhas típicas", "Sensor de posição com falha (o resolver, o fio ou o conector: o FOC fica sem saber onde pôr a corrente, e o motor perde torque ou o inversor para em falha), rolamento marcado pela corrente que o inversor induz no eixo (ruído que cresce aos poucos), curto entre espiras do estator (a isolação degrada com o calor; o curto esquenta o ponto e pode virar curto entre fases ou para a carcaça) e ímã desmagnetizado por temperatura alta ou campo forte do estator (com menos fluxo, a mesma carga pede mais corrente)."],
   ],
   passos: [
-    "Desligue o pacote de alta tensão pelo plugue de serviço e confirme 0 V nos barramentos antes de tocar em qualquer peça.",
+    "A alta tensão é do técnico treinado: ele desliga o pacote pelo plugue de serviço e confirma 0 V nos barramentos antes de tocar em qualquer peça.",
     "Fixe o motor no redutor e encaixe o eixo estriado com graxa própria.",
     "Ligue as mangueiras de água-glicol e sangre o ar do circuito.",
-    "Aperte os barramentos U V W no torque do fabricante e feche a tampa do inversor.",
+    "O técnico aperta os barramentos U V W no torque do fabricante e fecha a tampa do inversor.",
     "Rode a calibração do resolver (ângulo de deslocamento) com o motor girando em vazio.",
     "Teste em bancada: torque limitado, depois a curva completa com a refrigeração ligada.",
   ],

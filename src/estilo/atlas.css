@@ -64,6 +64,10 @@ a{color:var(--c-uart)}
 .pt[data-mat="espuma"],.peca-img[data-mat="espuma"]{--mc:var(--m-espuma)}
 .pt[data-mat="plastico"],.peca-img[data-mat="plastico"]{--mc:var(--m-plastico)}
 .pt[data-mat="aero"],.peca-img[data-mat="aero"]{--mc:var(--m-aero);--mp:72%}
+/* carros: vidro, farol, lanterna e o vão da roda têm cor própria, seja qual for o material da peça (src/desenhos/_carros.js) */
+.iso{--car-vidro:#1a242d;--car-farol:#dfe6ea;--car-lanterna:#a13a34;--car-vao:#0a0b0c;--car-alerta:#d9a514}
+.iso[data-theme="light"]{--car-vidro:#7f919e;--car-farol:#ffffff;--car-lanterna:#d0463d;--car-vao:#5d5f61;--car-alerta:#f0b400}
+.car-vidro{fill:var(--car-vidro)}.car-farol{fill:var(--car-farol)}.car-lanterna{fill:var(--car-lanterna)}.car-vao{fill:var(--car-vao)}.car-alerta{fill:var(--car-alerta)}.car-ima{fill:var(--m-ndfeb)}.car-verde{fill:#38b26b}.car-oleo{fill:#b98324;opacity:.62}
 .mat-sw{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none;box-shadow:0 0 0 1px var(--anatomy-faint)}
 .mat-tit{color:var(--anatomy-text)}.mat-fim{flex-basis:100%;height:0}
 .mat-linha{display:flex;align-items:center;gap:7px;margin:8px 0 0;color:var(--anatomy-muted);font-size:12.5px}

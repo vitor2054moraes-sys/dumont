@@ -1,4 +1,4 @@
-# Índice de busca (Fase 3, versão 0.2.3)
+# Índice de busca (Fase 3, versão 0.2.4)
 
 O índice é o que a etapa de Diagnóstico vai consultar: trechos de texto com metadados, em duas coleções, e uma busca
 que roda na própria página, sem servidor e sem instalar nada.
@@ -14,9 +14,9 @@ que roda na própria página, sem servidor e sem instalar nada.
 | `falhas` | falhas de placa em geral (capacitor estufado, solda fria, MOSFET em curto, regulador quente, trilha queimada), só as que valem para as peças da placa do projeto, com as referências delas ("C5", "Q1, Q2") | `src/dados/falhas-placas.js`: resumo do próprio Atlas (MIT), a fonte lida no `source_url` |
 | `falhas` | cada incompatibilidade que o modelo acusa ao trocar uma peça pela alternativa | os avisos `W` dos modelos (`erro` ou `aviso`) |
 
-Hoje entram as 14 máquinas, dos grupos Drones, Ferramentas, Motores, Veículos e Barcos (`GRUPOS_INDICE`; a furadeira
-desde 13/12/2026, os três últimos grupos desde 14/12/2026): 424 documentos e 130 falhas das máquinas (27 delas de
-placa), mais 134 trechos de documentação aberta. As peças citadas no texto de uma falha são achadas pelo nome da peça
+Hoje entram as 19 máquinas, dos grupos Drones, Ferramentas, Motores, Veículos, Barcos e Carros elétricos
+(`GRUPOS_INDICE`; a furadeira desde 13/12/2026, Motores, Veículos e Barcos desde 14/12/2026, Carros elétricos desde
+24/12/2026): 616 documentos e 203 falhas das máquinas, mais 134 trechos de documentação aberta. As peças citadas no texto de uma falha são achadas pelo nome da peça
 e ficam marcadas `components_source: "inferred"`.
 
 Cada trecho segue `contratos/indice.schema.json`:
@@ -141,6 +141,27 @@ esses conjuntos são só para medir:
 Nos modos vetor e híbrido (que não são o padrão), motores fica bem abaixo do bm25 (vetor 0,400 / 0,311; híbrido
 0,533 / 0,336), e a placa caiu no híbrido (0,800 / 0,700 → 0,600 / 0,600). Os números completos ficam no arquivo de
 perguntas.
+
+## Carros elétricos (0.2.4, 24/12/2026)
+
+Entraram o carro compacto, a bateria de tração, o eixo elétrico, o carregador de parede e o Fusca convertido, depois da
+checagem de segurança 0.1.5 (`docs/consertar.md`). O índice foi de 688 para 953 trechos. As 22 perguntas do conjunto
+`carros` foram escritas antes de medir, sem copiar as frases do trecho, e são só para medir.
+
+| Conjunto (bm25, recall@5 / MRR) | 0.2.3 | 0.2.4 |
+|---|---|---|
+| base | 0,987 / 0,934 | 0,987 / 0,941 |
+| leigo | 0,875 / 0,833 | igual |
+| aberto | 0,427 / 0,521 | igual |
+| ferramenta | 0,875 / 0,792 | 1,000 / 0,817 |
+| placa | 1,000 / 1,000 | igual |
+| motores | 0,800 / 0,594 | 0,800 / 0,617 |
+| veiculos | 0,909 / 0,795 | igual |
+| carros | (não existia) | 0,636 / 0,414 |
+
+O conjunto novo é o mais difícil: fala como dono de carro ("não dá sinal de vida", "vibra mais quanto mais rápido anda"),
+e o trecho fala como oficina ("os contatores não fecham", "tremor"). Fica sem ajuste. O caminho, se o adm quiser, é o de
+sempre: perguntas novas na base para estes carros, escritas antes, e só elas guiam o tesauro.
 
 ## Forma do verbo: medida e não adotada (15/12/2026)
 

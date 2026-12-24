@@ -14,9 +14,9 @@ montagem troca por `data:<tipo>;base64,...`, porque o artifact não carrega arqu
 | `kit/iso.js` | projeção isométrica, câmera, primitivas em SVG (lajes, cilindros, linhas, texto) |
 | `kit/geometria.js` | `G`: geometria em 3D (quadros, tornos, prismas, nervuras, esferas, visibilidade) |
 | `kit/tubos.js` | `T`: cabos e tubos com curvas |
-| `maquinas/` | os dados de cada máquina (`01-motor.js` … `14-furadeira.js`, na ordem da lista de projetos): peças, alternativas, ligações, textos do nível Especialista; `_carcaca-90l.js` tem as peças comuns aos motores de indução e de relutância |
-| `modelos/` | cálculos e simulações; `_registro.js` liga o `tipo` da máquina ao modelo; `_motores.js` tem os números complexos, a conversão rpm↔rad/s e a máquina síncrona em eixos dq usada pela relutância e pelo PMSM |
-| `desenhos/` | geometria de cada máquina (`GEO[id]`); `_kit.js` tem o `mkH` e peças reaproveitadas; `_motores.js` (`MOT`) tem as peças de revolução em mm, a meia casca da vista em corte, aletas e o painel de comando; `motor90l.js` desenha a indução e a relutância |
+| `maquinas/` | os dados de cada máquina (`01-motor.js` … `19-conversao.js`, na ordem da lista de projetos): peças, alternativas, ligações, textos do nível Especialista; `_carcaca-90l.js` tem as peças comuns aos motores de indução e de relutância |
+| `modelos/` | cálculos e simulações; `_registro.js` liga o `tipo` da máquina ao modelo; `_motores.js` tem os números complexos, a conversão rpm↔rad/s e a máquina síncrona em eixos dq usada pela relutância e pelo PMSM; `_veiculo.js` tem as forças, o consumo e a arrancada dos carros elétricos |
+| `desenhos/` | geometria de cada máquina (`GEO[id]`); `_kit.js` tem o `mkH` e peças reaproveitadas; `_motores.js` (`MOT`) tem as peças de revolução em mm, a meia casca da vista em corte, aletas e o painel de comando; `motor90l.js` desenha a indução e a relutância; `_carros.js` (`CAR`) tem a casca de carroceria (ver abaixo), vidros, faróis, rodas, bancos, freios e engrenagens |
 | `dados/placas.js` | placas de circuito exportadas do KiCad (contorno, trilhas, pads, DRC) |
 | `dados/componentes.js` | o que é cada peça das placas: `componentePCB(peça)` devolve nome, características, encapsulamento legível e dica de conserto; `CHIPS` tem os números das folhas de dados dos chips usados (o que vale só pelo tamanho da peça sai marcado como "típico") |
 | `dados/falhas-placas.js` | falhas de placa em geral para o índice de busca (capacitor estufado, solda fria, MOSFET em curto, regulador quente, trilha queimada): cada uma com o tipo de peça a que se aplica e a fonte lida; o que a fonte não diz vem marcado "dedução do Atlas" |
@@ -28,6 +28,7 @@ montagem troca por `data:<tipo>;base64,...`, porque o artifact não carrega arqu
 | `pipeline/indice.js` | índice de busca: trechos das máquinas (e dos manuais, na página local), BM25 + vetor de hashing + tesauro, `buscar(texto, opções)` (ver [indice.md](indice.md)) |
 | `pipeline/contratos.js` | o validador dos contratos na página: o mesmo subconjunto de JSON Schema e as mesmas regras do `ferramentas/contratos.py` (ver [contratos.md](contratos.md)) |
 | `pipeline/seguranca.js` | checagem de segurança v0: regras determinísticas que bloqueiam ação perigosa antes de ela aparecer (ver [consertar.md](consertar.md)) |
+| `pipeline/seguranca-carro.js` | a parte do carro elétrico: alta tensão, fio terra, DR e recarga; na ação e nos passos, verbo desconhecido perto da alta tensão bloqueia |
 | `pipeline/limitador.js` | limitador de pedidos ao Claude (janela + espera que dobra a cada falha), a lógica do kit-seguranca copiada |
 | `pipeline/consertar.js` | Fase 4: identificação pela foto, diagnóstico e recomendação a partir do rascunho do Claude, montados e conferidos pela página |
 | `pipeline/grafo-montagem.js` | `grafoMontagem(máquina, escolhas)`: converte os dados da máquina e a vista explodida no contrato AssemblyGraph (ver [contratos.md](contratos.md)) |
@@ -99,6 +100,21 @@ Na vista Explodido as peças se arrastam como num quebra-cabeça (`quebra-cabeca
   abre a ficha, arrastar muda o transform, soltar perto encaixa, Esc devolve, Shift + seta move e encaixa, arrastar o
   fundo gira, espalhar tira todas do lugar sem sair do quadro, fora do Explodido nada aparece, "Reiniciar" restaura
   e trazer todas de volta dá "Todas as peças no lugar". Para ver: `--fotos id/desenho/espalhado`.
+
+## Carrocerias e peças de carro (`desenhos/_carros.js`)
+
+- **`CAR.casca(H, seções)`** liga seções transversais com o mesmo número de pontos, do nariz à traseira. O `H.loft` do
+  kit fecha a figura pelo contorno convexo, que não serve para capô com para-brisa; aqui a silhueta sai das arestas
+  entre uma face à vista e uma escondida, e o ângulo forte entre duas faces vira linha (`vinco`). Faces do mesmo tom vão
+  num caminho só, para não aparecer emenda.
+- **Cores próprias:** vidro, farol, lanterna, vão da roda, óleo, luz verde e triângulo de alerta (`.car-*` no
+  `atlas.css`) não seguem o material da peça.
+- **`CAR.leve(H, passo)`** devolve o mesmo H com os tubos amostrados mais longe: o custo de um tubo cresce com o quadrado
+  do comprimento, e um carro tem metros de cabo. Use em desenho com cabo comprido.
+- **Todo item de `put` é desenhado, mesmo escondido.** Evite pôr a mesma peça duas vezes (`closed` e `open`): quando dá,
+  use a mesma `lay` e deixe a profundidade da âncora decidir.
+- **Texto na borda da figura muda o quadro:** a caixa de um texto varia com o zoom. Não deixe um texto ser o ponto mais
+  distante do desenho.
 
 ## Como acrescentar uma máquina
 

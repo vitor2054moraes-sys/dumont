@@ -1,8 +1,8 @@
 # Dumont · Engineering Atlas
 
-**An interactive atlas of electric machines from the inside: 14 projects (six motors, three drones, a fixed-wing
-plane, a robot car, an RC boat, an electric motorcycle and a hammer drill) drawn in rotating isometric 3D, with
-assembled, exploded, cutaway and layered views. Swapping a part re-runs the physical model and the simulation. A
+**An interactive atlas of electric machines from the inside: 19 projects (six motors, three drones, a fixed-wing
+plane, a robot car, an RC boat, an electric motorcycle, a hammer drill and five on electric cars) drawn in rotating
+isometric 3D, with assembled, exploded, cutaway and layered views. Swapping a part re-runs the physical model and the simulation. A
 single HTML page, no server, no dependencies.**
 
 [![CI](https://github.com/vitor2054moraes-sys/dumont/actions/workflows/ci.yml/badge.svg)](https://github.com/vitor2054moraes-sys/dumont/actions/workflows/ci.yml)
@@ -36,13 +36,15 @@ guide (in Portuguese) walks through each part of the page; the "Guia" button at 
 |---|---|---|
 | ![Electric motorcycle by layers](docs/imagens/camadas.png) | ![Traction PMSM: speed and shaft power over time, with field weakening above base speed](docs/imagens/dinamica.png) | ![Induction motor wiring diagram and cable table](docs/imagens/ligacoes.png) |
 
-## The 14 projects
+## The 19 projects
 
 - **Motors:** toy brushed DC, three-phase squirrel-cage induction (1.5 kW, IEC 90L frame), synchronous reluctance,
   traction PMSM (≈100 kW peak, 400 V), BLDC, and wound-field DC (48 V traction).
 - **Drones:** ESP32 micro drone, 5" FPV, GPS quadcopter (F450) and fixed wing.
 - **Vehicles:** 4WD robot car, deep-V RC boat and a 72 V electric motorcycle with a hub motor.
 - **Tools:** corded hammer drill (650 W, universal motor, 127 or 220 V).
+- **Electric cars:** 55 kW compact car, LFP traction battery (358 V, 37.6 kWh), e-axle with a 7.94:1 reducer and
+  differential, 7.4 kW wall charger with the house circuit, and a converted Volkswagen Beetle.
 
 ## Under the hood
 
@@ -55,14 +57,15 @@ guide (in Portuguese) walks through each part of the page; the "Guia" button at 
   and saturation. Reluctance and PMSM: dq-axis synchronous machine with current and voltage limits and field
   weakening. DC and BLDC: armature equation with the source's internal resistance. Drill: series
   (universal) motor on AC with saturation, gearbox and hammer ratchet. Drones, car, boat and motorcycle: thrust, drag
-  and consumption.
+  and consumption. Electric cars: launch with a grip limit, energy use, battery voltage under load and heat, gear tooth
+  forces and voltage drop in the house wiring.
 - **End-to-end test with nothing to install.** `ferramentas/testar.py` opens the page in headless Edge and walks every
-  machine, the 4 views, 4 camera angles, every section, the 5 depth levels and all 338 part swaps. Any exception,
+  machine, the 4 views, 4 camera angles, every section, the 5 depth levels and all 478 part swaps. Any exception,
   invalid number or invalid simulation value is a failure. CI runs the same test on Windows.
 - **JSON contracts for the repair pipeline.** Each stage (identification, decomposition, diagnosis, recommendation,
   safety check) has a schema, a 0–1 confidence and a source (manual, RAG, vision, Atlas or inferred, and inferred says
   how). A deterministic adapter builds each machine's assembly graph from its data and exploded view, and the test
-  checks all 14 graphs with a home-grown validator ([docs/contratos.md](docs/contratos.md), Portuguese).
+  checks all 19 graphs with a home-grown validator ([docs/contratos.md](docs/contratos.md), Portuguese).
 - **Serverless search index.** BM25 + a hashing vector (words and character trigrams) + a workshop thesaurus, running
   in the page, with a retrieval evaluation (recall@5 and MRR) on drone and drill questions; the test fails if accuracy
   drops ([docs/indice.md](docs/indice.md), Portuguese).

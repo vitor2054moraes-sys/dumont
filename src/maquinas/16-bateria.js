@@ -1,0 +1,113 @@
+// ---------------------------------------------------------------------------
+// Bateria de tração. Célula: EVE LF105 (folha de dados). A resistência interna não vem na folha: é a do pacote do Nissan
+// Leaf 2013 medida pelo INL (0,14 Ω em 96 pares de 66 Ah), levada para o tamanho desta célula. Contator: folha do GV200.
+// BMS: folha do BQ79616. O resto é típico e vem marcado "estimado".
+MACHINES.push({
+  id: "bateria",
+  grupo: "Carros elétricos",
+  nome: "Bateria de tração",
+  sub: "pacote LFP de 358 V e 37,6 kWh, com BMS, contatores e placa fria",
+  tipo: "pack",
+  ideia: "Células de 3,2 V em série somam a tensão de que o motor precisa. Um gerenciador mede cada uma o tempo todo, e dois contatores só ligam o pacote ao carro quando está tudo em ordem.",
+  resumo: "O pacote que vai preso sob o assoalho: 8 módulos com 14 células prismáticas LFP de 105 Ah, 112 em série. Na mesma caixa selada ficam o gerenciador (BMS), o fusível com o plugue de serviço, os contatores com a pré-carga, o sensor de corrente, o monitor de isolamento e a placa fria. É a peça mais cara do carro e a que mais pede cuidado: 358 V em corrente contínua matam.",
+  fluxo: ["Células", "Módulos em série", "Barramentos", "Fusível e plugue de serviço", "Contatores", "Conector de alta tensão", "Inversor"],
+  parts: [
+    { id: "mod", nome: "Módulos de células", camada: "ele", qtd: 8, dg: [0, 1], func: "Cada módulo junta células em série, apertadas entre duas placas: a célula incha um pouco ao carregar e dura mais sob pressão.",
+      opts: [
+        { n: "LFP de 105 Ah, 14 células por módulo", m: 30300, v: { ns: 112, Q: 105, tipo: "lfp", Rc: 0.92e-3 }, s: { Material: "células em caixa de alumínio", Célula: "prismática de 3,2 V, 105 Ah e 1,98 kg", "No pacote": "112 em série", "Medidas da célula": "130 × 37 × 200 mm", "Descarga contínua": "105 A (1 C)", "Resistência por célula": "≈0,9 mΩ (estimada)" } },
+        { n: "NMC de 100 Ah, 12 células por módulo", m: 21600, v: { ns: 96, Q: 100, tipo: "nmc", Rc: 0.95e-3 }, s: { Material: "células em caixa de alumínio", Célula: "prismática de 3,65 V, 100 Ah e ≈1,6 kg (estimada a 230 Wh/kg)", "No pacote": "96 em série", "Fuga térmica": "≈210 °C, contra ≈270 °C da LFP" }, nota: "Quase a mesma energia com 70 kg a menos. Em troca, dura menos ciclos e pede mais cuidado com o calor." },
+        { n: "LFP de 105 Ah, 16 células por módulo", m: 34500, v: { ns: 128, Q: 105, tipo: "lfp", Rc: 0.92e-3 }, s: { Material: "células em caixa de alumínio", Célula: "prismática de 3,2 V, 105 Ah e 1,98 kg", "No pacote": "128 em série" }, nota: "Mais energia, mas a tensão cheia passa do limite da eletrônica de 400 V." },
+        { n: "LFP usada, com 75% da capacidade", m: 30300, v: { ns: 112, Q: 79, tipo: "lfp", Rc: 1.7e-3, usada: true }, s: { Material: "células em caixa de alumínio", Célula: "a mesma, no fim da vida automotiva", Capacidade: "≈79 Ah", "Resistência por célula": "≈1,7 mΩ (estimada)" }, nota: "Ainda serve parada, guardando energia solar. No carro, a queda de tensão na arrancada incomoda antes da autonomia." },
+      ] },
+    { id: "bms", nome: "Gerenciador (BMS)", camada: "eln", qtd: 1, dg: [2, 1], func: "Mede a tensão de todas as células, as temperaturas e a corrente, calcula a carga, equaliza as células e desliga os contatores se algo sai do limite.",
+      opts: [
+        { n: "Medida de ±1,5 mV e balanceamento de 240 mA", m: 1200, v: { Ib: 0.24, err: 1.5 }, s: { Material: "placas FR4", Medida: "±1,5 mV por célula (CI BQ79616, até 16 células por chip)", Balanceamento: "passivo, 240 mA", Rede: "chips em fila, isolados da carroceria" } },
+        { n: "Medida de ±5 mV e balanceamento de 50 mA", m: 900, v: { Ib: 0.05, err: 5 }, s: { Material: "placas FR4", Medida: "±5 mV por célula (exemplo de placa simples)", Balanceamento: "passivo, 50 mA" }, nota: "Mais barato. Numa LFP, em que a tensão quase não muda, 5 mV de erro já escondem muita carga." },
+      ] },
+    { id: "fus", nome: "Fusível e plugue de serviço", camada: "ele", qtd: 1, dg: [1, 0], func: "O fusível corta o pacote num curto. O plugue de serviço fica no meio da série: fora do lugar, divide o pacote em duas metades sem ligação.",
+      opts: [
+        { n: "250 A, 500 V CC", m: 1000, v: { In: 250, R: 0.25e-3 }, s: { Corrente: "250 A", Tensão: "500 V em corrente contínua", Plugue: "com intertravamento (HVIL): ao soltar, os contatores abrem antes" } },
+        { n: "125 A, 500 V CC", m: 800, v: { In: 125, R: 0.6e-3 }, s: { Corrente: "125 A", Tensão: "500 V em corrente contínua" }, nota: "Serve para carro leve de até ≈40 kW." },
+        { n: "400 A, 500 V CC", m: 1200, v: { In: 400, R: 0.15e-3 }, s: { Corrente: "400 A", Tensão: "500 V em corrente contínua" }, nota: "Só com barramentos e cabos que aguentem 400 A: o fusível protege o fio, não o motor." },
+      ] },
+    { id: "cont", nome: "Contatores principais", camada: "ele", qtd: 2, dg: [1, 1], func: "Um no positivo e um no negativo. São relés selados com gás, que apagam o arco da corrente contínua. Abertos, isolam o pacote do resto do carro.",
+      opts: [
+        { n: "Selado de 500 A (GV200)", m: 380, v: { I: 500, V: 800, R: 0.2e-3 }, s: { Corrente: "500 A ou mais", Tensão: "12 a 800 V", "Resistência do contato": "0,15 a 0,3 mΩ", Bobina: "12 V" } },
+        { n: "Selado de 150 A", m: 300, v: { I: 150, V: 450, R: 0.5e-3 }, s: { Corrente: "150 A (exemplo)", Tensão: "até 450 V" }, nota: "Menor e mais barato; esquenta em uso forte." },
+      ] },
+    { id: "pre", nome: "Pré-carga", camada: "ele", qtd: 1, dg: [1, 2], func: "Um relé pequeno com um resistor enche devagar o capacitor do inversor antes de o contator principal fechar. Sem isso, o contato solda.",
+      opts: [
+        { n: "Resistor de 47 Ω, 50 W, e relé", m: 350, v: { R: 47 }, s: { Material: "resistor em corpo de alumínio", Resistor: "47 Ω, 50 W", "Fecha o principal com": "≈95% da tensão" } },
+        { n: "Resistor de 220 Ω, 25 W, e relé", m: 250, v: { R: 220 }, s: { Material: "resistor em corpo de alumínio", Resistor: "220 Ω, 25 W" }, nota: "Corrente menor e espera maior; continua abaixo de 1 s." },
+        { n: "Sem pré-carga", m: 0, v: { R: 0 }, s: { Efeito: "o capacitor do inversor enche num tranco" } },
+      ] },
+    { id: "barr", nome: "Barramentos", camada: "ele", qtd: 1, func: "Ligam uma célula à outra e os módulos entre si. Cada junta mal apertada vira um ponto quente.",
+      opts: [
+        { n: "Cobre estanhado", m: 2600, v: { R: 3.0e-3 }, s: { Material: "cobre estanhado", Seção: "≈75 mm² entre módulos (típica)", "Resistência total": "≈3 mΩ (estimada)" } },
+        { n: "Alumínio", m: 1200, v: { R: 4.8e-3, al: true }, s: { Material: "alumínio", Seção: "≈75 mm² entre módulos", "Resistência total": "≈4,8 mΩ (estimada)" }, nota: "Metade do peso e mais barato; oxida, por isso vai soldado a laser ou com arruela própria." },
+      ] },
+    { id: "resfr", nome: "Refrigeração", camada: "mec", qtd: 1, func: "Mantém as células entre ≈15 e 35 °C, com pouca diferença entre elas. É ela que permite recarga rápida.",
+      opts: [
+        { n: "Placa fria com água e glicol", m: 9000, v: { hA: 350, fluido: true }, s: { Material: "alumínio", Fluido: "água e etilenoglicol", "Troca de calor": "≈350 W por °C (estimada)" } },
+        { n: "Placa de apoio, sem líquido", m: 5000, v: { hA: 15, fluido: false }, s: { Material: "alumínio", "Troca de calor": "≈15 W por °C, só pela caixa (estimada)", Exemplo: "o Leaf de 2013 não tinha refrigeração líquida" }, nota: "Mais simples. Depois de uma recarga rápida, a célula leva horas para esfriar." },
+      ] },
+    { id: "sens", nome: "Sensor de corrente", camada: "eln", qtd: 1, dg: [3, 2], func: "Mede quanto entra e quanto sai. Somando a corrente no tempo, o BMS sabe a carga: numa LFP a tensão sozinha não diz.",
+      opts: [
+        { n: "Shunt de baixa resistência", m: 180, v: {}, s: { Material: "liga de cobre", Tipo: "resistor de medida", Vantagem: "não desvia com o tempo" } },
+        { n: "Sensor Hall", m: 90, v: {}, s: { Tipo: "campo magnético em volta do barramento", Vantagem: "isolado por natureza" }, nota: "O zero escorrega com a temperatura, e a conta da carga erra aos poucos." },
+      ] },
+    { id: "isol", nome: "Monitor de isolamento", camada: "eln", qtd: 1, dg: [2, 0], func: "Confere, com o carro ligado, se a alta tensão continua separada da carroceria. Umidade ou cabo ferido baixam essa resistência e acendem o alerta.",
+      opts: [{ n: "Medidor contínuo ligado ao BMS", m: 200, v: {}, s: { Material: "placa FR4", "Mínimo da norma": "100 Ω por volt em corrente contínua (UN R100)" } }] },
+    { id: "conec", nome: "Conectores do pacote", camada: "ele", qtd: 1, dg: [3, 1], func: "Os dois polos de alta tensão, blindados, e o plugue de sinais com a rede CAN e os 12 V das bobinas.",
+      opts: [{ n: "Alta tensão blindada e sinais", m: 1200, v: {}, s: { Material: "corpo de plástico laranja", Proteção: "dedo não alcança o contato, mesmo solto (IPXXB)", Intertravamento: "HVIL" } }] },
+    { id: "bandeja", nome: "Bandeja", camada: "mec", qtd: 1, func: "Caixa com travessas que segura o peso, protege por baixo contra pedra e lombada e reforça o carro numa batida de lado.",
+      opts: [
+        { n: "Alumínio extrudado", m: 28000, v: {}, s: { Material: "alumínio extrudado e soldado", Vedação: "IP67" } },
+        { n: "Aço estampado", m: 44000, v: {}, s: { Material: "aço de alta resistência", Vedação: "IP67" }, nota: "Mais barata e 16 kg mais pesada." },
+      ] },
+    { id: "tampa", nome: "Tampa", camada: "est", qtd: 1, shell: true, func: "Fecha o pacote com junta contra água e segura o fogo por alguns minutos se uma célula entrar em fuga térmica. Tem válvula para o gás sair.",
+      opts: [
+        { n: "Aço de 0,8 mm", m: 9500, v: {}, s: { Material: "aço galvanizado", Válvula: "alívio de pressão" } },
+        { n: "Compósito de fibra de vidro", m: 7000, v: {}, s: { Material: "fibra de vidro com resina (SMC)", Válvula: "alívio de pressão" } },
+      ] },
+  ],
+  ligacoes: [
+    ["mod", "meio da série", "fus", "plugue de serviço", "potencia", "barramento de cobre"],
+    ["fus", "saída", "cont", "entrada", "potencia", "barramento de cobre"],
+    ["cont", "saída", "conec", "HV+ / HV−", "potencia", "barramento de cobre"],
+    ["pre", "em paralelo", "cont", "contato do positivo", "potencia", "fio 2,5 mm²"],
+    ["mod", "tomadas de tensão e NTC", "bms", "entradas das células", "sinal", "chicote com resistores fusíveis"],
+    ["sens", "corrente", "bms", "entrada de medida", "sinal", "par trançado blindado"],
+    ["bms", "bobinas", "cont", "A1 / A2", "sinal", "fio 1 mm²"],
+    ["bms", "bobina", "pre", "relé", "sinal", "fio 0,5 mm²"],
+    ["isol", "alarme", "bms", "entrada", "sinal", "fio 0,5 mm²"],
+    ["bms", "CAN", "conec", "rede do carro", "sinal", "par trançado"],
+  ],
+  especialista: [
+    ["Tensão, carga e energia", "Em série, a tensão soma e a capacidade fica a de uma célula: V = n·v e E = n·v·Q. Aqui, 112 × 3,2 V × 105 Ah = 37,6 kWh. A mais fraca manda em todas: quando ela esvazia, o pacote para, mesmo que as outras ainda tenham carga."],
+    ["Resistência e calor", "Sob carga a tensão cai V = E − I·R, e a perda vira calor: P = I²·R. No pacote do Leaf 2013 o INL mediu 0,14 Ω em pulsos de 30 s, subindo para 0,20 Ω perto do vazio. No frio a resistência dobra: por isso o carro anda menos e carrega devagar no inverno."],
+    ["LFP e NMC", "A LFP aguenta mais ciclos (2.500 a 9.000, contra 1.000 a 2.000) e só entra em fuga térmica perto de 270 °C, contra ≈210 °C da NMC. Em troca, pesa mais, e a tensão quase não muda entre 20 e 90% de carga. Por isso o fabricante pede uma carga completa de vez em quando: é no topo que o BMS acerta a conta."],
+    ["Pré-carga", "O inversor tem um capacitor grande na entrada: 1.186 µF no Leaf de 2012. Ligado direto, a corrente só é limitada pela resistência do pacote e passa de 3.000 A. Com o resistor, a tensão sobe em τ = R·C, e o contator principal fecha perto de 95%, em ≈3·τ."],
+    ["Balanceamento", "Células iguais envelhecem diferente. O BMS descarrega as mais cheias num resistor, com décimos de ampère: corrigir 2% de diferença em 105 Ah leva perto de 9 horas a 240 mA. Por isso ele trabalha no fim da recarga lenta, à noite."],
+    ["Isolação", "Os dois polos ficam separados da carroceria. A norma UN R100 pede pelo menos 100 Ω por volt em corrente contínua: em 409 V, 41 kΩ. Uma falha sozinha não dá choque; a segunda, no outro polo, fecha o circuito pelo corpo. É a primeira que o monitor precisa achar."],
+    ["Falhas típicas", "Célula fraca (cai antes das outras quando o motor pede força: o carro corta a potência com carga ainda no mostrador), células desbalanceadas (a mais cheia encerra a recarga cedo e a mais vazia encerra a viagem cedo: a autonomia some aos poucos), contator colado (a pré-carga falhou e o contato soldou: o BMS acusa tensão na saída com o carro desligado), isolação baixa (água ou líquido de refrigeração dentro da caixa, ou cabo ferido: o carro avisa e pode não ligar) e fio de medida solto (o BMS vê uma célula em zero ou saltando e trava a recarga, com a célula boa)."],
+  ],
+  passos: [
+    "Trabalho só para técnico com curso de alta tensão: luvas isolantes, ferramenta isolada, área cercada e outra pessoa por perto.",
+    "O técnico mede a tensão e a resistência de cada célula e forma módulos com células parecidas.",
+    "Assenta a placa fria na bandeja com pasta térmica e testa a vedação com ar antes de pôr os módulos.",
+    "Une os módulos com o plugue de serviço fora do lugar: assim nenhum trecho passa da metade da tensão.",
+    "Aperta os barramentos no torque do fabricante e marca cada parafuso conferido.",
+    "Mede a isolação de cada polo para a carcaça com megôhmetro de 500 V: o mínimo é 100 Ω por volt.",
+    "Faz a primeira carga devagar, com o BMS registrando todas as células, e espera o balanceamento terminar.",
+  ],
+  refs: [
+    ["EVE LF105: folha de dados da célula", "https://files.batteryjunction.com/frontend/files/EVE/EVE-LF105-Datasheet.pdf"],
+    ["INL: ensaio da bateria do Nissan Leaf 2013", "https://www.energy.gov/sites/prod/files/2015/01/f19/batteryLeaf5045.pdf"],
+    ["GIGAVAC GV200: folha de dados do contator", "https://cdn.shopify.com/s/files/1/0607/9699/3689/files/gv200.pdf"],
+    ["Texas Instruments: BQ79616, monitor de 16 células", "https://www.ti.com/product/BQ79616"],
+    ["Battery University: tipos de íons de lítio (BU-205)", "https://batteryuniversity.com/article/bu-205-types-of-lithium-ion"],
+    ["Battery University: carga em temperatura alta e baixa (BU-410)", "https://batteryuniversity.com/article/bu-410-charging-at-high-and-low-temperatures"],
+    ["Regulamento UN R100: segurança de veículos elétricos", "https://eur-lex.europa.eu/eli/reg/2015/100/oj/eng/pdf"],
+  ],
+});

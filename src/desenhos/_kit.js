@@ -44,7 +44,7 @@ function mkH(P, U) {
     spokes(F, s, r0, r1, n, phase, o = {}) { return lineSvg(G.spokesOf(F, s * U, r0 * U, r1 * U, n, P, { phase }), o); },
     tube(pts, r, o = {}) {
       const route = G.fillet(pts.map(sc), (o.bend ?? 3) * r * U, 7);
-      return T.tubePieces(route, r * U, P, { maxLength: 4000 }).map((p) => T.tubeSvg(p, { tone: o.tone ?? "mid" })).join("");
+      return T.tubePieces(route, r * U, P, { maxLength: 4000, spacing: o.passo ?? 2.2 }).map((p) => T.tubeSvg(p, { tone: o.tone ?? "mid" })).join("");
     },
     text(at, z, str, o = {}) { return faceTextSvg(topMatrix([at[0] * U, at[1] * U], z * U, P, o.along ?? "x"), str, { size: (o.size ?? 3) * U, tone: o.tone ?? "lo", anchor: "middle" }); },
     // Sólido "loft": seções transversais ligadas por faces planas (cascos, fuselagens, carenagens).

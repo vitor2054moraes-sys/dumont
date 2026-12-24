@@ -7,7 +7,7 @@ function dynamics(m) {
   wrap.className = "dyn";
   wrap.innerHTML = `<div class="ctrls">${D.controles.map((c) => `<label class="ctl"><span>${esc(c.nome)}</span><input type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${st[c.id]}" data-c="${c.id}"><output data-o="${c.id}">${num(st[c.id], c.step < 1 ? 1 : 0)} ${esc(c.un)}</output></label>`).join("")}</div>
   <div class="chart"></div><ul class="dnotes"></ul>
-  <p class="muted small">Simulação no tempo com integração passo a passo das forças (${D.legenda ? esc(D.legenda) : m.tipo === "dcmotor" ? "equação elétrica e mecânica do motor" : m.tipo === "multirotor" ? "empuxo ∝ acelerador², peso, arrasto vertical e um controle PID de altitude" : m.tipo === "fixedwing" ? "tração que cai com a velocidade, arrasto parasita e induzido, componente do peso na subida" : m.tipo === "car" ? "curva torque-rotação dos motores, rolamento, rampa e arrasto" : m.tipo === "boat" ? "equilíbrio motor-hélice a cada passo, empuxo que cai com a velocidade e arrasto do casco com o 'degrau' de planeio" : "torque e potência limitados, rolamento, aerodinâmica e subida"}). Os resultados dependem das peças escolhidas.</p>`;
+  <p class="muted small">Simulação no tempo com integração passo a passo${D.legenda ? "" : " das forças"} (${D.legenda ? esc(D.legenda) : m.tipo === "dcmotor" ? "equação elétrica e mecânica do motor" : m.tipo === "multirotor" ? "empuxo ∝ acelerador², peso, arrasto vertical e um controle PID de altitude" : m.tipo === "fixedwing" ? "tração que cai com a velocidade, arrasto parasita e induzido, componente do peso na subida" : m.tipo === "car" ? "curva torque-rotação dos motores, rolamento, rampa e arrasto" : m.tipo === "boat" ? "equilíbrio motor-hélice a cada passo, empuxo que cai com a velocidade e arrasto do casco com o 'degrau' de planeio" : "torque e potência limitados, rolamento, aerodinâmica e subida"}). Os resultados dependem das peças escolhidas.</p>`;
   const run = () => {
     const res = D.run(st);
     wrap.querySelector(".chart").innerHTML = chartSvg(res.pts, D.series, D.tempo, D.linha, D.linhaNome);
@@ -30,7 +30,9 @@ function chartSvg(pts, series, tun, ref, refName) {
   const W = 680, Hh = 280, l = 50, r = 54, t = 18, b = 34;
   const tx = pts.map((p) => p[0]), y1 = pts.map((p) => p[1]), y2 = pts.map((p) => p[2]);
   const T = tx[tx.length - 1] || 1;
-  const m1 = niceMax(Math.max(...y1, ref || 0) * 1.05), m2 = niceMax(Math.max(...y2) * 1.05);
+  // porcentagem que não passa de 100 usa a escala de 0 a 100
+  const teto = (ys, un, r = 0) => (un === "%" && Math.max(...ys, r) <= 100 ? 100 : niceMax(Math.max(...ys, r) * 1.05));
+  const m1 = teto(y1, series[0].un, ref || 0), m2 = teto(y2, series[1].un);
   const X = (v) => l + (v / T) * (W - l - r), Y1 = (v) => t + (1 - v / m1) * (Hh - t - b), Y2 = (v) => t + (1 - v / m2) * (Hh - t - b);
   const path = (ys, Y) => "M" + pts.map((p, i) => `${X(p[0]).toFixed(1)} ${Y(ys[i]).toFixed(1)}`).join("L");
   const dg = (m) => (Number.isInteger(m / 4) ? 0 : Number.isInteger(m * 10 / 4) ? 1 : 2);

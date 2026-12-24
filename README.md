@@ -1,8 +1,8 @@
 # Dumont · Atlas de Engenharia
 
-**Atlas interativo de máquinas elétricas por dentro: 14 projetos (seis motores, três drones, asa fixa, carro robô,
-lancha RC, moto elétrica e furadeira de impacto) em desenho 3D isométrico que gira, com vistas montada, explodida, em
-corte e por camadas.
+**Atlas interativo de máquinas elétricas por dentro: 19 projetos (seis motores, três drones, asa fixa, carro robô,
+lancha RC, moto elétrica, furadeira de impacto e cinco sobre carros elétricos) em desenho 3D isométrico que gira, com
+vistas montada, explodida, em corte e por camadas.
 Trocar uma peça recalcula o modelo físico e a simulação. Uma página HTML única, sem servidor e sem dependência.**
 
 [![CI](https://github.com/vitor2054moraes-sys/dumont/actions/workflows/ci.yml/badge.svg)](https://github.com/vitor2054moraes-sys/dumont/actions/workflows/ci.yml)
@@ -36,13 +36,15 @@ dela, um guia de 10 passos mostra cada parte da página; o botão "Guia", no top
 |---|---|---|
 | ![Moto elétrica por camadas: quadro e rodas em cinza, bateria e motor no cubo em laranja, carenagem em roxo](docs/imagens/camadas.png) | ![PMSM de tração: rotação e potência no eixo ao longo do tempo, com o enfraquecimento de campo acima da rotação base](docs/imagens/dinamica.png) | ![Motor de indução: diagrama da rede trifásica ao acionamento, à caixa de ligação e às bobinas, com a tabela de cabos](docs/imagens/ligacoes.png) |
 
-## Os 14 projetos
+## Os 19 projetos
 
 - **Motores:** CC escovado (de brinquedo), indução trifásico de gaiola (1,5 kW, carcaça IEC 90L), síncrono de
   relutância, PMSM de tração (≈100 kW de pico, 400 V), BLDC e CC de campo bobinado (tração em 48 V).
 - **Drones:** micro drone com ESP32, FPV 5", quadricóptero com GPS (F450) e asa fixa.
 - **Veículos:** carro robô 4WD, lancha RC deep-V e moto elétrica de 72 V com motor no cubo.
 - **Ferramentas:** furadeira de impacto com fio (650 W, motor universal, 127 ou 220 V).
+- **Carros elétricos:** carro compacto de 55 kW, bateria de tração LFP (358 V, 37,6 kWh), eixo elétrico com redutor de
+  7,94:1 e diferencial, carregador de parede de 7,4 kW com o circuito da casa, e um Fusca convertido.
 
 ## Por dentro
 
@@ -55,17 +57,18 @@ dela, um guia de 10 passos mostra cada parte da página; o botão "Guia", no top
   profunda e saturação. Relutância e PMSM: máquina síncrona em eixos dq, com limites de corrente e de tensão e
   enfraquecimento de campo. CC e BLDC: equação da armadura com a resistência interna da fonte. Furadeira: motor
   universal (série, em CA) com saturação, redutor e percussão. Drones, carro, lancha e moto: empuxo, arrasto e
-  consumo.
+  consumo. Carros elétricos: arrancada com limite de aderência, consumo, tensão da bateria sob carga e calor, força nos
+  dentes do redutor e queda de tensão na instalação da casa.
 - **Teste de ponta a ponta sem instalar nada.** `ferramentas/testar.py` abre a página no Edge sem janela e passa por
-  todas as máquinas, as 4 vistas, 4 ângulos de câmera, todas as seções, os 5 níveis e cada uma das 338 trocas de
+  todas as máquinas, as 4 vistas, 4 ângulos de câmera, todas as seções, os 5 níveis e cada uma das 478 trocas de
   peça. Qualquer exceção, número inválido ou simulação com valor inválido conta como falha. A CI roda o mesmo teste no
   Windows.
 - **Contratos JSON para o pipeline de reparo.** Cada etapa (identificação, decomposição, diagnóstico, recomendação,
   checagem de segurança) tem schema, confiança de 0 a 1 e fonte (manual, RAG, visão, Atlas ou inferido, e o inferido
   diz como). Um conversor determinístico tira o grafo de montagem de cada máquina dos dados e da vista explodida, e o
-  teste confere os 14 grafos com um validador próprio ([docs/contratos.md](docs/contratos.md)).
+  teste confere os 19 grafos com um validador próprio ([docs/contratos.md](docs/contratos.md)).
 - **Índice de busca sem servidor.** BM25 + vetor de hashing (palavras e trigramas) + tesauro de oficina, rodando na
-  página, com avaliação de acerto (recall@5 e MRR) em perguntas sobre as 14 máquinas; o teste falha se o
+  página, com avaliação de acerto (recall@5 e MRR) em perguntas sobre as 19 máquinas; o teste falha se o
   acerto cair ([docs/indice.md](docs/indice.md)).
 - **Nada do modelo entra sem conferência.** Na seção Consertar, a resposta do Claude vira contrato só depois do
   validador (o mesmo do Python, portado para a página) e de uma checagem de segurança determinística que o modelo não

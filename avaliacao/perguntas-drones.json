@@ -1,7 +1,7 @@
 {
  "version": "0.1.0",
  "k": 5,
- "descricao": "Perguntas sobre as máquinas do índice (drones; a furadeira desde 13/12/2026; as 14 máquinas desde 14/12/2026) com o trecho que deve aparecer. base = escritas à mão (q01–q25 sobre os drones; q26–q43 sobre os grupos Motores, Veículos e Barcos, desde 15/12/2026, escritas antes de medir e antes de mexer na busca, sobre trechos que os conjuntos motores e veiculos não usam; q44–q75, também de 15/12/2026, uma por trecho de falha ou de troca de peça que ainda não tinha pergunta, escritas antes de medir mas depois do experimento da forma do verbo); é o único conjunto que pode guiar ajuste do tesauro ou da busca; leigo = paráfrase em linguagem do dia a dia (sugerida pelo Ollama local e conferida uma a uma); aberto = perguntas sobre a documentação aberta (ArduPilot, PX4), escritas à mão; ferramenta = perguntas sobre a furadeira, escritas à mão antes de medir. placa = perguntas sobre as falhas de placa em geral (src/dados/falhas-placas.js, desde 14/12/2026), escritas à mão antes de medir. motores = perguntas sobre os 6 motores; veiculos = carro robô, moto elétrica e lancha (grupos Veículos e Barcos); os dois escritos à mão antes de medir, sem copiar as frases do trecho (desde 14/12/2026). Cada pergunta filtra pelo grupo da máquina (category), como a seção Consertar busca (decisão do adm em 13/12/2026).",
+ "descricao": "Perguntas sobre as máquinas do índice (drones; a furadeira desde 13/12/2026; as 14 máquinas desde 14/12/2026) com o trecho que deve aparecer. base = escritas à mão (q01–q25 sobre os drones; q26–q43 sobre os grupos Motores, Veículos e Barcos, desde 15/12/2026, escritas antes de medir e antes de mexer na busca, sobre trechos que os conjuntos motores e veiculos não usam; q44–q75, também de 15/12/2026, uma por trecho de falha ou de troca de peça que ainda não tinha pergunta, escritas antes de medir mas depois do experimento da forma do verbo); é o único conjunto que pode guiar ajuste do tesauro ou da busca; leigo = paráfrase em linguagem do dia a dia (sugerida pelo Ollama local e conferida uma a uma); aberto = perguntas sobre a documentação aberta (ArduPilot, PX4), escritas à mão; ferramenta = perguntas sobre a furadeira, escritas à mão antes de medir. placa = perguntas sobre as falhas de placa em geral (src/dados/falhas-placas.js, desde 14/12/2026), escritas à mão antes de medir. motores = perguntas sobre os 6 motores; veiculos = carro robô, moto elétrica e lancha (grupos Veículos e Barcos); os dois escritos à mão antes de medir, sem copiar as frases do trecho (desde 14/12/2026). Cada pergunta filtra pelo grupo da máquina (category), como a seção Consertar busca (decisão do adm em 13/12/2026). carros = as 5 máquinas do grupo Carros elétricos, 22 perguntas escritas à mão antes de medir, sem copiar as frases do trecho (24/12/2026); só para medir.",
  "modo_padrao": "bm25",
  "minimo": {
   "base": {
@@ -31,6 +31,10 @@
   "veiculos": {
    "recall": 0.85,
    "mrr": 0.75
+  },
+  "carros": {
+   "recall": 0.58,
+   "mrr": 0.36
   }
  },
  "perguntas": [
@@ -1658,6 +1662,273 @@
    "filtros": {
     "category": "Barcos"
    }
+  },
+  {
+   "id": "e01",
+   "conjunto": "carros",
+   "pergunta": "Meu elétrico não dá sinal nenhum de vida hoje de manhã, e ontem estava com 80%",
+   "esperados": [
+    "atlas:eletrico/falhas/6-1"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e02",
+   "conjunto": "carros",
+   "pergunta": "O carro elétrico está comendo pneu muito rápido",
+   "esperados": [
+    "atlas:eletrico/falhas/6-2"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e03",
+   "conjunto": "carros",
+   "pergunta": "Os freios do meu elétrico raspam e parecem enferrujados depois de uns dias parado",
+   "esperados": [
+    "atlas:eletrico/falhas/6-3"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e04",
+   "conjunto": "carros",
+   "pergunta": "Encaixo o plugue no carro e nada acontece, ele não carrega",
+   "esperados": [
+    "atlas:eletrico/falhas/6-4"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e05",
+   "conjunto": "carros",
+   "pergunta": "O carro corta a força na subida e o painel ainda mostra 40% de bateria",
+   "esperados": [
+    "atlas:bateria/falhas/7-1"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e06",
+   "conjunto": "carros",
+   "pergunta": "O pacote rende cada vez menos quilômetros e a recarga termina antes da hora",
+   "esperados": [
+    "atlas:bateria/falhas/7-2"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e07",
+   "conjunto": "carros",
+   "pergunta": "Mesmo com o carro desligado continua aparecendo tensão na saída do pacote",
+   "esperados": [
+    "atlas:bateria/falhas/7-3"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e08",
+   "conjunto": "carros",
+   "pergunta": "Apareceu um aviso de isolamento depois que passei numa rua alagada",
+   "esperados": [
+    "atlas:bateria/falhas/7-4"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e09",
+   "conjunto": "carros",
+   "pergunta": "O que acontece se eu ligar o inversor direto na bateria, sem o resistor antes?",
+   "esperados": [
+    "atlas:bateria/compat/pre-3",
+    "atlas:bateria/especialista/4"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e10",
+   "conjunto": "carros",
+   "pergunta": "Tem um barulho grave que aumenta conforme acelero e parece vir do redutor",
+   "esperados": [
+    "atlas:eaxle/falhas/7-1"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e11",
+   "conjunto": "carros",
+   "pergunta": "Ouço uns cliques quando viro o volante andando devagar",
+   "esperados": [
+    "atlas:eaxle/falhas/7-4"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e12",
+   "conjunto": "carros",
+   "pergunta": "Pinga óleo no chão perto da roda da frente do elétrico",
+   "esperados": [
+    "atlas:eaxle/falhas/7-3"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e13",
+   "conjunto": "carros",
+   "pergunta": "Uma roda gira em falso na lama e o carro não sai do lugar",
+   "esperados": [
+    "atlas:eaxle/especialista/4"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e14",
+   "conjunto": "carros",
+   "pergunta": "O disjuntor do carregador cai depois de um tempo carregando o carro",
+   "esperados": [
+    "atlas:wallbox/falhas/6-1"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e15",
+   "conjunto": "carros",
+   "pergunta": "O DR cai assim que ligo o carro no carregador",
+   "esperados": [
+    "atlas:wallbox/falhas/6-2"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e16",
+   "conjunto": "carros",
+   "pergunta": "Posso usar o DR comum da minha casa para carregar o carro?",
+   "esperados": [
+    "atlas:wallbox/compat/dr-3",
+    "atlas:wallbox/especialista/4"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e17",
+   "conjunto": "carros",
+   "pergunta": "Que grossura de fio eu uso para um carregador de 32 A?",
+   "esperados": [
+    "atlas:wallbox/especialista/3",
+    "atlas:wallbox/parts/fio"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e18",
+   "conjunto": "carros",
+   "pergunta": "O carregador diz 7 kW, mas o carro carrega bem mais devagar",
+   "esperados": [
+    "atlas:wallbox/falhas/6-4"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e19",
+   "conjunto": "carros",
+   "pergunta": "Depois que pus motor elétrico, o Fusca vibra mais quanto mais rápido anda",
+   "esperados": [
+    "atlas:conversao/falhas/6-1"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e20",
+   "conjunto": "carros",
+   "pergunta": "Preciso de documento novo para rodar com meu carro antigo que virou elétrico?",
+   "esperados": [
+    "atlas:conversao/especialista/4"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e21",
+   "conjunto": "carros",
+   "pergunta": "Posso deixar a conversão sem o gerenciador das baterias?",
+   "esperados": [
+    "atlas:conversao/compat/bms-2"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
+  },
+  {
+   "id": "e22",
+   "conjunto": "carros",
+   "pergunta": "Em que marcha eu ando com o Fusca elétrico?",
+   "esperados": [
+    "atlas:conversao/especialista/1"
+   ],
+   "origem": "escrita à mão",
+   "filtros": {
+    "category": "Carros elétricos"
+   }
   }
  ],
  "recusadas_do_ollama": {
@@ -1676,8 +1947,8 @@
   "q25": "por que virou quem usa"
  },
  "linha_de_base": {
-  "data": "2026-12-15",
-  "indice": "0.2.3, com a base ampliada (q26–q75)",
+  "data": "2026-12-24",
+  "indice": "0.2.4: entra o grupo Carros elétricos (5 máquinas)",
   "aberto": {
    "bm25": [
     0.427,
@@ -1689,21 +1960,21 @@
    ],
    "hibrido": [
     0.385,
-    0.4
+    0.406
    ]
   },
   "base": {
    "bm25": [
     0.987,
-    0.934
+    0.941
    ],
    "vetor": [
     0.967,
-    0.854
+    0.876
    ],
    "hibrido": [
     0.98,
-    0.903
+    0.913
    ]
   },
   "leigo": {
@@ -1713,7 +1984,7 @@
    ],
    "vetor": [
     0.792,
-    0.694
+    0.729
    ],
    "hibrido": [
     0.792,
@@ -1722,8 +1993,8 @@
   },
   "ferramenta": {
    "bm25": [
-    0.875,
-    0.792
+    1.0,
+    0.817
    ],
    "vetor": [
     1.0,
@@ -1751,15 +2022,15 @@
   "motores": {
    "bm25": [
     0.8,
-    0.594
+    0.617
    ],
    "vetor": [
     0.4,
-    0.311
+    0.322
    ],
    "hibrido": [
-    0.533,
-    0.336
+    0.6,
+    0.358
    ]
   },
   "veiculos": {
@@ -1769,17 +2040,31 @@
    ],
    "vetor": [
     0.909,
-    0.78
+    0.735
    ],
    "hibrido": [
     0.909,
     0.795
    ]
   },
-  "nota": "Mesmo índice da linha anterior; só a base mudou: 50 perguntas novas (q26–q75). q26–q43 para os grupos Motores, Veículos e Barcos, escritas antes de medir; com elas a base ficou 0,977 / 0,932 no bm25. q44–q75, uma por trecho de falha ou de troca de peça sem pergunta, escritas depois do experimento da forma do verbo. No bm25 só a q35 fica fora do top-5 (\"descolou\" na pergunta, \"descolado\" no trecho). Os outros conjuntos não mudaram.",
+  "carros": {
+   "bm25": [
+    0.636,
+    0.406
+   ],
+   "vetor": [
+    0.364,
+    0.322
+   ],
+   "hibrido": [
+    0.432,
+    0.346
+   ]
+  },
+  "nota": "As perguntas do conjunto carros foram escritas antes de medir e são só para medir. Nenhum conjunto antigo caiu no bm25; ferramenta subiu (a f07 entrou no top-5) porque o vocabulário novo mudou o peso das palavras.",
   "anterior": {
-   "data": "2026-12-14",
-   "indice": "0.2.3 (as 14 máquinas: entram Motores, Veículos e Barcos), com filtro por grupo",
+   "data": "2026-12-15",
+   "indice": "0.2.3, com a base ampliada (q26–q75)",
    "aberto": {
     "bm25": [
      0.427,
@@ -1796,16 +2081,16 @@
    },
    "base": {
     "bm25": [
-     1.0,
-     0.953
+     0.987,
+     0.934
     ],
     "vetor": [
-     0.98,
-     0.823
+     0.967,
+     0.854
     ],
     "hibrido": [
      0.98,
-     0.893
+     0.903
     ]
    },
    "leigo": {
@@ -1878,7 +2163,7 @@
      0.795
     ]
    },
-   "nota": "As 14 máquinas no índice (Motores, Veículos e Barcos entraram depois da segurança 0.1.3 e 0.1.4); o índice dobrou (354 → 688 trechos). Os conjuntos motores e veiculos foram escritos antes de medir e são só para medir. No bm25, só as estatísticas globais mudaram para os conjuntos antigos: base q22 caiu do 2º para o 3º lugar e aberto a01 subiu do 2º para o 1º; ver docs/indice.md."
+   "nota": "Mesmo índice da linha anterior; só a base mudou: 50 perguntas novas (q26–q75). q26–q43 para os grupos Motores, Veículos e Barcos, escritas antes de medir; com elas a base ficou 0,977 / 0,932 no bm25. q44–q75, uma por trecho de falha ou de troca de peça sem pergunta, escritas depois do experimento da forma do verbo. No bm25 só a q35 fica fora do top-5 (\"descolou\" na pergunta, \"descolado\" no trecho). Os outros conjuntos não mudaram."
   }
  }
 }
