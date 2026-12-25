@@ -31,9 +31,11 @@ html.apr-aberta,html.apr-aberta body{overflow:hidden}
   padding:0 clamp(16px,4vw,48px);border-bottom:1px solid transparent;
   transition:background-color .3s var(--a-saida),border-color .3s var(--a-saida)}
 .apr-barra[data-rolou]{background:var(--anatomy-page);border-bottom-color:var(--a-borda)}
-.apr-marca{font:600 16px/1 var(--a-texto);color:var(--anatomy-strong)}
+.apr-marca{font:600 16px/1 var(--a-texto);color:var(--anatomy-strong);margin-right:auto}
+.apr-planta{font-size:15px;padding:0 8px}
+.apr-planta[aria-pressed="true"]{text-decoration-color:var(--a-cobre);text-decoration-thickness:2px}
 
-.apr-botao{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;
+.apr-botao{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;
   background:var(--a-cobre);color:var(--a-sobre-cobre);font:500 15px/1 var(--a-texto);letter-spacing:.005em;
   transition:transform .15s var(--a-saida),background-color .15s var(--a-saida)}
 .apr-botao:hover{background:color-mix(in oklab,var(--a-cobre) 86%,var(--anatomy-strong))}

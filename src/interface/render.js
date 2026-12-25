@@ -34,6 +34,7 @@ function renderBar() {
       <button id="reset" title="Voltar à vista inicial (R)">Inicial</button>
       <span id="cam-read" class="cam-read"></span>
       <button id="spin" aria-pressed="${S.spin}" title="Animação das partes que giram">Animar</button>
+      <button data-planta-alterna aria-pressed="${S.planta}" title="Desenho em azul de projeto, com a carcaça transparente (P)">Planta</button>
     </div>${S.view === "explodido" ? `
     <div class="orbit pz" role="group" aria-label="Peças soltas">
       <button id="pz-espalhar" title="Levar todas as peças para as bordas, como um quebra-cabeça desmontado">Espalhar nas bordas</button>
@@ -71,10 +72,10 @@ function renderCorners() {
   const idx = MACHINES.indexOf(m) + 1;
   const sec = S.sec;
   const hint = sec === "desenho"
-    ? { montado: "Arraste para girar · clique numa peça", explodido: "Arraste uma peça para soltá-la · o fundo gira", corte: "Carenagens removidas · arraste para girar", camadas: "Ligue e desligue as camadas" }[S.view]
+    ? { montado: "Arraste para girar · clique numa peça", explodido: "Arraste uma peça para soltá-la · o fundo gira", desmontar: "Clique numa peça", corte: "Carenagens removidas · arraste para girar", camadas: "Ligue e desligue as camadas" }[S.view]
     : { projetos: "Escolha um projeto", ligacoes: "Fios e sinais entre as peças", pecas: "Troque peças no painel", dinamica: "Mexa nos controles", pcb: S.pcb.modo === "3d" ? "Arraste para girar a placa" : "Clique numa trilha ou peça", codigo: "Firmware e configuração", consertar: "Foto, sintoma e causas prováveis" }[sec];
   let read = "";
-  const pid = hoverId || S.sel;
+  const pid = hoverId || (S.view === "desmontar" && sec === "desenho" ? desmPecaAtual() : S.sel);
   if (pid && FIG.items && sec === "desenho") {
     const p = partOf(m, pid); const opt = p.opts[choiceOf(S.m)[pid] ?? 0];
     const mat = materialAgora(m, pid);
@@ -99,6 +100,7 @@ function renderStage(newMachine) {
   const stage = $("#stage");
   $("#layerbar").hidden = !(S.sec === "desenho" && S.view === "camadas");
   $("#plate").dataset.sec = S.sec;
+  desmSincronizar(newMachine);
   if (S.sec === "desenho") {
     if (!FIG.svg || !stage.contains(FIG.svg)) { stage.innerHTML = ""; const host = document.createElement("div"); host.className = "fig-host"; stage.appendChild(host); FIG.init(host); FIG.mid = null; newMachine = true; }
     if (newMachine || FIG.mid !== m.id) { FIG.t = 0; FIG.orbiting = false; FIG.load(m, MODEL); }
@@ -117,6 +119,7 @@ function renderStage(newMachine) {
     if (S.sec === "codigo") stage.appendChild(codeView(m));
     if (S.sec === "consertar") stage.appendChild(consertoView(m));
   }
+  renderDesmontar(); renderSelo();
   $("#legend").innerHTML = legendFor();
 }
 
@@ -126,12 +129,13 @@ function renderLayerbar() {
 
 function legendFor() {
   const view = S.sec === "desenho" ? S.view : S.sec;
-  if (view === "montado" || view === "explodido" || view === "corte") return legendaMateriais() + legendaVista(view);
+  if (view === "montado" || view === "explodido" || view === "desmontar" || view === "corte") return legendaMateriais() + legendaVista(view);
   return legendaVista(view);
 }
 
 // As cores do desenho: um quadrado por material que aparece na máquina, com as peças escolhidas agora.
 function legendaMateriais() {
+  if (S.planta) return legendaPlanta();
   const m = machine();
   const vistos = new Map(); let sem = 0;
   for (const p of m.parts) {
@@ -143,10 +147,16 @@ function legendaMateriais() {
   return `<span class="key mat-tit">Cores pelo material:</span>${keys.join("")}<span class="mat-fim"></span>`;
 }
 
+function legendaPlanta() {
+  return `<span class="key mat-tit">Planta:</span>${[["", "peça"], ["vidro", "transparente: carcaça, carenagem e vidro"], ["ativo", "peça escolhida ou em movimento"]]
+    .map(([t, n]) => `<span class="key"><i class="planta-sw" data-t="${t}"></i>${n}</span>`).join("")}<span class="key">As cores pelo material voltam com a Planta desligada.</span><span class="mat-fim"></span>`;
+}
+
 function legendaVista(view) {
   if (view === "camadas") return Object.entries(CAMADAS).map(([k, c]) => `<span class="key"><i style="background:var(--c-${k})"></i>${c.nome}: ${c.desc}</span>`).join("");
   if (view === "ligacoes") return Object.entries(TIPOS_LIG).map(([k, t]) => `<span class="key"><svg width="18" height="8"><path d="M1 4H17" stroke="${t.cor}" stroke-width="1.6" ${t.dash ? `stroke-dasharray="${t.dash}"` : ""}/></svg>${t.nome}</span>`).join("");
   if (view === "explodido") return `<span class="key">Cada peça se afasta na direção em que é desmontada. Arraste uma peça para levá-la aonde quiser, como num quebra-cabeça: solta perto do lugar dela, ela encaixa. “Espalhar nas bordas” desmonta tudo; “Reiniciar” põe tudo de volta. Arraste o fundo para girar; clique numa peça para ver a ficha. Pelo teclado: escolha a peça e use Shift + ← → ↑ ↓; Esc durante o arrasto devolve a peça.</span>`;
+  if (view === "desmontar") return `<span class="key">Uma peça por passo, de fora para dentro. A ordem foi deduzida do desenho, não de um manual. Pelo teclado: N avança, V volta e a barra de espaço toca ou pausa; com o foco nos botões dos passos, ← e → também andam.</span>`;
   if (view === "corte") return `<span class="key">Carcaças, carenagens e tampas ficam ocultas para mostrar o interior.</span>`;
   if (view === "montado") return `<span class="key">Arraste a figura para girar (ou use ← → ↑ ↓). Passe o mouse sobre uma peça para ver o nome; clique para abrir a ficha.</span>`;
   if (view === "pcb") return `<span class="key"><i class="pl-F"></i>trilhas da frente</span><span class="key"><i class="pl-B"></i>trilhas do verso</span><span class="key"><i class="pl-P"></i>pads e vias</span><span class="key">Clique numa trilha para acender a net inteira; clique numa peça para ver a ficha.</span>`;

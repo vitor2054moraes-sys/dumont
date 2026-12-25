@@ -17,7 +17,7 @@ Trocar uma peça recalcula o modelo físico e a simulação. Uma página HTML ú
 
 | Seção | O que mostra |
 |---|---|
-| **Desenho 3D** | Projeção isométrica que gira com o mouse ou as setas. Quatro vistas: montada, explodida (cada peça sai na direção em que é desmontada), em corte (meia casca pelo plano do eixo) e por camadas (mecânica, potência, eletrônica, estética). Clicar numa peça abre a ficha. Na vista explodida as peças se arrastam como num quebra-cabeça: "Espalhar nas bordas" desmonta tudo, perto do lugar a peça encaixa, e Shift + setas move a peça escolhida pelo teclado. |
+| **Desenho 3D** | Projeção isométrica que gira com o mouse ou as setas. Cinco vistas: montada, explodida (cada peça sai na direção em que é desmontada), desmontar (uma peça por passo, com o cartão dela, na ordem deduzida do desenho), em corte (meia casca pelo plano do eixo) e por camadas (mecânica, potência, eletrônica, estética). Clicar numa peça abre a ficha. Na vista explodida as peças se arrastam como num quebra-cabeça: "Espalhar nas bordas" desmonta tudo, perto do lugar a peça encaixa, e Shift + setas move a peça escolhida pelo teclado. O botão **Planta** passa o desenho para azul de projeto, com a carcaça transparente e as peças de dentro à vista. |
 | **Peças** | Ficha técnica e equivalentes de cada peça. Trocar recalcula tudo e avisa quando a combinação não funciona. |
 | **Ligações** | Diagrama de fios e sinais, mais a tabela de/para com pino, tipo e cabo. |
 | **Dinâmica** | Simulação no tempo por integração passo a passo, com controles (acelerador, carga, inércia). |
@@ -60,7 +60,7 @@ dela, um guia de 10 passos mostra cada parte da página; o botão "Guia", no top
   consumo. Carros elétricos: arrancada com limite de aderência, consumo, tensão da bateria sob carga e calor, força nos
   dentes do redutor e queda de tensão na instalação da casa.
 - **Teste de ponta a ponta sem instalar nada.** `ferramentas/testar.py` abre a página no Edge sem janela e passa por
-  todas as máquinas, as 4 vistas, 4 ângulos de câmera, todas as seções, os 5 níveis e cada uma das 478 trocas de
+  todas as máquinas, as 5 vistas (a Desmontar, passo a passo), a Planta, 4 ângulos de câmera, todas as seções, os 5 níveis e cada uma das 478 trocas de
   peça. Qualquer exceção, número inválido ou simulação com valor inválido conta como falha. A CI roda o mesmo teste no
   Windows.
 - **Contratos JSON para o pipeline de reparo.** Cada etapa (identificação, decomposição, diagnóstico, recomendação,
@@ -107,7 +107,8 @@ anotando o que ela acertou e o que errou ([docs/visao-e-rag.md](docs/visao-e-rag
 Projeto pessoal, construído com apoio de IA (Claude) como par de programação. Começou como uma página única no
 claude.ai e foi separado em arquivos, com ferramentas próprias de montagem e teste. Os requisitos e as decisões são do
 autor. O kit de desenho isométrico é uma adaptação do [Anatomy](https://github.com/wheresryan22/anatomy), sob licença
-MIT; o aviso está em [TERCEIROS.md](TERCEIROS.md).
+MIT; o aviso está em [TERCEIROS.md](TERCEIROS.md). A vista Desmontar e a Planta usam ideias, sem código, das skills
+[teardown](https://github.com/elvarofficial/teardown) e [blueprint](https://github.com/Denys01/Blueprint), também MIT.
 
 ## Licença
 

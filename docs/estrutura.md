@@ -11,6 +11,7 @@ montagem troca por `data:<tipo>;base64,...`, porque o artifact não carrega arqu
 | `estilo/anatomy.css` | estilo do kit de desenho isométrico (tons, linhas, sólidos, tubos) |
 | `estilo/atlas.css` | interface do atlas (cabeçalho, painel, abas, tabelas, gráfico, telas menores) |
 | `estilo/apresentacao.css` | a apresentação da abertura: as letras Overpass e Overpass Mono (`@dados`), o cobre como acento, a mola, o texto que surge com a rolagem (`animation-timeline: view()`) e o modo sem animação |
+| `estilo/planta.css` | a Planta: o desenho em azul de projeto (ver abaixo) |
 | `kit/iso.js` | projeção isométrica, câmera, primitivas em SVG (lajes, cilindros, linhas, texto) |
 | `kit/geometria.js` | `G`: geometria em 3D (quadros, tornos, prismas, nervuras, esferas, visibilidade) |
 | `kit/tubos.js` | `T`: cabos e tubos com curvas |
@@ -32,10 +33,13 @@ montagem troca por `data:<tipo>;base64,...`, porque o artifact não carrega arqu
 | `pipeline/limitador.js` | limitador de pedidos ao Claude (janela + espera que dobra a cada falha), a lógica do kit-seguranca copiada |
 | `pipeline/consertar.js` | Fase 4: identificação pela foto, diagnóstico e recomendação a partir do rascunho do Claude, montados e conferidos pela página |
 | `pipeline/grafo-montagem.js` | `grafoMontagem(máquina, escolhas)`: converte os dados da máquina e a vista explodida no contrato AssemblyGraph (ver [contratos.md](contratos.md)) |
+| `pipeline/desmontagem.js` | `roteiroDesmontagem(máquina, escolhas)`: do grafo de montagem à ordem da vista Desmontar (ver abaixo) |
 | `interface/` | estado, figura animada, abas, painel lateral, diagrama, lista de peças, dinâmica, seção Consertar (`consertar.js`: foto sem EXIF, relato, resultado conferido), eventos; `peca-imagem.js` desenha só a peça escolhida na ficha (a do desenho 3D, no ângulo atual; a da placa, vista de cima com os pinos numerados) |
 | `interface/guia.js` | guia de primeiro acesso: cartão no canto com 10 passos (`GUIA`: título, seção, alvo, texto), o alvo ganha o contorno `.guia-alvo`; abre sozinho só na primeira visita (marca `atlas:guia` no navegador, e só se o navegador guarda) e reabre pelo botão "Guia" do topo; ao fechar volta para a seção de antes. O `testar.py` marca o guia como visto nas páginas de teste e nas fotos e testa o guia à parte |
 | `interface/apresentacao.js` | a apresentação que abre por cima do atlas toda vez que a página carrega (ver abaixo) |
 | `interface/quebra-cabeca.js` | peças soltas da vista Explodido: arrastar, encaixar, "Espalhar nas bordas", "Reiniciar", Shift + setas e Esc (ver abaixo) |
+| `interface/desmontar.js` | vista Desmontar: uma peça por passo, com o cartão dela, tocar/pausar e o passeio (ver abaixo) |
+| `interface/planta.js` | liga e desliga a Planta, o raio X e a legenda da folha (ver abaixo) |
 
 A ordem importa só para constantes (`const`): `MACHINES` antes das máquinas, `GEO` antes dos desenhos, `MODELS`
 depois dos modelos. Funções declaradas com `function` podem ser usadas antes de aparecerem.
@@ -101,6 +105,51 @@ Na vista Explodido as peças se arrastam como num quebra-cabeça (`quebra-cabeca
   fundo gira, espalhar tira todas do lugar sem sair do quadro, fora do Explodido nada aparece, "Reiniciar" restaura
   e trazer todas de volta dá "Todas as peças no lugar". Para ver: `--fotos id/desenho/espalhado`.
 
+### Vista Desmontar
+
+A máquina se abre uma peça por passo, igual para todas as máquinas, sem roteiro escrito à mão (`desmontar.js`). O método
+vem da skill teardown (ver [TERCEIROS.md](../TERCEIROS.md)).
+
+- **A ordem** sai de `roteiroDesmontagem` (`pipeline/desmontagem.js`) e é **deduzida do desenho**: o roteiro leva
+  `fontes: [{ type: "inferred", method }]` e a tela diz isso numa linha. Ela parte de `removal_order` do AssemblyGraph (carcaça
+  primeiro, depois quem mais se afasta) e corrige onde uma peça taparia o caminho da outra:
+  - **pedaço** é o mesmo grupo das peças soltas (`chavePeca`: id + `ex`). A caixa dele em 3D sai de um `build` com `P.ver`,
+    um gancho do `iso()` que recebe cada ponto projetado;
+  - **conjunto** são pedaços encostados com o mesmo `ex` (rotor, eixo e rolamentos). Saem juntos, no passo da peça mais
+    pesada; as outras ganham o passo seguinte, só com o destaque;
+  - **vem antes** o conjunto cuja caixa está no caminho de saída do outro, e a carcaça (`shell`) que cobre o que está dentro;
+  - peça com pedaços dos dois lados do que ela prende pode sair em dois passos ("Tampas e defletora (1 de 2)");
+  - peça que não se afasta no desenho fica para o fim, da mais leve à mais pesada, com "Fica no lugar".
+- **O movimento:** cada pedaço tem o progresso dele (`DESM.pz`, de 0 a 1) no mesmo `ex` do Explodido; `FIG.tDe(item)` devolve
+  esse progresso em vez do `t` da figura. Dá para interromper no meio. Com "menos movimento", a peça já aparece no lugar.
+- **O quadro** segue a peça da vez (`desmCaixa`): o lugar para onde ela vai e o de onde saiu, sem passar de 42% da largura
+  da figura. A câmera não gira sozinha.
+- **O que está à vista:** peça de dentro (`inside`) só aparece quando a carcaça que a cobre já saiu. Peça que o desenho só
+  tem em corte (o estator do BLDC) esconde a carcaça no passo dela.
+- **O cartão** usa só o que a ficha já tem: função, opção escolhida, material, massa e até quatro linhas da ficha. O contador
+  soma a massa das peças que já saíram.
+- **Segurança:** o cartão de abertura mostra os avisos de `segurancaDaMaquina`; o cartão de cada peça, os de
+  `perigosDoTexto`; e a linha fixa repete o perigo da rede ou da alta tensão. Os textos são os das regras.
+- **Tocar** anda sozinho no tempo de leitura do cartão e, no fim, monta de volta e para. **Passeio quando parado** vem
+  desligado: ligado, toca depois de 25 s sem ninguém mexer. Qualquer toque ou tecla para, a aba escondida também, e ele
+  não existe com "menos movimento". Nada disso fica guardado.
+- **Teclado:** D abre a vista, N avança, V volta, espaço toca ou pausa; com o foco nos botões dos passos, ← e → também andam.
+  O passo novo vai para o leitor de tela (`#desm-voz`).
+
+### Planta
+
+O botão Planta (tecla P) passa o desenho para azul de projeto, em todas as vistas, na ficha da peça e na apresentação, nos
+dois temas (`planta.js` e `planta.css`). O visual vem da skill blueprint (ver [TERCEIROS.md](../TERCEIROS.md)). Só a
+aparência muda; a escolha fica no navegador (`atlas:planta`).
+
+- As variáveis `--anatomy-*` trocam de valor dentro da folha, e a cor pelo material fica com 0% (`--mp`).
+- **Transparente** é o que a máquina marca como carcaça ou carenagem (`shell`, no desenho `data-casca`) e o vidro dos carros.
+- **Raio X:** montada (ou em Camadas), as peças que estão debaixo da carcaça (`sobCasca`, do roteiro) aparecem dentro dela, e a
+  carcaça é pintada por cima. O que está dentro de peça opaca continua escondido.
+- **Âmbar** (`--ativo`) só na peça da vez: a escolhida, a do passo ou, sem nenhuma delas, a que está girando. As camadas
+  ganham tons frios para não competir com ele.
+- **O selo** é a legenda da folha: máquina, vista e "sem escala". Não ponha escala nem cota: os desenhos são ilustrativos.
+
 ## Carrocerias e peças de carro (`desenhos/_carros.js`)
 
 - **`CAR.casca(H, seções)`** liga seções transversais com o mesmo número de pontos, do nariz à traseira. O `H.loft` do
@@ -137,7 +186,7 @@ Na vista Explodido as peças se arrastam como num quebra-cabeça (`quebra-cabeca
      - `ex`: deslocamento na vista explodida.
      - `live(t)`: peça que gira.
      - `sub`: desempate de ordem.
-     - `inside`: só aparece aberto.
+     - `inside`: só aparece aberto (na Planta, também montado, se estiver debaixo de carcaça).
      - `open`/`closed`: só aberto ou só fechado.
      - `cutHide`: some no corte.
      - `cutOnly`: só no corte. Use com `inside` (e `lay` baixo) para a metade de lá de uma peça cortada:
@@ -149,5 +198,5 @@ Na vista Explodido as peças se arrastam como num quebra-cabeça (`quebra-cabeca
    O teste também gera o AssemblyGraph da máquina nova e confere com o contrato ([contratos.md](contratos.md)).
    Para conferir o desenho: `python ferramentas/testar.py --so-fotos --grande --fotos id/desenho/corte/210_25`
    (vista e, se quiser, azimute_elevação da câmera; a vista `espalhado` é a explodida com as peças soltas nas
-   bordas); as capturas ficam em `.tmp/fotos/`.
+   bordas, e `desmontar:3` é o passo 3); `--planta`, `--claro` e `--celular` mudam a aparência; as capturas ficam em `.tmp/fotos/`.
 5. Placa e firmware são opcionais: sem `PCB_OF[id]` e `CODE[id]` as abas mostram "ainda não tem".

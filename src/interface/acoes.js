@@ -40,7 +40,8 @@ function hoverPart(id) { hoverId = id; renderCorners(); }
 function swap(partId, index) {
   choiceOf(S.m)[partId] = index; store.set("choice", S.choice);
   recompute();
-  if (S.sec === "desenho" && FIG.svg) { FIG.model = MODEL; FIG.build(true); FIG.measure(); FIG.apply(true); $("#legend").innerHTML = legendFor(); }
+  desmSincronizar();
+  if (S.sec === "desenho" && FIG.svg) { FIG.model = MODEL; FIG.build(true); FIG.measure(); FIG.apply(true); $("#legend").innerHTML = legendFor(); renderDesmontar(); }
   else renderStage();
   renderInfo(); renderCorners();
 }

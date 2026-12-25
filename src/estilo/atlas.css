@@ -16,7 +16,7 @@ a{color:var(--c-uart)}
 .dp[aria-current]{border-color:var(--anatomy-hi);color:var(--anatomy-strong)}
 .dp[aria-current] b{background:var(--anatomy-hi);color:var(--anatomy-page)}
 .plate{position:relative;background:var(--anatomy-card);box-shadow:0 0 0 1px var(--anatomy-mid);padding:44px 18px;min-height:420px;--anatomy-paper:var(--anatomy-card)}
-.corners span{position:absolute;font:10.5px/1 var(--anatomy-mono);letter-spacing:.04em;color:var(--anatomy-muted);white-space:nowrap;max-width:48%;overflow:hidden;text-overflow:ellipsis}
+.corners span{position:absolute;font:10.5px/1 var(--anatomy-mono);letter-spacing:.04em;color:var(--anatomy-muted);white-space:nowrap;max-width:calc(50% - 26px);overflow:hidden;text-overflow:ellipsis}
 #c-fig{top:18px;left:20px;color:var(--anatomy-text)}
 #c-title{top:18px;right:20px;text-transform:uppercase;letter-spacing:.1em}
 #c-hint{bottom:18px;left:20px;text-transform:uppercase;letter-spacing:.1em}
@@ -315,7 +315,60 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .k-c{color:var(--anatomy-muted);font-style:italic}.k-s{color:var(--c-i2c)}.k-n{color:var(--c-pwm)}.k-k{color:var(--c-uart);font-weight:500}.k-p{color:var(--c-est)}
 /* ---- telas menores ---- */
 @media (max-width:1180px){.app{grid-template-columns:minmax(0,1fr)}.info{height:auto;position:static;border-left:0;border-top:1px solid var(--line);padding:22px}.top .brand small{display:none}}
-@media (max-width:760px){.top{height:auto;flex-wrap:wrap;gap:6px 10px;padding:8px 12px;position:sticky}.brand{font-size:14px}.secs{order:3;flex-basis:100%}.proj-chip{margin-left:auto;padding:3px 9px;max-width:55vw}.main{padding:12px}.plate{padding:40px 8px 48px;min-height:300px}.dp span{display:none}.dp{padding:3px}.dp[aria-current] span{display:inline;padding-right:6px}.tiles{grid-template-columns:1fr 1fr}.projs{grid-template-columns:1fr 1fr;gap:8px}.pbody{padding:8px}.pn{font-size:13.5px}.ps{display:none}.search{min-width:0;flex-basis:100%}.cam-read{display:none}}
+@media (max-width:760px){.top{height:auto;flex-wrap:wrap;gap:6px 10px;padding:8px 12px;position:sticky}.brand{font-size:14px}.secs{order:3;flex-basis:100%}.proj-chip{margin-left:auto;padding:3px 9px;max-width:55vw}.main{padding:12px}.plate{padding:40px 8px 48px;min-height:300px}.dp span{display:none}.dp{padding:3px}.dp[aria-current] span{display:inline;padding-right:6px}.tiles{grid-template-columns:1fr 1fr}.projs{grid-template-columns:1fr 1fr;gap:8px}.pbody{padding:8px}.pn{font-size:13.5px}.ps{display:none}.search{min-width:0;flex-basis:100%}.cam-read{display:none}.vw{padding:6px 8px;font-size:12.5px}.orbit button{min-width:32px;padding:5px 7px;font-size:12.5px}}
+/* ---- vista Desmontar (interface/desmontar.js): a peça da vez em âmbar, o resto apagado; o cartão ao lado do desenho. Os
+   botões ficam em cima (no celular, logo abaixo do desenho): o cartão muda de altura a cada passo e não pode empurrá-los ---- */
+.iso{--ativo:#f2ad45}
+.iso[data-theme="light"]{--ativo:#b06a00}
+.fig-host[data-passo] .pt:not([data-atual]):not([data-junto]){opacity:.5}
+.pt[data-atual] :is(.iso-edge,.iso-crease,.tb-edge,.iso-line[data-tone="hi"]){stroke:var(--ativo)!important;stroke-width:1.2px}
+.so-voz{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.plate[data-desmontar]{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"barra barra" "fig cartao" "aviso aviso" "selo selo";gap:18px 26px;align-items:start}
+.plate[data-desmontar]>.stage{grid-area:fig}
+/* o quadro corta o desenho na borda: um degradê curto nas quatro bordas, em vez do corte seco */
+.plate[data-desmontar] .fig-host[data-passo]{mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000),linear-gradient(#0000,#000 6%,#000 94%,#0000);mask-composite:intersect}
+.ds-cartao{grid-area:cartao;font-size:13px;line-height:1.5}
+.ds-cartao p{margin:0 0 8px}
+.ds-cartao h2{margin:0 0 6px;font:600 18px/1.25 var(--ui);color:var(--anatomy-strong)}
+.ds-cartao h2 small{font-weight:400;color:var(--anatomy-muted)}
+.ds-cartao h3{margin:16px 0 0;font:600 13px/1.3 var(--ui);color:var(--anatomy-strong)}
+.ds-cartao .warns{margin:8px 0}
+.ds-cartao .btn{margin-top:12px}
+.ds-rot{display:flex;align-items:center;gap:7px;color:var(--anatomy-muted);font-size:12.5px}
+.ds-rot i{width:9px;height:9px;border-radius:2px}
+.ds-como{color:var(--anatomy-strong)}
+.ds-barra{grid-area:barra;display:grid;gap:10px;min-width:0}
+.ds-barra[hidden],.ds-cartao[hidden],.ds-aviso[hidden]{display:none}
+.ds-botoes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ds-botoes button,.ds-aviso button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:5px 11px;border:1px solid var(--line);border-radius:7px;font-size:13px;color:var(--anatomy-strong);transition:transform .15s var(--anatomy-ease),border-color .15s}
+.ds-botoes button:hover,.ds-aviso button:hover{border-color:var(--anatomy-mid)}
+.ds-botoes button:active,.ds-aviso button:active{transform:scale(.97)}
+.ds-aviso button:disabled,.ds-botoes button[aria-disabled="true"]{opacity:.45;cursor:default}
+.ds-aviso button[aria-pressed="true"]{border-color:var(--anatomy-hi)}
+.ds-botoes [data-ds="prox"]{border-color:var(--anatomy-mid)}
+.ds-botoes svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ds-botoes svg .cheio{fill:currentColor}
+.ds-conta{margin-left:auto;font-size:12.5px;color:var(--anatomy-muted);font-variant-numeric:tabular-nums}
+.ds-conta b{font-weight:600;color:var(--anatomy-strong)}
+.ds-pecas{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px}
+.ds-pecas button{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 9px;border:1px solid var(--line);border-radius:6px;font-size:12.5px;color:var(--anatomy-text);white-space:nowrap}
+.ds-pecas button:hover{border-color:var(--anatomy-mid);color:var(--anatomy-strong)}
+.ds-pecas b{font:500 11px var(--anatomy-mono);color:var(--anatomy-muted)}
+.ds-pecas [data-feito]{background:var(--soft)}
+.ds-pecas [aria-current]{border-color:var(--ativo);color:var(--anatomy-strong);box-shadow:inset 0 -2px 0 var(--ativo)}
+.ds-aviso{grid-area:aviso;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;font-size:12px;line-height:1.45;color:var(--anatomy-muted)}
+.ds-aviso p{margin:0;flex:1 1 320px}
+.ds-aviso button{flex:none;font-size:12.5px;color:var(--anatomy-text)}
+@media (pointer:coarse){.ds-botoes button,.ds-aviso button,.ds-pecas button{min-height:44px}}
+@media (max-width:1180px) and (min-width:901px){.plate[data-desmontar]{grid-template-columns:minmax(0,1fr) 320px}}
+@media (max-width:900px){
+  .plate[data-desmontar]{grid-template-columns:minmax(0,1fr);grid-template-areas:"fig" "barra" "cartao" "aviso" "selo";gap:12px}
+  .ds-conta{order:-1;margin:0;flex-basis:100%}
+  .ds-aviso{padding:0 6px}
+  .ds-cartao{padding:0 6px}
+  .ds-pecas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;position:relative;padding:1px}
+  .ds-pecas::-webkit-scrollbar{display:none}
+}
 /* guia de primeiro acesso: cartão no canto, sem cobrir a tela; o botão explicado ganha um contorno */
 .guia-btn{padding:5px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px;color:var(--anatomy-strong)}
 .guia-btn:hover{border-color:var(--anatomy-mid)}

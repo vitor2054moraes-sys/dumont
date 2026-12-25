@@ -9,12 +9,14 @@
 @incluir estilo/anatomy.css
 @incluir estilo/atlas.css
 @incluir estilo/apresentacao.css
+@incluir estilo/planta.css
 </style>
 </head>
 <body class="iso">
 <div class="apr" id="apr" tabindex="-1" aria-label="Apresentação do Atlas de Engenharia">
   <header class="apr-barra" id="apr-barra">
     <span class="apr-marca">Atlas de Engenharia</span>
+    <button type="button" class="apr-link apr-planta" data-planta-alterna aria-pressed="false" title="Desenho em azul de projeto, com a carcaça transparente">Planta</button>
     <button type="button" class="apr-botao" data-apr-abrir>Abrir o atlas</button>
   </header>
   <section class="apr-palco-sec" aria-label="Uma máquina por dentro">
@@ -90,10 +92,15 @@
     <div class="plate" id="plate">
       <div class="corners"><span id="c-fig"></span><span id="c-title"></span><span id="c-hint"></span><span id="c-read"></span></div>
       <div id="layerbar" class="layerbar" hidden></div>
+      <div id="desm-barra" class="ds-barra" hidden></div>
       <div id="stage" class="stage"></div>
+      <section id="desm-cartao" class="ds-cartao" aria-label="A peça deste passo" hidden></section>
+      <div id="desm-aviso" class="ds-aviso" hidden></div>
+      <div id="selo" class="selo" role="group" aria-label="Legenda da folha" hidden></div>
+      <p id="desm-voz" class="so-voz" role="status" aria-live="polite"></p>
     </div>
     <div id="legend" class="legend"></div>
-    <p class="foot">Desenhos isométricos feitos com uma adaptação do kit Anatomy (github.com/wheresryan22/anatomy, licença MIT, © 2026 Ryan); placas feitas no KiCad 7. Números são valores típicos de catálogo e modelos físicos simplificados: confira o datasheet de cada peça antes de comprar. Teclas: / pesquisar · 1–5 profundidade · E explodir · ← → ↑ ↓ girar · Shift + setas mover a peça escolhida (Explodido) · T giro automático · R vista inicial.</p>
+    <p class="foot">Desenhos isométricos feitos com uma adaptação do kit Anatomy (github.com/wheresryan22/anatomy, licença MIT, © 2026 Ryan); placas feitas no KiCad 7. Números são valores típicos de catálogo e modelos físicos simplificados: confira o datasheet de cada peça antes de comprar. Teclas: / pesquisar · 1–5 profundidade · E explodir · D desmontar (N avança, V volta) · ← → ↑ ↓ girar · Shift + setas mover a peça escolhida (Explodido) · T giro automático · R vista inicial · P planta.</p>
   </main>
   <section class="info" id="info" aria-live="polite"></section>
 </div>
@@ -181,6 +188,8 @@
 @incluir interface/giro.js
 @incluir interface/figura.js
 @incluir interface/quebra-cabeca.js
+@incluir interface/desmontar.js
+@incluir interface/planta.js
 @incluir interface/acoes.js
 @incluir interface/render.js
 @incluir interface/projetos.js
@@ -193,6 +202,7 @@
 @incluir interface/dinamica.js
 @incluir interface/painel-placa-codigo.js
 @incluir pipeline/grafo-montagem.js
+@incluir pipeline/desmontagem.js
 @incluir pipeline/indice.js
 @incluir pipeline/contratos.js
 @incluir pipeline/seguranca.js

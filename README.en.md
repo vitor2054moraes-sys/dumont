@@ -17,7 +17,7 @@ single HTML page, no server, no dependencies.**
 
 | Section | What it shows |
 |---|---|
-| **3D drawing** | Isometric projection you rotate with the mouse or arrow keys. Four views: assembled, exploded (each part moves the way it comes apart), cutaway (half shell through the shaft plane) and layers (mechanical, power, electronics, styling). Click a part for its data sheet. |
+| **3D drawing** | Isometric projection you rotate with the mouse or arrow keys. Five views: assembled, exploded (each part moves the way it comes apart), teardown (one part per step with its own card, in an order inferred from the drawing), cutaway (half shell through the shaft plane) and layers (mechanical, power, electronics, styling). Click a part for its data sheet. The **Planta** button turns the drawing into a blueprint, with see-through housings and the parts inside them in view. |
 | **Parts** | Specs and equivalents for every part. A swap recalculates everything and warns when the combination does not work. |
 | **Wiring** | Wire and signal diagram plus a from/to table with pin, type and cable. |
 | **Dynamics** | Time-domain simulation by step-by-step integration, with controls (throttle, load, inertia). |
@@ -60,7 +60,7 @@ guide (in Portuguese) walks through each part of the page; the "Guia" button at 
   and consumption. Electric cars: launch with a grip limit, energy use, battery voltage under load and heat, gear tooth
   forces and voltage drop in the house wiring.
 - **End-to-end test with nothing to install.** `ferramentas/testar.py` opens the page in headless Edge and walks every
-  machine, the 4 views, 4 camera angles, every section, the 5 depth levels and all 478 part swaps. Any exception,
+  machine, the 5 views (teardown step by step), the blueprint look, 4 camera angles, every section, the 5 depth levels and all 478 part swaps. Any exception,
   invalid number or invalid simulation value is a failure. CI runs the same test on Windows.
 - **JSON contracts for the repair pipeline.** Each stage (identification, decomposition, diagnosis, recommendation,
   safety check) has a schema, a 0–1 confidence and a source (manual, RAG, vision, Atlas or inferred, and inferred says
@@ -106,7 +106,8 @@ real photos, noting what it got right and wrong ([docs/visao-e-rag.md](docs/visa
 A personal project built with AI assistance (Claude) as a pair programmer. It started as a single page on claude.ai
 and was split into files, with its own build and test tools. Requirements and decisions are the author's. The
 isometric drawing kit is adapted from [Anatomy](https://github.com/wheresryan22/anatomy) under the MIT license; the
-notice is in [TERCEIROS.md](TERCEIROS.md).
+notice is in [TERCEIROS.md](TERCEIROS.md). The teardown view and the blueprint look use ideas, no code, from the
+[teardown](https://github.com/elvarofficial/teardown) and [blueprint](https://github.com/Denys01/Blueprint) skills, both MIT.
 
 ## License
 

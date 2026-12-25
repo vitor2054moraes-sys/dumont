@@ -50,6 +50,7 @@ function warnings(W, max) {
   return `<div class="warns">${list.map(([k, t]) => `<div class="warn" data-k="${k}"><b>${{ erro: "Incompatível", aviso: "Atenção", info: "Dica" }[k]}</b>${esc(t)}</div>`).join("")}${more > 0 ? `<div class="muted small">+${more} no nível Engenharia</div>` : ""}</div>`;
 }
 
+const massaTexto = (p, opt) => (opt.m >= 1000 ? `${num(opt.m / 1000, 1)} kg` : `${num(opt.m, opt.m < 1 ? 2 : 1)} g${p.qtd > 1 ? ` (× ${p.qtd} = ${num(opt.m * p.qtd, 1)} g)` : ""}`);
 function partCard(m, id, d) {
   const p = partOf(m, id);
   const ci = choiceOf(S.m)[id] ?? 0;
@@ -58,7 +59,7 @@ function partCard(m, id, d) {
   o.push(`<h3>${esc(p.nome)}${p.qtd > 1 ? ` <small>× ${p.qtd}</small>` : ""}</h3><p>${esc(p.func)}</p>`);
   o.push(`<div class="opt-now">${esc(opt.n)}</div>`);
   const spec = Object.entries(opt.s || {});
-  spec.push(["Massa", opt.m >= 1000 ? `${num(opt.m / 1000, 1)} kg` : `${num(opt.m, opt.m < 1 ? 2 : 1)} g${p.qtd > 1 ? ` (× ${p.qtd} = ${num(opt.m * p.qtd, 1)} g)` : ""}`]);
+  spec.push(["Massa", massaTexto(p, opt)]);
   o.push(`<table class="spec">${spec.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>`);
   const cor = corDe(m, p, opt), mat = cor && cor.mat;
   const texto = cor && cor.k === "aero" ? `cinza claro, peça de aerodinâmica (material: ${materialTexto(mat)})` : materialTexto(mat);

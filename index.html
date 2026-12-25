@@ -132,7 +132,7 @@ a{color:var(--c-uart)}
 .dp[aria-current]{border-color:var(--anatomy-hi);color:var(--anatomy-strong)}
 .dp[aria-current] b{background:var(--anatomy-hi);color:var(--anatomy-page)}
 .plate{position:relative;background:var(--anatomy-card);box-shadow:0 0 0 1px var(--anatomy-mid);padding:44px 18px;min-height:420px;--anatomy-paper:var(--anatomy-card)}
-.corners span{position:absolute;font:10.5px/1 var(--anatomy-mono);letter-spacing:.04em;color:var(--anatomy-muted);white-space:nowrap;max-width:48%;overflow:hidden;text-overflow:ellipsis}
+.corners span{position:absolute;font:10.5px/1 var(--anatomy-mono);letter-spacing:.04em;color:var(--anatomy-muted);white-space:nowrap;max-width:calc(50% - 26px);overflow:hidden;text-overflow:ellipsis}
 #c-fig{top:18px;left:20px;color:var(--anatomy-text)}
 #c-title{top:18px;right:20px;text-transform:uppercase;letter-spacing:.1em}
 #c-hint{bottom:18px;left:20px;text-transform:uppercase;letter-spacing:.1em}
@@ -431,7 +431,60 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .k-c{color:var(--anatomy-muted);font-style:italic}.k-s{color:var(--c-i2c)}.k-n{color:var(--c-pwm)}.k-k{color:var(--c-uart);font-weight:500}.k-p{color:var(--c-est)}
 /* ---- telas menores ---- */
 @media (max-width:1180px){.app{grid-template-columns:minmax(0,1fr)}.info{height:auto;position:static;border-left:0;border-top:1px solid var(--line);padding:22px}.top .brand small{display:none}}
-@media (max-width:760px){.top{height:auto;flex-wrap:wrap;gap:6px 10px;padding:8px 12px;position:sticky}.brand{font-size:14px}.secs{order:3;flex-basis:100%}.proj-chip{margin-left:auto;padding:3px 9px;max-width:55vw}.main{padding:12px}.plate{padding:40px 8px 48px;min-height:300px}.dp span{display:none}.dp{padding:3px}.dp[aria-current] span{display:inline;padding-right:6px}.tiles{grid-template-columns:1fr 1fr}.projs{grid-template-columns:1fr 1fr;gap:8px}.pbody{padding:8px}.pn{font-size:13.5px}.ps{display:none}.search{min-width:0;flex-basis:100%}.cam-read{display:none}}
+@media (max-width:760px){.top{height:auto;flex-wrap:wrap;gap:6px 10px;padding:8px 12px;position:sticky}.brand{font-size:14px}.secs{order:3;flex-basis:100%}.proj-chip{margin-left:auto;padding:3px 9px;max-width:55vw}.main{padding:12px}.plate{padding:40px 8px 48px;min-height:300px}.dp span{display:none}.dp{padding:3px}.dp[aria-current] span{display:inline;padding-right:6px}.tiles{grid-template-columns:1fr 1fr}.projs{grid-template-columns:1fr 1fr;gap:8px}.pbody{padding:8px}.pn{font-size:13.5px}.ps{display:none}.search{min-width:0;flex-basis:100%}.cam-read{display:none}.vw{padding:6px 8px;font-size:12.5px}.orbit button{min-width:32px;padding:5px 7px;font-size:12.5px}}
+/* ---- vista Desmontar (interface/desmontar.js): a peça da vez em âmbar, o resto apagado; o cartão ao lado do desenho. Os
+   botões ficam em cima (no celular, logo abaixo do desenho): o cartão muda de altura a cada passo e não pode empurrá-los ---- */
+.iso{--ativo:#f2ad45}
+.iso[data-theme="light"]{--ativo:#b06a00}
+.fig-host[data-passo] .pt:not([data-atual]):not([data-junto]){opacity:.5}
+.pt[data-atual] :is(.iso-edge,.iso-crease,.tb-edge,.iso-line[data-tone="hi"]){stroke:var(--ativo)!important;stroke-width:1.2px}
+.so-voz{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.plate[data-desmontar]{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"barra barra" "fig cartao" "aviso aviso" "selo selo";gap:18px 26px;align-items:start}
+.plate[data-desmontar]>.stage{grid-area:fig}
+/* o quadro corta o desenho na borda: um degradê curto nas quatro bordas, em vez do corte seco */
+.plate[data-desmontar] .fig-host[data-passo]{mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000),linear-gradient(#0000,#000 6%,#000 94%,#0000);mask-composite:intersect}
+.ds-cartao{grid-area:cartao;font-size:13px;line-height:1.5}
+.ds-cartao p{margin:0 0 8px}
+.ds-cartao h2{margin:0 0 6px;font:600 18px/1.25 var(--ui);color:var(--anatomy-strong)}
+.ds-cartao h2 small{font-weight:400;color:var(--anatomy-muted)}
+.ds-cartao h3{margin:16px 0 0;font:600 13px/1.3 var(--ui);color:var(--anatomy-strong)}
+.ds-cartao .warns{margin:8px 0}
+.ds-cartao .btn{margin-top:12px}
+.ds-rot{display:flex;align-items:center;gap:7px;color:var(--anatomy-muted);font-size:12.5px}
+.ds-rot i{width:9px;height:9px;border-radius:2px}
+.ds-como{color:var(--anatomy-strong)}
+.ds-barra{grid-area:barra;display:grid;gap:10px;min-width:0}
+.ds-barra[hidden],.ds-cartao[hidden],.ds-aviso[hidden]{display:none}
+.ds-botoes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ds-botoes button,.ds-aviso button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:5px 11px;border:1px solid var(--line);border-radius:7px;font-size:13px;color:var(--anatomy-strong);transition:transform .15s var(--anatomy-ease),border-color .15s}
+.ds-botoes button:hover,.ds-aviso button:hover{border-color:var(--anatomy-mid)}
+.ds-botoes button:active,.ds-aviso button:active{transform:scale(.97)}
+.ds-aviso button:disabled,.ds-botoes button[aria-disabled="true"]{opacity:.45;cursor:default}
+.ds-aviso button[aria-pressed="true"]{border-color:var(--anatomy-hi)}
+.ds-botoes [data-ds="prox"]{border-color:var(--anatomy-mid)}
+.ds-botoes svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ds-botoes svg .cheio{fill:currentColor}
+.ds-conta{margin-left:auto;font-size:12.5px;color:var(--anatomy-muted);font-variant-numeric:tabular-nums}
+.ds-conta b{font-weight:600;color:var(--anatomy-strong)}
+.ds-pecas{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px}
+.ds-pecas button{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 9px;border:1px solid var(--line);border-radius:6px;font-size:12.5px;color:var(--anatomy-text);white-space:nowrap}
+.ds-pecas button:hover{border-color:var(--anatomy-mid);color:var(--anatomy-strong)}
+.ds-pecas b{font:500 11px var(--anatomy-mono);color:var(--anatomy-muted)}
+.ds-pecas [data-feito]{background:var(--soft)}
+.ds-pecas [aria-current]{border-color:var(--ativo);color:var(--anatomy-strong);box-shadow:inset 0 -2px 0 var(--ativo)}
+.ds-aviso{grid-area:aviso;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;font-size:12px;line-height:1.45;color:var(--anatomy-muted)}
+.ds-aviso p{margin:0;flex:1 1 320px}
+.ds-aviso button{flex:none;font-size:12.5px;color:var(--anatomy-text)}
+@media (pointer:coarse){.ds-botoes button,.ds-aviso button,.ds-pecas button{min-height:44px}}
+@media (max-width:1180px) and (min-width:901px){.plate[data-desmontar]{grid-template-columns:minmax(0,1fr) 320px}}
+@media (max-width:900px){
+  .plate[data-desmontar]{grid-template-columns:minmax(0,1fr);grid-template-areas:"fig" "barra" "cartao" "aviso" "selo";gap:12px}
+  .ds-conta{order:-1;margin:0;flex-basis:100%}
+  .ds-aviso{padding:0 6px}
+  .ds-cartao{padding:0 6px}
+  .ds-pecas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;position:relative;padding:1px}
+  .ds-pecas::-webkit-scrollbar{display:none}
+}
 /* guia de primeiro acesso: cartão no canto, sem cobrir a tela; o botão explicado ganha um contorno */
 .guia-btn{padding:5px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px;color:var(--anatomy-strong)}
 .guia-btn:hover{border-color:var(--anatomy-mid)}
@@ -482,9 +535,11 @@ html.apr-aberta,html.apr-aberta body{overflow:hidden}
   padding:0 clamp(16px,4vw,48px);border-bottom:1px solid transparent;
   transition:background-color .3s var(--a-saida),border-color .3s var(--a-saida)}
 .apr-barra[data-rolou]{background:var(--anatomy-page);border-bottom-color:var(--a-borda)}
-.apr-marca{font:600 16px/1 var(--a-texto);color:var(--anatomy-strong)}
+.apr-marca{font:600 16px/1 var(--a-texto);color:var(--anatomy-strong);margin-right:auto}
+.apr-planta{font-size:15px;padding:0 8px}
+.apr-planta[aria-pressed="true"]{text-decoration-color:var(--a-cobre);text-decoration-thickness:2px}
 
-.apr-botao{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;
+.apr-botao{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;
   background:var(--a-cobre);color:var(--a-sobre-cobre);font:500 15px/1 var(--a-texto);letter-spacing:.005em;
   transition:transform .15s var(--a-saida),background-color .15s var(--a-saida)}
 .apr-botao:hover{background:color-mix(in oklab,var(--a-cobre) 86%,var(--anatomy-strong))}
@@ -608,12 +663,79 @@ html.apr-aberta,html.apr-aberta body{overflow:hidden}
   .apr{scroll-behavior:auto}
   .apr *,.apr *::before,.apr *::after{animation:none!important;transition:none!important}
 }
+/* Planta: o desenho em azul de projeto (interface/planta.js). O visual vem da skill blueprint (Neurivex, MIT; ver
+   TERCEIROS.md): estúdio azul em degradê, peças escuras e foscas, azul claro frio em tudo o que é transparente e um acento
+   âmbar só na peça da vez. Aqui são outras cores e outro caminho: as variáveis --anatomy-* dos sólidos trocam de valor
+   dentro da folha (a prancha, a ficha da peça e o palco da apresentação), nos dois temas; a cor pelo material fica com 0%. */
+.iso{--planta-fundo:linear-gradient(180deg,#17497d 0%,#103358 52%,#0a1c33 100%)}
+.iso[data-planta] :is(.plate[data-sec="desenho"],.apr-palco,.peca-img[data-peca]){
+  --anatomy-paper:#0e1c30;--anatomy-face:#152a45;--anatomy-top:#1a3352;
+  --anatomy-shade-0:#0a1626;--anatomy-shade-1:#0d1c30;--anatomy-shade-2:#11243c;--anatomy-shade-3:#152c48;
+  --anatomy-lit-top:#244668;--anatomy-lit-shade:#1a3553;
+  --base-paper:var(--anatomy-paper);--base-face:var(--anatomy-face);--base-top:var(--anatomy-top);
+  --base-shade-0:var(--anatomy-shade-0);--base-shade-1:var(--anatomy-shade-1);--base-shade-2:var(--anatomy-shade-2);--base-shade-3:var(--anatomy-shade-3);
+  --base-lit-top:var(--anatomy-lit-top);--base-lit-shade:var(--anatomy-lit-shade);
+  --anatomy-hi:#d3e6fd;--anatomy-mid:#84add8;--anatomy-lo:#517dab;--anatomy-faint:#365c86;--anatomy-lit:#ffffff;
+  --anatomy-red:#b9d4f2;--anatomy-green:#b9d4f2;--anatomy-blue:#b9d4f2;--anatomy-dot:#d3e6fd;
+  --anatomy-halo:#050d18;--anatomy-halo-opacity:.55;
+  --anatomy-page:#103358;--anatomy-card:#12304f;--anatomy-strong:#f0f6fe;--anatomy-text:#c6daf1;--anatomy-muted:#a3c0de;
+  --line:#ffffff24;--soft:#0a1c3399;--ativo:#f4ab3c;--vidro:#9cc9ff;
+  --car-vidro:#9cc9ff;--car-farol:#d3e6fd;--car-lanterna:#84add8;--car-vao:#081424;--car-alerta:#d3e6fd;--m-ndfeb:#84add8;
+  background:var(--planta-fundo);color:var(--anatomy-text);
+}
+/* as camadas em tons frios (o âmbar é só da peça da vez), iguais no desenho e nas legendas ao lado dele */
+.iso[data-planta] :is(.plate[data-sec="desenho"],.apr-palco,.apr-camadas,.legend,.sys-h,.card-h){--c-mec:#7fb2e6;--c-ele:#ffffff;--c-eln:#63e0c4;--c-est:#c0a8ff}
+.iso[data-planta] :is(.apr-camadas i,.legend .key>i:not(.planta-sw),.sys-h i,.card-h i){box-shadow:0 0 0 1px var(--anatomy-mid)}
+.iso[data-planta] :is(.pt[data-mat],.peca-img[data-mat]){--mp:0%}
+.iso[data-planta] :is(.plate,.apr-palco,.peca-img) :is(.car-verde,.car-oleo){fill:#84add8}
+/* transparente: a carcaça e o vidro. Só o contorno do sólido é pintado, e as linhas dele continuam */
+.iso[data-planta] .pt[data-casca] :is(.iso-fill,.iso-shade,.iso-top,.tb-body,.tb-shade,.tb-shine){fill:var(--vidro);fill-opacity:.07;stroke:none}
+.iso[data-planta] .pt[data-casca] .iso-solid[data-seamless]>:is(.iso-shade,.iso-top){stroke:none}
+.iso[data-planta] .pt[data-casca] :is(.iso-edge,.tb-edge){stroke:#b7d7ff}
+.iso[data-planta] .pt[data-casca] .iso-halo{fill-opacity:0}
+.iso[data-planta] :is(.plate,.apr-palco) .car-vidro{fill-opacity:.16}
+.iso[data-planta] :is(.plate,.apr-palco) .car-farol{fill-opacity:.55}
+.iso[data-planta] .fig-host[data-passo] .pt:not([data-atual]):not([data-junto]){opacity:.42}
+/* âmbar: a peça escolhida, a do passo e, sem nenhuma delas, a que está girando */
+.iso[data-planta] :is(.pt[data-sel],.pt[data-atual]){--anatomy-top:#4a3a26;--anatomy-lit-top:#5a4529;--anatomy-lit-shade:#33291f;--anatomy-shade-1:#231e1b;--anatomy-shade-2:#2b241d;--anatomy-shade-3:#3a2f22}
+.iso[data-planta] .pt[data-sel] :is(.iso-edge,.iso-crease,.tb-edge,.iso-line[data-tone="hi"]){stroke:var(--ativo)!important;stroke-width:1.2px}
+.iso[data-planta] .pt[data-casca]:is([data-sel],[data-atual]) :is(.iso-fill,.iso-shade,.iso-top){fill:var(--ativo)}
+.iso[data-planta] .fig-host[data-anima]:not([data-foco]):not([data-view="camadas"]) .pt[data-vivo] :is(.iso-edge,.tb-edge){stroke:var(--ativo)}
+/* camadas: a cor da camada continua mandando nas linhas e no preenchimento */
+.iso[data-planta] .fig-host[data-view="camadas"] .pt[data-casca] :is(.iso-fill,.iso-shade,.iso-top){fill:var(--lc)}
+.iso[data-planta] .plate[data-sec="desenho"]{box-shadow:0 0 0 1px #84add8}
+/* o selo: a legenda da folha, no canto de baixo */
+.selo{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%;margin:14px 0 6px auto;border:1px solid #84add8;font:12px/1.3 var(--anatomy-mono);color:var(--anatomy-strong)}
+.selo[hidden]{display:none}
+.selo>span{padding:6px 12px}
+.selo>span+span{border-left:1px solid #84add8}
+.selo i{font-style:normal;color:var(--anatomy-muted);margin-right:8px}
+.selo-nome{font-weight:600}
+.iso[data-planta] .plate[data-sec="desenho"] #c-title{display:none}
+.plate[data-desmontar]>.selo{grid-area:selo;margin:0 0 0 auto}
+/* na apresentação, o azul vai até a borda da tela */
+.iso[data-planta] .apr-palco{isolation:isolate;background:none}
+.iso[data-planta] .apr-palco::before{content:"";position:absolute;inset:0 -50vw 0 0;z-index:-1;background:var(--planta-fundo)}
+.iso[data-planta] .apr-rot circle{fill:var(--anatomy-strong)}
+.apr-palco>.selo{position:absolute;right:0;bottom:16px;margin:0;font-family:var(--a-mono)}
+.planta-sw{display:inline-block;width:18px;height:10px;flex:none;border:1px solid #84add8;background:#0e1c30}
+.planta-sw[data-t="vidro"]{background:#2d5a8c}
+.planta-sw[data-t="ativo"]{background:#33291f;border-color:#f4ab3c}
+@media (max-width:760px){.selo{width:100%}.selo-nome{flex:1 1 100%}.selo>.selo-nome+span{border-left:0}.selo>span:not(.selo-nome){flex:1;border-top:1px solid #84add8}}
+@media (max-width:860px){
+  .iso[data-planta] .apr-palco{box-shadow:none;align-items:flex-start}
+  .iso[data-planta] .apr-palco::before{inset:0 -50vw}
+  .iso[data-planta] .apr-palco>.apr-svg{height:calc(100% - 62px)}
+  .apr-palco>.selo{left:0;bottom:8px;width:auto;font-size:11px}
+  .apr-palco>.selo>span{padding:4px 8px}
+}
 </style>
 </head>
 <body class="iso">
 <div class="apr" id="apr" tabindex="-1" aria-label="Apresentação do Atlas de Engenharia">
   <header class="apr-barra" id="apr-barra">
     <span class="apr-marca">Atlas de Engenharia</span>
+    <button type="button" class="apr-link apr-planta" data-planta-alterna aria-pressed="false" title="Desenho em azul de projeto, com a carcaça transparente">Planta</button>
     <button type="button" class="apr-botao" data-apr-abrir>Abrir o atlas</button>
   </header>
   <section class="apr-palco-sec" aria-label="Uma máquina por dentro">
@@ -689,10 +811,15 @@ html.apr-aberta,html.apr-aberta body{overflow:hidden}
     <div class="plate" id="plate">
       <div class="corners"><span id="c-fig"></span><span id="c-title"></span><span id="c-hint"></span><span id="c-read"></span></div>
       <div id="layerbar" class="layerbar" hidden></div>
+      <div id="desm-barra" class="ds-barra" hidden></div>
       <div id="stage" class="stage"></div>
+      <section id="desm-cartao" class="ds-cartao" aria-label="A peça deste passo" hidden></section>
+      <div id="desm-aviso" class="ds-aviso" hidden></div>
+      <div id="selo" class="selo" role="group" aria-label="Legenda da folha" hidden></div>
+      <p id="desm-voz" class="so-voz" role="status" aria-live="polite"></p>
     </div>
     <div id="legend" class="legend"></div>
-    <p class="foot">Desenhos isométricos feitos com uma adaptação do kit Anatomy (github.com/wheresryan22/anatomy, licença MIT, © 2026 Ryan); placas feitas no KiCad 7. Números são valores típicos de catálogo e modelos físicos simplificados: confira o datasheet de cada peça antes de comprar. Teclas: / pesquisar · 1–5 profundidade · E explodir · ← → ↑ ↓ girar · Shift + setas mover a peça escolhida (Explodido) · T giro automático · R vista inicial.</p>
+    <p class="foot">Desenhos isométricos feitos com uma adaptação do kit Anatomy (github.com/wheresryan22/anatomy, licença MIT, © 2026 Ryan); placas feitas no KiCad 7. Números são valores típicos de catálogo e modelos físicos simplificados: confira o datasheet de cada peça antes de comprar. Teclas: / pesquisar · 1–5 profundidade · E explodir · D desmontar (N avança, V volta) · ← → ↑ ↓ girar · Shift + setas mover a peça escolhida (Explodido) · T giro automático · R vista inicial · P planta.</p>
   </main>
   <section class="info" id="info" aria-live="polite"></section>
 </div>
@@ -741,6 +868,7 @@ function cameraOf({ scale, azimuth = AZIMUTH, elevation = ELEVATION }) {
 }
 function iso([x, y, z], projection) {
     const { origin } = projection;
+    if (projection.ver) projection.ver(x, y, z); // quem quer a caixa em 3D de um desenho (pipeline/desmontagem.js)
     const { sinA, cosA, sinE, cosE, k } = cameraOf(projection);
     return [origin[0] + (x * sinA - y * cosA) * k, origin[1] + ((x * cosA + y * sinA) * sinE - z * cosE) * k];
 }
@@ -1083,7 +1211,7 @@ function radialTicks(cx, cy, radius, count, every, z, lengths, projection, from 
     }
     return { minor: minor.join(""), major: major.join("") };
 }
-const haloOf = (plan, z, height, projection) => slabOf(plan, z, height, projection).fill;
+const haloOf = (plan, z, height, projection) => slabOf(plan, z, height, { ...projection, ver: null }).fill; // a sombra não é peça
 function axisVector(projection, [dx, dy, dz]) {
     const origin = iso([0, 0, 0], projection);
     const moved = iso([dx, dy, dz], projection);
@@ -9409,7 +9537,7 @@ const SECOES = [
   ["projetos", "Projetos"], ["desenho", "Desenho 3D"], ["ligacoes", "Ligações"], ["pecas", "Peças"],
   ["dinamica", "Dinâmica"], ["pcb", "Placa PCB"], ["codigo", "Código"], ["consertar", "Consertar"],
 ];
-const VISTAS = [["montado", "Montado"], ["explodido", "Explodido"], ["corte", "Corte"], ["camadas", "Camadas"]];
+const VISTAS = [["montado", "Montado"], ["explodido", "Explodido"], ["desmontar", "Desmontar"], ["corte", "Corte"], ["camadas", "Camadas"]];
 const FIG_SECS = ["desenho"];
 
 const store = {
@@ -9417,15 +9545,17 @@ const store = {
   set(k, v) { try { localStorage.setItem("atlas:" + k, JSON.stringify(v)); } catch {} },
 };
 
+const REDUZ = matchMedia("(prefers-reduced-motion: reduce)");
 const S = {
   m: store.get("m", "motor"),
   choice: store.get("choice", {}),
   sec: "projetos",
   view: "montado",
   depth: store.get("depth", 1),
+  planta: !!store.get("planta", 0), // o desenho em azul de projeto (interface/planta.js)
   sel: null,
   off: new Set(),
-  spin: !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  spin: !REDUZ.matches,
   turn: false,
   cam: {},
   soltas: {}, // peças soltas da vista Explodido, por máquina (só na memória)
@@ -9484,7 +9614,7 @@ const FIG = {
     this.svg = $("svg", host); this.scene = $(".scene", this.svg); this.ghosts = $(".fantasmas", this.svg);
     this.t = 0; this.target = 0; this.cut = false; this.clock = 0; this.last = performance.now(); this.lastLive = 0; this.lastBuild = 0;
     this.vb = null; this.vbT = null; this.orbiting = false; this.drag = null;
-    this.svg.addEventListener("click", (e) => { if (this.svg.dataset.dragged) return; const g = e.target.closest("[data-part]"); if (g) selectPart(g.dataset.part); });
+    this.svg.addEventListener("click", (e) => { if (this.svg.dataset.dragged) return; const g = e.target.closest("[data-part]"); if (g) (this.desm ? desmIrParaPeca : selectPart)(g.dataset.part); });
     this.svg.addEventListener("pointerover", (e) => { if (this.svg.classList.contains("dragging")) return; const g = e.target.closest("[data-part]"); if (g) hoverPart(g.dataset.part); });
     this.svg.addEventListener("pointerleave", () => hoverPart(null));
     ligarPecasSoltas(this.svg); // na vista Explodido, arrastar uma peça leva a peça; arrastar o fundo gira
@@ -9536,6 +9666,8 @@ const FIG = {
       }
       const mat = corAgora(m, it.id);
       if (mat) el.dataset.mat = mat.k; else delete el.dataset.mat;
+      el.toggleAttribute("data-casca", !!parts[it.id]?.shell);
+      el.toggleAttribute("data-vivo", !!it.live);
       el.innerHTML = it.live ? it.live(this.clock) : typeof it.svg === "function" ? it.svg() : it.svg;
       it.el = el; it.i = i; it.shell = !!parts[it.id]?.shell; it.pz = chavePeca(it);
       it.gh = reuse ? this.items[i].gh : null; // o "fantasma": o lugar da peça solta, em traço claro
@@ -9568,16 +9700,20 @@ const FIG = {
     for (const it of this.items) if (it.ex) ex = Math.max(ex, Math.hypot(...it.ex) * this.g.U);
     this.radius1 = this.radius + ex;
   },
+  // o quanto um item já saiu do lugar: o `t` da figura inteira ou, na vista Desmontar, o do pedaço dele
+  tDe(it) { return this.desm ? desmProgresso(it.pz) : this.t; },
   visibleItem(it) {
+    if (this.desm) return desmVisivel(it);
     const open = this.cut || this.t > 0.002;
     if (it.closed && open) return false;
     if (it.open && !open) return false;
-    if (it.inside && !open) return false;
+    if (it.inside && !open) return plantaRaioX() && !it.open && !it.cutOnly && plantaCoberto(it);
     if (this.cut && (it.shell || it.cutHide)) return false;
     if (it.cutOnly && !this.cut) return false;
     return true;
   },
   frame(t) {
+    if (this.desm) { if (DESM.passo || !this.orbiting) return this.moldura(desmCaixa(), 0); t = 0; } // girando, o quadro segue a peça
     const pad = 0.08, ar = this.W / this.Hh, e = t * t * (3 - 2 * t);
     if (this.orbiting) {
       // enquanto gira: moldura fixa do tamanho da esfera que envolve a máquina (sem "zoom" pulando)
@@ -9586,8 +9722,12 @@ const FIG = {
       let h = 2 * r, w = h * ar;
       return [c[0] - w / 2, c[1] - h / 2, w, h];
     }
-    const bx = this.box0.map((v, i) => v + (this.box1[i] - v) * e);
-    let [x, y, w, h] = bx; x -= w * pad; y -= h * pad; w *= 1 + 2 * pad; h *= 1 + 2 * pad;
+    return this.moldura(this.box0.map((v, i) => v + (this.box1[i] - v) * e), pad);
+  },
+  // a caixa com folga, na proporção da figura e nunca menor que 42% da largura dela
+  moldura([x, y, w, h], pad) {
+    const ar = this.W / this.Hh;
+    x -= w * pad; y -= h * pad; w *= 1 + 2 * pad; h *= 1 + 2 * pad;
     if (w / h > ar) { const nh = w / ar; y -= (nh - h) / 2; h = nh; } else { const nw = h * ar; x -= (nw - w) / 2; w = nw; }
     const minW = this.W * 0.42; if (w < minW) { x -= (minW - w) / 2; y -= (minW / ar - h) / 2; w = minW; h = minW / ar; }
     return [x, y, w, h];
@@ -9601,8 +9741,8 @@ const FIG = {
     for (const it of this.items) {
       const show = measuring ? !it.cutOnly && (t > 0 ? !it.closed : !(it.open || it.inside)) : this.visibleItem(it);
       it.el.style.display = show ? "" : "none";
-      const ex = it.ex || [0, 0, 0];
-      const off = [ex[0] * t * U, ex[1] * t * U, ex[2] * t * U];
+      const ex = it.ex || [0, 0, 0], ti = measuring ? t : this.tDe(it);
+      const off = [ex[0] * ti * U, ex[1] * ti * U, ex[2] * ti * U];
       const d = sol && sol[it.pz];
       if (d) {
         const [hx, hy] = axisVector(P, off);
@@ -9615,9 +9755,15 @@ const FIG = {
       }
       const anc = typeof it.anchor === "function" ? it.anchor(this.clock) : it.anchor;
       // a peça solta fica por cima das montadas, e a que está sendo arrastada por cima de todas
-      const lift = this.drag && this.drag.key === it.pz && t > 0 ? 2e9 : d ? 1e9 : 0;
+      // e, na vista Desmontar, a peça do passo fica por cima das outras depois que saiu do lugar
+      const lift = this.drag && this.drag.key === it.pz && t > 0 ? 2e9 : d ? 1e9 : this.desm && ti > 0.6 && it.el.matches("[data-atual],[data-junto]") ? 5e8 : 0;
       const key = lift + (it.lay || 0) * 1e6 + depthOf([anc[0] * U + off[0], anc[1] * U + off[1], anc[2] * U + off[2]], P) + (it.sub || 0) * 1e-2;
       keyed.push([key, it]);
+    }
+    if (!measuring && plantaRaioX()) {
+      // raio X da Planta: a carcaça transparente é pintada depois do que está debaixo dela
+      const topo = Math.max(...keyed.filter(([, it]) => it.inside && it.el.style.display !== "none").map(([k]) => k));
+      for (const k of keyed) if (k[1].shell && k[0] < topo) k[0] = topo + 1 + k[0] * 1e-7;
     }
     keyed.sort((a, b) => a[0] - b[0]);
     const order = keyed.map((k) => k[1].i).join(",");
@@ -9649,6 +9795,7 @@ const FIG = {
     this.target = view === "explodido" ? 1 : 0;
     this.cut = view === "corte";
     this.host.dataset.view = view;
+    if (this.desm) this.t = 0; // na vista Desmontar quem anda é cada pedaço (DESM), não a figura inteira
     this.kick();
   },
   kick() { if (!this.raf && this.svg) { this.last = performance.now(); this.raf = requestAnimationFrame((n) => this.tick(n)); } },
@@ -9672,6 +9819,7 @@ const FIG = {
       if (Math.abs(this.target - this.t) < 0.0015) this.t = this.target;
       moving = true;
     }
+    if (this.desm && desmQuadro(dt)) moving = true;
     const live = S.spin && this.visible && this.items.some((it) => it.live);
     if (live) {
       this.clock += dt;
@@ -9684,16 +9832,23 @@ const FIG = {
     if (this.vbT && this.vb) {
       const k = 1 - Math.exp(-dt / 0.14);
       let far = false;
+      if (this.desm && REDUZ.matches) this.vb = this.vbT.slice();
       this.vb = this.vb.map((v, i) => { const d = this.vbT[i] - v; if (Math.abs(d) > 0.3) far = true; return Math.abs(d) > 0.3 ? v + d * k : this.vbT[i]; });
       this.setVB();
       if (far) moving = true;
     }
-    if (moving || live) this.raf = requestAnimationFrame((n) => this.tick(n));
+    // o apply() já pode ter pedido o próximo quadro (kick): pedir outro aqui abria mais um laço a cada enquadramento, e com a
+    // animação ligada eles nunca terminavam (sessão 19: o Fusca caía para 2 quadros por segundo)
+    if ((moving || live) && !this.raf) this.raf = requestAnimationFrame((n) => this.tick(n));
   },
   mark() {
     if (!this.items) return;
+    if (this.desm) desmMarcar(this.items);
+    this.host.toggleAttribute("data-anima", S.spin);
+    this.host.toggleAttribute("data-foco", this.desm ? DESM.passo > 0 : !!S.sel);
     for (const it of this.items) {
-      if (S.sel === it.id) it.el.setAttribute("data-sel", ""); else it.el.removeAttribute("data-sel");
+      if (!this.desm) { it.el.removeAttribute("data-atual"); it.el.removeAttribute("data-junto"); }
+      if (S.sel === it.id && !this.desm) it.el.setAttribute("data-sel", ""); else it.el.removeAttribute("data-sel");
       if (S.view === "camadas" && S.off.has(it.el.dataset.layer)) it.el.setAttribute("data-off", ""); else it.el.removeAttribute("data-off");
     }
   },
@@ -9947,6 +10102,330 @@ function prenderSoltas() {
   }
   if (mudou) FIG.apply(true);
 }
+// ------------------------------------------------------------------ vista Desmontar
+// Pedido do adm (25/12/2026: "aplique o teardown e o blueprint no atlas"). A máquina se abre uma peça por passo, com o
+// desenho enquadrando a peça da vez e um cartão com o que o Atlas já sabe dela. O método vem da skill teardown
+// (elvarofficial, MIT; ver TERCEIROS.md); nada do código dela entrou aqui.
+//  - a ordem sai do roteiro deduzido do desenho (pipeline/desmontagem.js), igual para todas as máquinas;
+//  - um pedaço anda pelo mesmo `ex` da vista Explodido, com o progresso dele (DESM.pz), em vez do `t` da figura inteira;
+//  - o cartão, o contador e o desenho leem o mesmo passo: o que a tela diz é o que o desenho mostra;
+//  - é ilustração de como a máquina é montada, não passo a passo de conserto: a página diz isso e mostra os avisos das
+//    regras de segurança do Consertar, com o texto delas.
+// O passeio só existe para quem liga, na sessão: começa depois de um tempo sem ninguém mexer, para em qualquer toque ou
+// tecla e com a aba escondida, e não existe com "menos movimento". Nada fica guardado no navegador.
+const DESM = { chave: null, r: null, passo: 0, pz: new Map(), corte: false, tocando: false, passeio: false, porPasseio: false, relogio: 0, ocio: 0 };
+const DESM_TEMPO = { sai: 0.22, volta: 0.16, fila: 0.06, filaMax: 0.8, ocioso: 25000 };
+const DESM_ICONE = {
+  ant: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>',
+  prox: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>',
+  tocar: '<svg viewBox="0 0 20 20" aria-hidden="true"><path class="cheio" d="M6.5 4.2v11.6L16 10Z"/></svg>',
+  pausar: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5v11M13 4.5v11"/></svg>',
+};
+
+const desmAtiva = () => S.sec === "desenho" && S.view === "desmontar";
+const desmPasso = () => (DESM.r && DESM.passo ? DESM.r.passos[DESM.passo - 1] : null);
+function desmPecaAtual() { const p = desmPasso(); return p ? p.id : null; }
+function desmProgresso(chave) { const p = DESM.pz.get(chave); return p ? p.v : 0; }
+
+// chamada antes de montar a figura: liga e desliga a vista e refaz o roteiro quando a máquina ou uma peça muda
+function desmSincronizar(novaMaquina) {
+  if (!desmAtiva()) {
+    if (!FIG.desm) return;
+    desmPausar(); clearTimeout(DESM.ocio);
+    // a figura continua de onde a desmontagem parou (Explodido termina de abrir, Montado fecha)
+    const vs = [...DESM.pz.values()];
+    FIG.t = !novaMaquina && vs.length ? vs.reduce((a, p) => a + p.v, 0) / vs.length : 0;
+    FIG.desm = false; DESM.chave = null; DESM.passo = 0;
+    if (FIG.host) FIG.host.removeAttribute("data-passo");
+    return;
+  }
+  const chave = `${S.m} ${JSON.stringify(choiceOf(S.m))}`;
+  if (FIG.desm && DESM.chave === chave) return;
+  const continua = FIG.desm && DESM.r && DESM.r.maquina === S.m, id = continua ? desmPecaAtual() : null;
+  if (!continua) desmPausar();
+  DESM.r = roteiroDesmontagem(machine()); DESM.chave = chave;
+  DESM.passo = id ? Math.max(1, DESM.r.passos.findIndex((p) => p.id === id) + 1) : 0;
+  const v0 = !continua && !novaMaquina && FIG.svg ? FIG.t : 0; // vindo do Explodido, a máquina se monta primeiro
+  DESM.pz = new Map();
+  DESM.r.passos.forEach((p, i) => p.chaves.forEach((c) => {
+    const alvo = i < DESM.passo ? 1 : 0;
+    DESM.pz.set(c, { passo: i + 1, v: continua ? alvo : v0, alvo, espera: 0 });
+  }));
+  FIG.desm = true;
+  desmOcioso();
+}
+
+// ---- o desenho
+const desmFora = (chave) => desmProgresso(chave) > 0.002;
+// o item é da peça do passo? (os pedaços dela que saem em outro passo ficam de fora)
+function desmDoPasso(it) {
+  const p = desmPasso();
+  if (!p || it.id !== p.id) return false;
+  const q = DESM.pz.get(it.pz);
+  return !p.chaves.length || !q || q.passo === DESM.passo;
+}
+const desmJunto = (it) => { const p = desmPasso(); return !!p && it.id !== p.id && p.chaves.includes(it.pz); };
+// peça que o desenho só mostra em corte (o estator do BLDC, dentro da carcaça que não sai): no passo dela, a carcaça se oculta
+const desmEmCorte = () => { const p = desmPasso(), its = p && FIG.items ? FIG.items.filter((it) => it.id === p.id) : []; return its.length > 0 && its.every((it) => it.cutOnly); };
+// a peça de dentro só aparece quando o que a cobre já saiu: antes disso a ordem de pintura a poria por cima da carcaça
+function desmVisivel(it) {
+  if (DESM.corte && !desmFora(it.pz)) { if (it.shell || it.cutHide) return false; if (it.cutOnly) return true; }
+  if (it.cutOnly) return false;
+  const aberta = DESM.passo > 0 || [...DESM.pz.values()].some((p) => p.v > 0.002);
+  if (it.closed) return !aberta;
+  if (!aberta) return !(it.open || it.inside);
+  if (!it.inside || desmFora(it.pz) || desmDoPasso(it)) return true;
+  const cobre = DESM.r.cobre.get(it.pz) || [], { capas } = DESM.r;
+  return cobre.length ? cobre.every(desmFora) : !capas.length || capas.some(desmFora);
+}
+function desmQuadro(dt) {
+  let anda = false;
+  for (const p of DESM.pz.values()) {
+    if (p.v === p.alvo) continue;
+    if (REDUZ.matches) { p.v = p.alvo; continue; }
+    anda = true;
+    if (p.espera > 0) { p.espera -= dt; continue; }
+    p.v += (p.alvo - p.v) * (1 - Math.exp(-dt / (p.alvo ? DESM_TEMPO.sai : DESM_TEMPO.volta)));
+    if (Math.abs(p.alvo - p.v) < 0.0015) p.v = p.alvo;
+  }
+  return anda;
+}
+// o quadro de cada passo: a peça no lugar para onde ela vai e, se ela anda, também o lugar de onde saiu
+function desmCaixa() {
+  const folga = ([x, y, w, h], k) => { const f = Math.max(w, h) * k; return [x - f, y - f, w + 2 * f, h + 2 * f]; };
+  if (!DESM.passo) return folga(FIG.box0, 0.06);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const it of FIG.items) {
+    if (!(desmDoPasso(it) || desmJunto(it)) || it.el.style.display === "none") continue;
+    const b = it.caixaTela || (it.caixaTela = it.el.getBBox());
+    if (!b.width && !b.height) continue;
+    const anda = DESM.pz.get(it.pz);
+    for (const k of anda ? (anda.passo === DESM.passo ? [0, anda.alvo] : [anda.alvo]) : [0]) {
+      const [hx, hy] = axisVector(FIG.P, (it.ex || [0, 0, 0]).map((v) => v * k * FIG.g.U));
+      x0 = Math.min(x0, b.x + hx); y0 = Math.min(y0, b.y + hy); x1 = Math.max(x1, b.x + b.width + hx); y1 = Math.max(y1, b.y + b.height + hy);
+    }
+  }
+  return x0 === Infinity ? folga(FIG.box1, 0.04) : folga([x0, y0, x1 - x0, y1 - y0], 0.14);
+}
+function desmMarcar(itens) {
+  DESM.corte = desmEmCorte();
+  FIG.host.toggleAttribute("data-passo", DESM.passo > 0);
+  for (const it of itens) {
+    it.el.toggleAttribute("data-atual", desmDoPasso(it));
+    it.el.toggleAttribute("data-junto", desmJunto(it));
+  }
+}
+
+// ---- os passos
+function desmIr(k) {
+  if (!DESM.r) return;
+  k = clamp(k, 0, DESM.r.passos.length);
+  const mudam = [...DESM.pz.values()].filter((p) => p.alvo !== (p.passo <= k ? 1 : 0)).sort((a, b) => (k > DESM.passo ? a.passo - b.passo : b.passo - a.passo));
+  const ordem = [...new Set(mudam.map((p) => p.passo))], cada = Math.min(DESM_TEMPO.fila, DESM_TEMPO.filaMax / (ordem.length || 1));
+  for (const p of mudam) { p.alvo = p.passo <= k ? 1 : 0; p.espera = ordem.indexOf(p.passo) * cada; }
+  DESM.passo = k;
+  if (FIG.svg) { FIG.mark(); FIG.kick(); }
+  desmPintar(); renderCorners();
+}
+function desmIrParaPeca(id) {
+  desmPausar();
+  const i = DESM.r.passos.findIndex((p) => p.id === id);
+  if (i >= 0) desmIr(i + 1);
+}
+function desmAndar(d) { // o passo depois do último é a máquina montada de novo
+  desmPausar();
+  desmIr(d > 0 && DESM.passo === DESM.r.passos.length ? 0 : DESM.passo + d);
+}
+// tempo de leitura do cartão: 1 s para o movimento, 1 s para uma frase curta e 0,25 s por palavra depois da terceira
+function desmLeitura() {
+  const p = desmPasso(), m = machine();
+  if (!p) return 1400;
+  const q = partOf(m, p.id), palavras = `${q.nome} ${q.func}`.split(/\s+/).length;
+  return clamp(2000 + 250 * Math.max(0, palavras - 3), 3500, 9000);
+}
+function desmTocar(porPasseio = false) {
+  if (!desmAtiva() || document.hidden) return;
+  clearTimeout(DESM.ocio);
+  DESM.tocando = true; DESM.porPasseio = porPasseio;
+  if (DESM.passo >= DESM.r.passos.length) desmIr(0); else if (!DESM.passo) desmIr(1); else desmPintar();
+  desmAgendar();
+}
+function desmAgendar() {
+  clearTimeout(DESM.relogio);
+  DESM.relogio = setTimeout(() => {
+    if (!DESM.tocando) return;
+    if (DESM.passo < DESM.r.passos.length) { desmIr(DESM.passo + 1); desmAgendar(); return; }
+    desmPausar(); desmIr(0); // depois da última peça, a máquina se monta de volta e para
+  }, desmLeitura());
+}
+function desmPausar() {
+  clearTimeout(DESM.relogio);
+  if (!DESM.tocando) return;
+  DESM.tocando = DESM.porPasseio = false;
+  desmPintar(); desmOcioso();
+}
+// o passeio: liga no botão, espera ninguém mexer e só então toca
+function desmOcioso() {
+  clearTimeout(DESM.ocio);
+  if (!DESM.passeio || DESM.tocando || REDUZ.matches || document.hidden || !desmAtiva()) return;
+  DESM.ocio = setTimeout(() => desmTocar(true), DESM_TEMPO.ocioso);
+}
+function desmMexeu(e) {
+  if (!FIG.desm || e.key === " ") return; // a barra de espaço é o próprio Tocar (desmTecla)
+  const alvo = e.target && e.target.closest ? e.target : document.body;
+  // o botão Tocar cuida de si; tocando a pedido da pessoa, só mexer na figura pausa (ela pode rolar a página para ler)
+  if (DESM.tocando && !alvo.closest('[data-ds="tocar"]') && (DESM.porPasseio || e.type === "pointerdown" && alvo.closest("#stage"))) desmPausar();
+  else desmOcioso();
+}
+for (const tipo of ["pointerdown", "keydown", "wheel"]) document.addEventListener(tipo, desmMexeu, { capture: true, passive: true });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { desmPausar(); clearTimeout(DESM.ocio); } else desmOcioso(); });
+REDUZ.addEventListener("change", () => { if (REDUZ.matches) { DESM.passeio = false; clearTimeout(DESM.ocio); } renderDesmontar(); });
+
+// ---- a barra (botões, contador e um botão por passo) e o cartão
+const desmNome = (p, i) => {
+  const irmaos = DESM.r.passos.filter((x) => x.id === p.id), nome = partOf(machine(), p.id).nome;
+  return irmaos.length > 1 ? `${nome} (${irmaos.indexOf(p) + 1} de ${irmaos.length})` : nome;
+};
+const desmMassa = (g, tot) => (tot >= 1000 ? num(g / 1000, tot >= 100000 ? 0 : 1) : num(g, tot < 10 ? 1 : 0));
+// quantas peças e quanta massa já saíram: a soma das fichas das peças que estão fora do lugar neste passo
+function desmContas() {
+  const ids = [...new Set(DESM.r.passos.map((p) => p.id))], sel = MODEL.sel;
+  const chaves = (id) => [...DESM.pz].filter(([c]) => c.startsWith(`${id}|`)).map(([, p]) => p);
+  const saiu = ids.filter((id) => { const cs = chaves(id); return cs.length && cs.every((p) => p.alvo === 1); });
+  const soma = (l) => l.reduce((a, id) => a + (sel[id].opt.m || 0) * sel[id].q, 0), total = soma(ids);
+  return { n: saiu.length, de: ids.length, massa: `${desmMassa(soma(saiu), total)} de ${desmMassa(total, total)} ${total >= 1000 ? "kg" : "g"}` };
+}
+
+function renderDesmontar() {
+  const barra = $("#desm-barra"), cartao = $("#desm-cartao"), aviso = $("#desm-aviso"), liga = desmAtiva() && !!DESM.r;
+  $("#plate").toggleAttribute("data-desmontar", liga);
+  barra.hidden = cartao.hidden = aviso.hidden = !liga;
+  if (!liga) { barra.textContent = cartao.textContent = aviso.textContent = $("#desm-voz").textContent = ""; return; }
+  barra.innerHTML = `<div class="ds-botoes" role="group" aria-label="Andar na desmontagem">
+      <button type="button" data-ds="ant" title="Peça anterior (V)">${DESM_ICONE.ant}<span>Anterior</span></button>
+      <button type="button" data-ds="tocar" title="Tocar ou pausar (barra de espaço)"></button>
+      <button type="button" data-ds="prox" title="Próxima peça (N)"><span></span>${DESM_ICONE.prox}</button>
+      <span class="ds-conta" id="ds-conta"></span>
+    </div>
+    <ol class="ds-pecas" aria-label="Passos da desmontagem">${["Montada", ...DESM.r.passos.map(desmNome)].map((n, i) => `<li><button type="button" data-ds="passo" data-k="${i}">${i ? `<b>${i}</b>` : ""}<span>${esc(n)}</span></button></li>`).join("")}</ol>`;
+  aviso.innerHTML = `<p>${esc(desmAviso())}</p><button type="button" data-ds="passeio" title="${REDUZ.matches ? "O sistema pede menos movimento: o passeio não toca" : "Depois de 25 segundos sem ninguém mexer, a desmontagem toca sozinha; qualquer toque para"}"${REDUZ.matches ? " disabled" : ""}>Passeio quando parado</button>`;
+  desmPintar();
+}
+// a frase fixa da vista e, em máquina com rede elétrica ou alta tensão, o perigo nas palavras das regras do Consertar
+function desmAviso() {
+  const alta = segurancaDaMaquina(machine()).find((r) => r.kind === "high_voltage" || r.kind === "mains");
+  return `Ilustração, na ordem deduzida do desenho: não é passo a passo para abrir uma máquina de verdade.${alta ? ` ${alta.text}` : ""}`;
+}
+function desmPintar() {
+  const barra = $("#desm-barra");
+  if (!DESM.r || DESM.r.maquina !== S.m || barra.hidden || !barra.firstChild) return; // (a máquina mudou: a barra será refeita)
+  const N = DESM.r.passos.length, k = DESM.passo, c = desmContas();
+  const [ant, tocar, prox] = barra.querySelectorAll(".ds-botoes button");
+  ant.setAttribute("aria-disabled", String(k === 0));
+  tocar.innerHTML = `${DESM.tocando ? DESM_ICONE.pausar : DESM_ICONE.tocar}<span>${DESM.tocando ? "Pausar" : "Tocar"}</span>`;
+  $("span", prox).textContent = k === 0 ? "Começar" : k === N ? "Montar de volta" : "Próxima";
+  $('[data-ds="passeio"]').setAttribute("aria-pressed", String(DESM.passeio));
+  $("#ds-conta").innerHTML = `<b>${k ? `Passo ${k} de ${N}` : `${N} passos`}</b> · ${c.n} de ${c.de} peças fora · ${c.massa}`;
+  for (const b of barra.querySelectorAll('[data-ds="passo"]')) {
+    const i = +b.dataset.k;
+    b.toggleAttribute("data-feito", i > 0 && i < k);
+    if (i === k) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+  }
+  // no celular os passos ficam numa linha só, que rola: a peça da vez vai para o meio dela, sem mexer na página
+  const lista = $(".ds-pecas", barra), agora = $('[aria-current="step"]', lista).parentNode;
+  if (lista.scrollWidth > lista.clientWidth) lista.scrollTo({ left: agora.offsetLeft - (lista.clientWidth - agora.offsetWidth) / 2, behavior: REDUZ.matches ? "auto" : "smooth" });
+  desmCartao();
+  const p = desmPasso();
+  $("#desm-voz").textContent = p ? `Passo ${k} de ${N}: ${desmNome(p)}. ${partOf(machine(), p.id).func}` : "Máquina montada.";
+}
+function desmCartao() {
+  const el = $("#desm-cartao"), m = machine(), p = desmPasso(), comFoco = el.contains(document.activeElement);
+  if (!p) {
+    el.innerHTML = `<p class="ds-rot">Montada</p><h2>${esc(m.nome)}</h2><p>${esc(m.ideia)}</p>`;
+    const avisos = segurancaDaMaquina(m);
+    if (avisos.length) { el.insertAdjacentHTML("beforeend", "<h3>Antes de mexer numa de verdade</h3>"); el.append(consertoAvisos(avisos)); }
+    if (comFoco) $('#desm-barra [data-ds="prox"]').focus({ preventScroll: true });
+    return;
+  }
+  const q = partOf(m, p.id), opt = MODEL.sel[p.id].opt, mat = materialAgora(m, p.id);
+  const nomes = (ids) => ids.map((x) => partOf(m, x).nome.toLowerCase()).join(", ");
+  const como = p.fica ? DESM.corte ? "Fica no lugar, dentro da carcaça, que neste passo está oculta." : "Fica no lugar: no desenho, esta peça não se afasta."
+    : p.com.length ? `${p.chaves.length ? "Sai junto com" : "Já saiu junto com"}: ${nomes(p.com)}.` : "";
+  const linhas = [["Material", mat ? `${mat.nome}${mat.origem === "dedução do Atlas" ? " (dedução do Atlas)" : ""}` : "não informado na ficha"], ["Massa", massaTexto(q, opt)],
+    ...Object.entries(opt.s || {}).filter(([k]) => k !== "Material").slice(0, 4)];
+  el.innerHTML = `<p class="ds-rot"><i style="background:var(--c-${q.camada})"></i>${esc(CAMADAS[q.camada].nome)}</p><h2>${esc(desmNome(p))}${q.qtd > 1 ? ` <small>× ${q.qtd}</small>` : ""}</h2>
+    <p>${esc(q.func)}</p>${como ? `<p class="ds-como">${esc(como)}</p>` : ""}<p class="opt-now">${esc(opt.n)}</p>
+    <table class="spec">${linhas.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>`;
+  // os avisos que valem para esta peça, menos o que gira (vale para a máquina inteira e já está no cartão de abertura)
+  const avisos = perigosDoTexto(`${q.nome}\n${opt.n}`, segContextoMaquina(m), [p.id]).filter((r) => r.severity === "warn" && r.kind !== "rotating");
+  if (avisos.length) el.append(consertoAvisos(avisos));
+  el.insertAdjacentHTML("beforeend", `<button type="button" class="btn" data-ds="ficha">Abrir a ficha completa</button>`);
+  if (comFoco) $('[data-ds="ficha"]', el).focus({ preventScroll: true }); // o cartão é redesenhado: o foco do teclado fica nele
+}
+
+// ---- botões e teclado (chamados por interface/eventos.js)
+function desmBotao(b) {
+  const a = b.dataset.ds;
+  if (a === "ant") { if (DESM.passo) desmAndar(-1); }
+  else if (a === "prox") desmAndar(1);
+  else if (a === "passo") { desmPausar(); desmIr(+b.dataset.k); }
+  else if (a === "tocar") { if (DESM.tocando) desmPausar(); else desmTocar(); }
+  else if (a === "passeio") { DESM.passeio = !DESM.passeio; desmPintar(); desmOcioso(); }
+  else if (a === "ficha" && S.sel !== desmPecaAtual()) selectPart(desmPecaAtual());
+}
+function desmTecla(e) {
+  if (!FIG.desm) return false;
+  const nosPassos = !!e.target.closest("#desm-barra,#desm-cartao"), k = e.key.toLowerCase();
+  if (k === "n" || nosPassos && k === "arrowright") desmAndar(1);
+  else if (k === "v" || nosPassos && k === "arrowleft") { if (DESM.passo) desmAndar(-1); }
+  else if (k === " " && !e.target.closest("button,a,summary")) { if (DESM.tocando) desmPausar(); else desmTocar(); }
+  else return false;
+  return true;
+}
+// ------------------------------------------------------------------ Planta: o desenho em azul de projeto
+// Pedido do adm (25/12/2026: "aplique o teardown e o blueprint no atlas"). O visual vem da skill blueprint (Neurivex, MIT; ver
+// TERCEIROS.md), refeito em CSS sobre os mesmos sólidos do Atlas (estilo/planta.css); nada do código dela entrou aqui.
+//  - estúdio azul, peças escuras e foscas, linhas claras; carcaça e carenagem (`shell`, dado da máquina) ficam transparentes;
+//  - âmbar só na peça da vez: a escolhida, a do passo da vista Desmontar ou, sem nenhuma escolhida, a que está girando;
+//  - nas vistas Montado e Camadas, o que a carcaça transparente cobre aparece dentro dela (raio X), na ordem de pintura certa;
+//  - a legenda da folha (o selo) diz a máquina, a vista e "sem escala": os desenhos são ilustrativos.
+// É só o visual: nenhuma vista, conta ou escolha muda. A escolha fica no navegador (atlas:planta), como a profundidade.
+const PLANTA = { cobertos: null, chave: null };
+const PLANTA_VISTA = Object.fromEntries(VISTAS);
+
+function plantaAplicar() {
+  document.body.toggleAttribute("data-planta", S.planta);
+  for (const b of document.querySelectorAll("[data-planta-alterna]")) b.setAttribute("aria-pressed", String(S.planta));
+}
+function plantaAlternar(liga = !S.planta) {
+  S.planta = !!liga;
+  store.set("planta", S.planta ? 1 : 0);
+  plantaAplicar();
+  renderSelo(); renderCorners();
+  $("#legend").innerHTML = legendFor();
+  if (FIG.svg) FIG.apply(true); // as peças debaixo da carcaça aparecem ou somem
+  if (aprAberta()) aprPedir();
+}
+
+// raio X: os pedaços de dentro que ficam debaixo de carcaça transparente (a caixa deles está dentro da caixa da carcaça ou
+// debaixo de uma tampa que sai para cima). Só estes aparecem montados: o que está dentro de peça opaca continua escondido
+function plantaCoberto(it) {
+  const chave = `${S.m} ${JSON.stringify(choiceOf(S.m))}`;
+  if (PLANTA.chave !== chave) { PLANTA.chave = chave; PLANTA.cobertos = roteiroDesmontagem(machine()).sobCasca; }
+  return PLANTA.cobertos.has(it.pz);
+}
+const plantaRaioX = () => S.planta && (S.view === "montado" || S.view === "camadas") && FIG.t <= 0.002;
+
+// a legenda da folha
+function seloHtml(m, vista) {
+  return `<span class="selo-nome">${esc(m.nome)}</span><span><i>Vista</i>${esc(vista)}</span><span><i>Escala</i>sem escala</span>`;
+}
+function renderSelo() {
+  const el = $("#selo"), liga = S.planta && S.sec === "desenho";
+  el.hidden = !liga;
+  el.innerHTML = liga ? seloHtml(machine(), PLANTA_VISTA[S.view]) : "";
+}
+plantaAplicar();
 // ------------------------------------------------------------------ ações
 function recompute() { MODEL = modelOf(machine(), choiceOf(S.m)); }
 
@@ -9989,7 +10468,8 @@ function hoverPart(id) { hoverId = id; renderCorners(); }
 function swap(partId, index) {
   choiceOf(S.m)[partId] = index; store.set("choice", S.choice);
   recompute();
-  if (S.sec === "desenho" && FIG.svg) { FIG.model = MODEL; FIG.build(true); FIG.measure(); FIG.apply(true); $("#legend").innerHTML = legendFor(); }
+  desmSincronizar();
+  if (S.sec === "desenho" && FIG.svg) { FIG.model = MODEL; FIG.build(true); FIG.measure(); FIG.apply(true); $("#legend").innerHTML = legendFor(); renderDesmontar(); }
   else renderStage();
   renderInfo(); renderCorners();
 }
@@ -10030,6 +10510,7 @@ function renderBar() {
       <button id="reset" title="Voltar à vista inicial (R)">Inicial</button>
       <span id="cam-read" class="cam-read"></span>
       <button id="spin" aria-pressed="${S.spin}" title="Animação das partes que giram">Animar</button>
+      <button data-planta-alterna aria-pressed="${S.planta}" title="Desenho em azul de projeto, com a carcaça transparente (P)">Planta</button>
     </div>${S.view === "explodido" ? `
     <div class="orbit pz" role="group" aria-label="Peças soltas">
       <button id="pz-espalhar" title="Levar todas as peças para as bordas, como um quebra-cabeça desmontado">Espalhar nas bordas</button>
@@ -10067,10 +10548,10 @@ function renderCorners() {
   const idx = MACHINES.indexOf(m) + 1;
   const sec = S.sec;
   const hint = sec === "desenho"
-    ? { montado: "Arraste para girar · clique numa peça", explodido: "Arraste uma peça para soltá-la · o fundo gira", corte: "Carenagens removidas · arraste para girar", camadas: "Ligue e desligue as camadas" }[S.view]
+    ? { montado: "Arraste para girar · clique numa peça", explodido: "Arraste uma peça para soltá-la · o fundo gira", desmontar: "Clique numa peça", corte: "Carenagens removidas · arraste para girar", camadas: "Ligue e desligue as camadas" }[S.view]
     : { projetos: "Escolha um projeto", ligacoes: "Fios e sinais entre as peças", pecas: "Troque peças no painel", dinamica: "Mexa nos controles", pcb: S.pcb.modo === "3d" ? "Arraste para girar a placa" : "Clique numa trilha ou peça", codigo: "Firmware e configuração", consertar: "Foto, sintoma e causas prováveis" }[sec];
   let read = "";
-  const pid = hoverId || S.sel;
+  const pid = hoverId || (S.view === "desmontar" && sec === "desenho" ? desmPecaAtual() : S.sel);
   if (pid && FIG.items && sec === "desenho") {
     const p = partOf(m, pid); const opt = p.opts[choiceOf(S.m)[pid] ?? 0];
     const mat = materialAgora(m, pid);
@@ -10095,6 +10576,7 @@ function renderStage(newMachine) {
   const stage = $("#stage");
   $("#layerbar").hidden = !(S.sec === "desenho" && S.view === "camadas");
   $("#plate").dataset.sec = S.sec;
+  desmSincronizar(newMachine);
   if (S.sec === "desenho") {
     if (!FIG.svg || !stage.contains(FIG.svg)) { stage.innerHTML = ""; const host = document.createElement("div"); host.className = "fig-host"; stage.appendChild(host); FIG.init(host); FIG.mid = null; newMachine = true; }
     if (newMachine || FIG.mid !== m.id) { FIG.t = 0; FIG.orbiting = false; FIG.load(m, MODEL); }
@@ -10113,6 +10595,7 @@ function renderStage(newMachine) {
     if (S.sec === "codigo") stage.appendChild(codeView(m));
     if (S.sec === "consertar") stage.appendChild(consertoView(m));
   }
+  renderDesmontar(); renderSelo();
   $("#legend").innerHTML = legendFor();
 }
 
@@ -10122,12 +10605,13 @@ function renderLayerbar() {
 
 function legendFor() {
   const view = S.sec === "desenho" ? S.view : S.sec;
-  if (view === "montado" || view === "explodido" || view === "corte") return legendaMateriais() + legendaVista(view);
+  if (view === "montado" || view === "explodido" || view === "desmontar" || view === "corte") return legendaMateriais() + legendaVista(view);
   return legendaVista(view);
 }
 
 // As cores do desenho: um quadrado por material que aparece na máquina, com as peças escolhidas agora.
 function legendaMateriais() {
+  if (S.planta) return legendaPlanta();
   const m = machine();
   const vistos = new Map(); let sem = 0;
   for (const p of m.parts) {
@@ -10139,10 +10623,16 @@ function legendaMateriais() {
   return `<span class="key mat-tit">Cores pelo material:</span>${keys.join("")}<span class="mat-fim"></span>`;
 }
 
+function legendaPlanta() {
+  return `<span class="key mat-tit">Planta:</span>${[["", "peça"], ["vidro", "transparente: carcaça, carenagem e vidro"], ["ativo", "peça escolhida ou em movimento"]]
+    .map(([t, n]) => `<span class="key"><i class="planta-sw" data-t="${t}"></i>${n}</span>`).join("")}<span class="key">As cores pelo material voltam com a Planta desligada.</span><span class="mat-fim"></span>`;
+}
+
 function legendaVista(view) {
   if (view === "camadas") return Object.entries(CAMADAS).map(([k, c]) => `<span class="key"><i style="background:var(--c-${k})"></i>${c.nome}: ${c.desc}</span>`).join("");
   if (view === "ligacoes") return Object.entries(TIPOS_LIG).map(([k, t]) => `<span class="key"><svg width="18" height="8"><path d="M1 4H17" stroke="${t.cor}" stroke-width="1.6" ${t.dash ? `stroke-dasharray="${t.dash}"` : ""}/></svg>${t.nome}</span>`).join("");
   if (view === "explodido") return `<span class="key">Cada peça se afasta na direção em que é desmontada. Arraste uma peça para levá-la aonde quiser, como num quebra-cabeça: solta perto do lugar dela, ela encaixa. “Espalhar nas bordas” desmonta tudo; “Reiniciar” põe tudo de volta. Arraste o fundo para girar; clique numa peça para ver a ficha. Pelo teclado: escolha a peça e use Shift + ← → ↑ ↓; Esc durante o arrasto devolve a peça.</span>`;
+  if (view === "desmontar") return `<span class="key">Uma peça por passo, de fora para dentro. A ordem foi deduzida do desenho, não de um manual. Pelo teclado: N avança, V volta e a barra de espaço toca ou pausa; com o foco nos botões dos passos, ← e → também andam.</span>`;
   if (view === "corte") return `<span class="key">Carcaças, carenagens e tampas ficam ocultas para mostrar o interior.</span>`;
   if (view === "montado") return `<span class="key">Arraste a figura para girar (ou use ← → ↑ ↓). Passe o mouse sobre uma peça para ver o nome; clique para abrir a ficha.</span>`;
   if (view === "pcb") return `<span class="key"><i class="pl-F"></i>trilhas da frente</span><span class="key"><i class="pl-B"></i>trilhas do verso</span><span class="key"><i class="pl-P"></i>pads e vias</span><span class="key">Clique numa trilha para acender a net inteira; clique numa peça para ver a ficha.</span>`;
@@ -10432,6 +10922,7 @@ function warnings(W, max) {
   return `<div class="warns">${list.map(([k, t]) => `<div class="warn" data-k="${k}"><b>${{ erro: "Incompatível", aviso: "Atenção", info: "Dica" }[k]}</b>${esc(t)}</div>`).join("")}${more > 0 ? `<div class="muted small">+${more} no nível Engenharia</div>` : ""}</div>`;
 }
 
+const massaTexto = (p, opt) => (opt.m >= 1000 ? `${num(opt.m / 1000, 1)} kg` : `${num(opt.m, opt.m < 1 ? 2 : 1)} g${p.qtd > 1 ? ` (× ${p.qtd} = ${num(opt.m * p.qtd, 1)} g)` : ""}`);
 function partCard(m, id, d) {
   const p = partOf(m, id);
   const ci = choiceOf(S.m)[id] ?? 0;
@@ -10440,7 +10931,7 @@ function partCard(m, id, d) {
   o.push(`<h3>${esc(p.nome)}${p.qtd > 1 ? ` <small>× ${p.qtd}</small>` : ""}</h3><p>${esc(p.func)}</p>`);
   o.push(`<div class="opt-now">${esc(opt.n)}</div>`);
   const spec = Object.entries(opt.s || {});
-  spec.push(["Massa", opt.m >= 1000 ? `${num(opt.m / 1000, 1)} kg` : `${num(opt.m, opt.m < 1 ? 2 : 1)} g${p.qtd > 1 ? ` (× ${p.qtd} = ${num(opt.m * p.qtd, 1)} g)` : ""}`]);
+  spec.push(["Massa", massaTexto(p, opt)]);
   o.push(`<table class="spec">${spec.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>`);
   const cor = corDe(m, p, opt), mat = cor && cor.mat;
   const texto = cor && cor.k === "aero" ? `cinza claro, peça de aerodinâmica (material: ${materialTexto(mat)})` : materialTexto(mat);
@@ -10790,6 +11281,109 @@ function grafoMontagem(m, choice = choiceOf(m.id)) {
     },
     gaps: [...(edges.some((e) => e.kind === "mechanical") ? [] : ["mechanical_edges"]), "fasteners", "tools", "torque", "criticality", "materials"],
     confidence: CONF_ATLAS, sources: fonte("dados"),
+  };
+}
+// ------------------------------------------------------------------ pipeline · AssemblyGraph → roteiro da vista Desmontar
+// Em que ordem as peças saem do desenho, uma por vez, em qualquer máquina, sem roteiro escrito à mão. Parte do grafo de
+// montagem (carcaça primeiro, depois quem mais se afasta na vista explodida) e troca a ordem onde uma peça taparia o
+// caminho da outra:
+//  - pedaço: os itens do desenho com o mesmo id e o mesmo `ex` (a chave da vista Explodido, chavePeca);
+//  - conjunto: pedaços encostados que saem com o mesmo deslocamento (rotor, eixo e rolamentos). Saem juntos, no passo da
+//    peça mais pesada deles; as outras peças do conjunto ganham o passo seguinte, só com o destaque;
+//  - quem vem antes: o conjunto que está no caminho de saída do outro (a caixa de um, levada pelo `ex`, bate na caixa do
+//    outro) e a carcaça que cobre o que está dentro dela;
+//  - peça com pedaços em lados opostos do que ela prende (as tampas de um motor) pode sair em dois passos.
+// Nada disso vem de manual: é dedução do desenho, e o roteiro sai marcado assim (`fontes`, type "inferred").
+const DESM_METODO = "a ordem parte do grafo de montagem (carcaça primeiro, depois quem mais se afasta na vista explodida); vem antes o conjunto cuja caixa está no caminho de saída do outro. Falta a fonte real: vista explodida ou manual do fabricante";
+
+function roteiroDesmontagem(m, choice = choiceOf(m.id)) {
+  const grafo = grafoMontagem(m, choice), sel = modelOf(m, choice).sel, geo = GEO[m.id];
+  const no = new Map(grafo.nodes.map((n) => [n.id, n]));
+  const base = grafo.removal_order.steps.flat();
+  // 1. os pedaços e a caixa de cada um, em mm do desenho (todo ponto projetado passa por P.ver)
+  const pedacos = new Map();
+  let caixa = null;
+  const P = { origin: [0, 0], scale: 1, azimuth: geo.az, elevation: geo.el, ver: (...q) => {
+    if (caixa) for (let i = 0; i < 3; i++) { const v = q[i] / geo.U; caixa[i] = Math.min(caixa[i], v); caixa[i + 3] = Math.max(caixa[i + 3], v); }
+  } };
+  geo.build(mkH(P, geo.U), sel, (id, anchor, svg, o = {}) => {
+    if (o.closed || o.cutOnly || !no.has(id)) return; // o que não aparece com a máquina aberta
+    const chave = chavePeca({ id, ...o });
+    let p = pedacos.get(chave);
+    if (!p) pedacos.set(chave, (p = { chave, id, ex: o.ex || [0, 0, 0], caixa: [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity] }));
+    caixa = p.caixa;
+    if (o.live) o.live(0); else if (typeof svg === "function") svg();
+    caixa = null;
+  });
+  const ps = [...pedacos.values()];
+  const movel = (p) => Math.hypot(...p.ex) > 1e-6;
+  const bate = (a, b, folga) => [0, 1, 2].every((i) => a[i] - folga <= b[i + 3] && b[i] - folga <= a[i + 3]);
+  const leva = (cx, v, k) => cx.map((x, i) => x + v[i % 3] * k);
+  const meio = (cx) => [0, 1, 2].map((i) => (cx[i] + cx[i + 3]) / 2);
+  // 2. os conjuntos: mesmo deslocamento e caixas encostadas (folga de 2% do tamanho da máquina)
+  const tam = Math.hypot(...[0, 1, 2].map((i) => geo.box[1][i] - geo.box[0][i]));
+  const conjuntos = [];
+  for (const p of ps.filter(movel)) {
+    const juntos = conjuntos.filter((c) => c.ex.every((v, i) => Math.abs(v - p.ex[i]) < 0.5) && c.pedacos.some((q) => bate(q.caixa, p.caixa, tam * 0.02)));
+    const novo = { ex: p.ex, pedacos: [p, ...juntos.flatMap((c) => c.pedacos)] };
+    for (const c of juntos) conjuntos.splice(conjuntos.indexOf(c), 1);
+    conjuntos.push(novo);
+  }
+  for (const c of conjuntos) {
+    c.ids = [...new Set(c.pedacos.map((p) => p.id))];
+    c.caixa = [0, 1, 2, 3, 4, 5].map((i) => Math[i < 3 ? "min" : "max"](...c.pedacos.map((p) => p.caixa[i])));
+    c.capa = c.ids.some((id) => no.get(id).housing);
+    c.antes = new Set();
+  }
+  // 3. quem vem antes de quem
+  const noCaminho = (a, b) => { // `a` está no caminho de saída de `b`, na frente dele
+    const n = Math.hypot(...b.ex), ca = meio(a.caixa), cb = meio(b.caixa);
+    if (b.ex.reduce((s, v, i) => s + (v / n) * (ca[i] - cb[i]), 0) <= tam * 0.004) return false;
+    for (let k = 1; k <= 16; k++) if (bate(leva(b.caixa, b.ex, k / 16), a.caixa, -tam * 0.01)) return true;
+    return false;
+  };
+  const dentro = (b, a) => meio(b.caixa).every((v, i) => v >= a.caixa[i] && v <= a.caixa[i + 3]);
+  for (const a of conjuntos) for (const b of conjuntos) {
+    if (a === b) continue;
+    if (a.capa && !b.capa && dentro(b, a)) b.antes.add(a);
+    else if (noCaminho(a, b) && !(b.capa && !a.capa && dentro(a, b))) b.antes.add(a);
+  }
+  // o que fica debaixo de carcaça (dentro da caixa dela ou debaixo de uma tampa que sai para cima)
+  const cascas = [...ps.filter((p) => no.get(p.id).housing).map((p) => ({ caixa: p.caixa, ex: p.ex }))];
+  const sobCasca = new Set(ps.filter((p) => !no.get(p.id).housing && cascas.some((c) => {
+    const q = meio(p.caixa);
+    if (dentro(p, c)) return true;
+    return c.ex[2] > 0.8 * Math.hypot(...c.ex) && movel(c) && [0, 1].every((i) => q[i] >= c.caixa[i] && q[i] <= c.caixa[i + 3]) && q[2] < c.caixa[5];
+  })).map((p) => p.chave));
+  // 4. a fila: a primeira peça da ordem do grafo sem nada na frente; se todas esperam, sai só o que está livre
+  const massa = (id) => (no.get(id).mass_g || 0) * no.get(id).qty;
+  const fora = new Set(), passos = [], vistos = new Set();
+  const doId = (id) => conjuntos.filter((c) => !fora.has(c) && c.ids.includes(id));
+  const livre = (c, id) => [...c.antes].every((a) => fora.has(a) || a.ids.length === 1 && a.ids[0] === id);
+  for (;;) {
+    const fila = base.filter((id) => doId(id).length);
+    if (!fila.length) break;
+    // a carcaça sai assim que um pedaço dela está livre; as outras peças esperam até sair inteiras, se der
+    const id = fila.find((x) => doId(x).every((c) => livre(c, x)) || no.get(x).housing && doId(x).some((c) => livre(c, x)))
+      ?? fila.find((x) => doId(x).some((c) => livre(c, x))) ?? fila[0];
+    let saem = doId(id).filter((c) => livre(c, id));
+    if (!saem.length) saem = doId(id);
+    for (const c of saem) fora.add(c);
+    const ids = [...new Set(saem.flatMap((c) => c.ids))].sort((a, b) => massa(b) - massa(a) || base.indexOf(a) - base.indexOf(b));
+    ids.forEach((x, i) => {
+      if (i && vistos.has(x)) return; // já tem passo próprio
+      passos.push({ id: x, chaves: i ? [] : saem.flatMap((c) => c.pedacos.map((p) => p.chave)), com: ids.filter((y) => y !== x), volta: vistos.has(x) });
+      vistos.add(x);
+    });
+  }
+  // 5. o que não se afasta no desenho fica por último, da mais leve à mais pesada (a base)
+  for (const id of base.filter((x) => !vistos.has(x)).sort((a, b) => massa(a) - massa(b))) passos.push({ id, chaves: [], com: [], fica: true, volta: false });
+  // as carcaças que saem antes de cada pedaço: com elas no lugar, a peça de dentro não aparece
+  const cobre = new Map();
+  for (const c of conjuntos) for (const p of c.pedacos) cobre.set(p.chave, [...c.antes].filter((a) => a.capa).map((a) => a.pedacos[0].chave));
+  return {
+    maquina: m.id, passos, cobre, sobCasca, capas: conjuntos.filter((c) => c.capa).map((c) => c.pedacos[0].chave), semDesenho: grafo.removal_order.unplaced,
+    confianca: CONF_INFERIDO, fontes: [{ type: "inferred", ref: `atlas:${m.id}/desenho`, method: DESM_METODO }],
   };
 }
 // ------------------------------------------------------------------ pipeline · índice de busca (Fase 3)
@@ -12343,6 +12937,7 @@ document.addEventListener("click", (e) => {
   if (d.pick) return setMachine(d.pick, "desenho");
   if (d.grp != null) { S.grp = d.grp; renderBar(); const w = $(".projs"); if (w) w.redraw(); return; }
   if (d.v) return setView(d.v);
+  if (d.ds) return desmBotao(b);
   if (d.d) return setDepth(+d.d);
   if (d.l) { S.off.has(d.l) ? S.off.delete(d.l) : S.off.add(d.l); renderLayerbar(); FIG.mark(); return; }
   if (d.rot) return rotateBy(+d.rot, 0);
@@ -12351,7 +12946,8 @@ document.addEventListener("click", (e) => {
   if (b.id === "reset") return resetCam();
   if (b.id === "pz-espalhar") return espalharPecas();
   if (b.id === "pz-reiniciar") return reiniciarPecas();
-  if (b.id === "spin") { S.spin = !S.spin; b.setAttribute("aria-pressed", S.spin); if (FIG.svg) FIG.kick(); return; }
+  if (b.id === "spin") { S.spin = !S.spin; b.setAttribute("aria-pressed", S.spin); if (FIG.svg) { FIG.mark(); FIG.kick(); } return; }
+  if (d.plantaAlterna != null) return plantaAlternar();
   if (d.pm) { S.pcb.modo = d.pm; renderBar(); renderStage(); renderCorners(); return; }
   if (d.pl) { S.pcb[d.pl] = !S.pcb[d.pl]; renderBar(); renderStage(); return; }
   if (d.pb) { S.pcb.baixo = !S.pcb.baixo; renderBar(); renderStage(); return; }
@@ -12384,11 +12980,14 @@ document.addEventListener("keydown", (e) => {
   const k = e.key;
   const rot = S.sec === "desenho" || (S.sec === "pcb" && S.pcb.modo === "3d");
   if (k === "Escape" && cancelarArrastoPeca()) { e.preventDefault(); return; }
+  if (desmTecla(e)) { e.preventDefault(); return; }
   // Explodido: Shift + setas move a peça escolhida (as setas sozinhas continuam girando)
   const seta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
   if (seta && e.shiftKey && moverPecaTeclado(...seta)) { e.preventDefault(); return; }
   if (k >= "1" && k <= "5") setDepth(+k);
   else if (k === "e" || k === "E") setView(S.view === "explodido" ? "montado" : "explodido");
+  else if (S.sec === "desenho" && (k === "p" || k === "P")) plantaAlternar();
+  else if (k === "d" || k === "D") setView(S.view === "desmontar" ? "montado" : "desmontar");
   else if (k === "Escape" && S.sel) selectPart(S.sel);
   else if (k === "/") { e.preventDefault(); setSec("projetos"); setTimeout(() => $("#busca")?.focus(), 0); }
   else if (rot && k === "ArrowLeft") { e.preventDefault(); rotateBy(-15, 0); }
@@ -12437,7 +13036,7 @@ const GUIA = [
   { titulo: "Seções", sec: "desenho", alvo: "#secs",
     texto: "Cada seção mostra o projeto aberto de um jeito: Desenho 3D, Ligações (o diagrama), Peças (a lista), Dinâmica (a simulação), Placa PCB, Código e Consertar." },
   { titulo: "Vistas do desenho", sec: "desenho", alvo: "#bar .views",
-    texto: "Montado, Explodido, Corte e Camadas. Na vista Explodido as peças se arrastam como num quebra-cabeça. A tecla E alterna entre montado e explodido." },
+    texto: "Montado, Explodido, Desmontar, Corte e Camadas. Em Explodido as peças se arrastam como num quebra-cabeça; em Desmontar elas saem uma por vez, com a ficha de cada uma. O botão Planta, ao lado, passa o desenho para azul de projeto." },
   { titulo: "A figura", sec: "desenho", alvo: "#stage",
     texto: "Arraste no fundo para girar (ou use as setas do teclado; R volta à vista inicial). Clique numa peça para abrir a ficha dela." },
   { titulo: "Profundidade", sec: "desenho", alvo: "#depth",
@@ -12549,8 +13148,8 @@ function aprPalco(host, m) {
   const centro = [(a[0] + b[0]) / 2 * U, (a[1] + b[1]) / 2 * U, (a[2] + b[2]) / 2 * U];
   const q = iso(centro, { origin: [0, 0], scale: 1, azimuth: g.az, elevation: g.el });
   const P = { origin: [W / 2 - q[0] * s0, Hh / 2 - q[1] * s0], scale: s0, azimuth: g.az, elevation: g.el };
-  host.innerHTML = `<svg class="iso-svg apr-svg" viewBox="0 0 ${W} ${Hh}" aria-hidden="true" focusable="false"><g class="scene"></g></svg><svg class="apr-rot" aria-hidden="true" focusable="false"></svg>`;
-  const svg = host.firstElementChild, cena = svg.firstElementChild, rot = svg.nextElementSibling;
+  host.innerHTML = `<svg class="iso-svg apr-svg" viewBox="0 0 ${W} ${Hh}" aria-hidden="true" focusable="false"><g class="scene"></g></svg><svg class="apr-rot" aria-hidden="true" focusable="false"></svg><div class="selo" hidden></div>`;
+  const svg = host.firstElementChild, cena = svg.firstElementChild, rot = svg.nextElementSibling, selo = rot.nextElementSibling;
   const pecas = Object.fromEntries(m.parts.map((p) => [p.id, p]));
   const itens = [];
   g.build(mkH(P, U), modelOf(m, {}).sel, (id, anchor, s, o = {}) => itens.push({ id, anchor, svg: s, ...o }));
@@ -12561,6 +13160,7 @@ function aprPalco(host, m) {
     el.dataset.layer = p?.camada || "mec";
     const cor = p && corDe(m, p, p.opts[0]);
     if (cor) el.dataset.mat = cor.k;
+    el.toggleAttribute("data-casca", !!p?.shell);
     el.innerHTML = it.live ? it.live(0) : typeof it.svg === "function" ? it.svg() : it.svg;
     Object.assign(it, { el, i, shell: !!p?.shell, centro: null });
   });
@@ -12663,6 +13263,9 @@ function aprPalco(host, m) {
       aplicar(t, vista === "corte", false);
       svg.setAttribute("viewBox", moldura(t).map((v) => v.toFixed(1)).join(" "));
       host.dataset.view = vista;
+      // a legenda da folha, só na Planta (interface/planta.js)
+      const nome = S.planta ? PLANTA_VISTA[vista === "montado" && t > 0.5 ? "explodido" : vista] : "";
+      if (selo.dataset.vista !== nome) { selo.dataset.vista = nome; selo.hidden = !nome; selo.innerHTML = nome ? seloHtml(m, nome) : ""; }
       rotular(t, vista);
       return true;
     },
@@ -12837,6 +13440,7 @@ $("#apr").addEventListener("click", (e) => {
   if (!b) return;
   if (b.dataset.aprAbrir != null) fecharApresentacao();
   else if (b.dataset.aprMaq) fecharApresentacao(false, b.dataset.aprMaq);
+  else if (b.dataset.plantaAlterna != null) plantaAlternar();
   else if (b.dataset.aprOpcao != null && APR.trocar) APR.trocar(+b.dataset.aprOpcao);
   else if (b.id === "apr-ver") $("#apr-passo-explodido").scrollIntoView({ behavior: APR_REDUZ.matches ? "auto" : "smooth", block: "start" });
 });

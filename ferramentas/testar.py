@@ -1,7 +1,7 @@
 """Teste de fumaça do Atlas no Edge sem janela (headless), sem instalar nada.
 
 Abre uma cópia do index.html com um roteiro de teste no fim da página. O roteiro passa
-por cada máquina: as 4 vistas do desenho, 4 ângulos de câmera, todas as seções, os
+por cada máquina: as 5 vistas do desenho (na Desmontar, passo a passo), a Planta, 4 ângulos de câmera, todas as seções, os
 5 níveis de profundidade, cada peça e cada peça equivalente (recalculando o modelo e
 rodando a simulação da aba Dinâmica), os extremos dos controles, a miniatura, o desenho de cada
 peça na ficha e a ficha de cada peça das placas. Também gera o AssemblyGraph de cada máquina (com as
@@ -22,7 +22,9 @@ Uso:
         limitador e o Claude (sample) simulado com respostas boas, hostis e quebradas
     python ferramentas/testar.py --fotos pmsm/desenho/corte,bldc/dinamica
         também salva capturas em .tmp/fotos/ (id/seção[/vista[/azimute_elevação]],
-        vista: montado, explodido, corte, camadas ou espalhado, que é o explodido com as peças soltas nas bordas)
+        vista: montado, explodido, desmontar[:passo], corte, camadas ou espalhado, que é o explodido com as peças
+        soltas nas bordas); --claro no tema claro, --planta em azul de projeto, --celular na largura
+        de 390 px
     python ferramentas/testar.py --so-fotos --grande --fotos inducao/desenho/corte/210_25
         só as capturas, com a figura ocupando a janela inteira
 
@@ -174,12 +176,123 @@ ROTEIRO = r"""
     reiniciarPecas(); delete svg.dataset.dragged;
     setView("montado"); FIG.t = 0; FIG.apply(true);
   };
+  // um quadro da figura pede no máximo um quadro seguinte (dois abriam mais um laço a cada enquadramento, para sempre)
+  const umLaco = (m, r) => {
+    const raf = window.requestAnimationFrame; let pedidos = 0;
+    setView("explodido"); FIG.t = 0.4; FIG.vb = [0, 0, 10, 10]; cancelAnimationFrame(FIG.raf); FIG.raf = null;
+    window.requestAnimationFrame = () => ++pedidos;
+    try { FIG.tick(FIG.last + 16); } finally { window.requestAnimationFrame = raf; FIG.raf = null; }
+    if (pedidos !== 1) r.vazias.push(`laço de animação: um quadro pediu ${pedidos} quadros seguintes`);
+    setView("montado"); FIG.t = 0; FIG.vb = null; FIG.apply(true);
+  };
+  // vista Desmontar: o roteiro deduzido, cada passo no desenho e no cartão, a volta ao começo, o teclado e os avisos
+  const desmontar = (m, r) => {
+    const falha = (t) => r.vazias.push(`desmontar: ${t}`);
+    const R = roteiroDesmontagem(m), g = grafoMontagem(m), nome = (id) => partOf(m, id).nome;
+    r.desmontar = { passos: R.passos.length };
+    if (!R.fontes.length || R.fontes.some((f) => f.type !== "inferred" || !f.method) || !(R.confianca <= 0.4)) falha("a ordem deduzida não está marcada como inferida, com o método");
+    if (JSON.stringify(roteiroDesmontagem(m).passos) !== JSON.stringify(R.passos)) falha("o roteiro muda de uma vez para outra");
+    const semPasso = g.nodes.filter((n) => n.drawn && !R.passos.some((p) => p.id === n.id)).map((n) => n.id);
+    if (semPasso.length) falha(`peça sem passo: ${semPasso}`);
+    // no Montado, para comparar depois
+    const visiveis = () => FIG.items.map((it) => (it.el.style.display === "none" ? "0" : "1")).join("");
+    const tr = () => FIG.items.map((it) => it.el.getAttribute("transform"));
+    setView("explodido"); FIG.t = 1; FIG.apply(true); const aberto = tr(), chaves = [...pecasSoltaveis().values()].filter((x) => x.items[0].ex && Math.hypot(...x.items[0].ex) > 1e-6).map((x) => x.key);
+    setView("montado"); FIG.t = 0; FIG.apply(true); const fechado = tr(), vis0 = visiveis();
+    const saem = R.passos.flatMap((p) => p.chaves);
+    if (saem.length !== new Set(saem).size || chaves.some((c) => !saem.includes(c)) || saem.some((c) => !chaves.includes(c))) falha(`pedaços que andam no Explodido (${chaves.length}) e no roteiro (${saem.length}) não são os mesmos`);
+    for (const [c, capas] of R.cobre) for (const k of capas) if (R.passos.findIndex((p) => p.chaves.includes(k)) > R.passos.findIndex((p) => p.chaves.includes(c))) falha(`${c} sai antes da carcaça que a cobre (${k})`);
+    setView("desmontar");
+    const para = () => { for (const p of DESM.pz.values()) { p.v = p.alvo; p.espera = 0; } FIG.apply(true); };
+    para();
+    if ($("#desm-barra").hidden || $("#desm-cartao").hidden || $("#desm-aviso").hidden) return falha("a vista abriu sem a barra, o cartão ou o aviso");
+    if (document.querySelectorAll('[data-ds="passo"]').length !== R.passos.length + 1) falha("não há um botão por passo");
+    if (visiveis() !== vis0 || tr().join() !== fechado.join()) falha("antes do primeiro passo o desenho não é o da máquina montada");
+    const avisos = segurancaDaMaquina(m), alta = avisos.find((x) => x.kind === "high_voltage" || x.kind === "mains");
+    if (document.querySelectorAll("#desm-cartao .warn").length !== avisos.length) falha("o cartão de abertura não mostra os avisos de segurança da máquina");
+    if (!/não é passo a passo/.test($("#desm-aviso").textContent) || !/deduzida do desenho/.test($("#desm-aviso").textContent) || alta && !$("#desm-aviso").textContent.includes(alta.text)) falha("o aviso fixo não diz que é ilustração, que a ordem é deduzida ou o perigo da rede e da alta tensão");
+    const prox = () => $('#desm-barra [data-ds="prox"]');
+    R.passos.forEach((p, i) => {
+      prox().click(); para();
+      const onde = `passo ${i + 1} (${p.id})`, foco = FIG.items.filter((it) => it.el.hasAttribute("data-atual") && it.el.style.display !== "none");
+      if (DESM.passo !== i + 1) falha(`${onde}: o botão levou ao passo ${DESM.passo}`);
+      if (!foco.length || foco.some((it) => it.id !== p.id)) falha(`${onde}: a peça da vez não está em destaque`);
+      // a peça da vez dentro do quadro, com folga
+      const F = FIG.vbT; let b = null;
+      for (const it of foco) { const q = it.el.getBBox(), [hx, hy] = axisVector(FIG.P, (it.ex || [0, 0, 0]).map((v) => v * FIG.tDe(it) * FIG.g.U)); if (q.width || q.height) b = b ? [Math.min(b[0], q.x + hx), Math.min(b[1], q.y + hy), Math.max(b[2], q.x + q.width + hx), Math.max(b[3], q.y + q.height + hy)] : [q.x + hx, q.y + hy, q.x + q.width + hx, q.y + q.height + hy]; }
+      if (!b || b[0] < F[0] || b[1] < F[1] || b[2] > F[0] + F[2] || b[3] > F[1] + F[3]) falha(`${onde}: a peça da vez saiu do quadro`);
+      // só saíram os pedaços dos passos já dados, cada um no lugar dele no Explodido
+      const foraJa = new Set(R.passos.slice(0, i + 1).flatMap((x) => x.chaves));
+      const t = tr(), errados = FIG.items.filter((it, k) => t[k] !== (foraJa.has(it.pz) ? aberto[k] : fechado[k])).map((it) => it.pz);
+      if (errados.length) falha(`${onde}: fora do lugar: ${[...new Set(errados)]}`);
+      const c = $("#desm-cartao").textContent, opt = MODEL.sel[p.id].opt;
+      if (!c.includes(nome(p.id)) || !c.includes(partOf(m, p.id).func) || !c.includes(opt.n) || !c.includes(massaTexto(partOf(m, p.id), opt)) || /undefined|NaN|null/.test(c)) falha(`${onde}: o cartão não tem o nome, a função, a opção ou a massa da ficha`);
+      if (!$("#desm-voz").textContent.startsWith(`Passo ${i + 1} de ${R.passos.length}: ${nome(p.id)}`)) falha(`${onde}: o leitor de tela não recebe o passo (${$("#desm-voz").textContent.slice(0, 60)})`);
+      if ($('#desm-barra [aria-current="step"]').dataset.k !== String(i + 1)) falha(`${onde}: o botão do passo não está marcado`);
+      const ler = desmLeitura(); if (!(ler >= 3500 && ler <= 9000)) falha(`${onde}: ${ler} ms de leitura`);
+    });
+    if (!$("#ds-conta").textContent.includes(`${new Set(R.passos.filter((p) => p.chaves.length || p.com.length).map((p) => p.id)).size} de ${g.nodes.filter((n) => n.drawn).length} peças fora`)) falha(`o contador do fim: ${$("#ds-conta").textContent}`);
+    prox().click(); para();
+    if (DESM.passo !== 0 || visiveis() !== vis0 || tr().join() !== fechado.join()) falha("depois do último passo a máquina não se montou de volta");
+    // clicar numa peça do desenho leva ao passo dela; o teclado anda; as setas fora dos botões continuam girando
+    const alvo = FIG.items.find((it) => it.el.style.display !== "none" && R.passos.some((p) => p.id === it.id)); delete FIG.svg.dataset.dragged;
+    alvo.el.dispatchEvent(new MouseEvent("click", { bubbles: true })); para();
+    if (desmPecaAtual() !== alvo.id || S.sel) falha(`clicar em ${alvo.id} levou a ${desmPecaAtual()} (ficha aberta: ${S.sel})`);
+    const tecla = (el, key) => el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })), az = camOf(m.id).az;
+    desmIr(0); tecla(document.body, "n"); tecla(prox(), "ArrowRight"); if (DESM.passo !== 2) falha(`N e → nos botões levaram ao passo ${DESM.passo}`);
+    tecla(document.body, "v"); tecla(prox(), "ArrowLeft"); tecla(prox(), "ArrowLeft"); if (DESM.passo !== 0 || camOf(m.id).az !== az) falha("V e ← nos botões não voltaram ao começo, ou giraram a figura");
+    tecla(document.body, "ArrowRight"); if (camOf(m.id).az === az) falha("a seta fora dos botões não gira a figura"); clearTimeout(rotateBy.t); camOf(m.id).az = az; FIG.endOrbit();
+    // tocar e pausar; mexer na figura pausa; sair da vista para tudo
+    $('#desm-barra [data-ds="tocar"]').click(); if (!DESM.tocando || DESM.passo !== 1) falha("Tocar não tocou");
+    FIG.svg.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 2, pointerId: 9 })); if (DESM.tocando) falha("mexer na figura não pausou");
+    tecla(document.body, " "); if (!DESM.tocando) falha("a barra de espaço não toca");
+    // trocar uma peça no meio mantém o passo dela
+    desmIr(1); const q = partOf(m, desmPecaAtual()); if (q.opts.length > 1) { swap(q.id, 1); if (!DESM.r.passos.some((p) => p.id === q.id)) { if (!opcaoAusente(q.opts[1])) falha(`${q.id} sumiu do roteiro com ${q.opts[1].n}`); } else if (desmPecaAtual() !== q.id || !$("#desm-cartao").textContent.includes(q.opts[1].n)) falha("trocar a peça da vez perdeu o passo dela"); swap(q.id, 0); }
+    setView("montado"); if (DESM.tocando || FIG.desm || !$("#desm-barra").hidden || document.querySelector("#stage [data-atual]")) falha("sair da vista não parou a desmontagem");
+    FIG.t = 0; FIG.apply(true); if (tr().join() !== fechado.join() || visiveis() !== vis0) falha("o Montado mudou depois da desmontagem");
+  };
+  // Planta: o azul em todas as vistas, só transparente o que é carcaça, âmbar só na peça da vez, e tudo volta ao desligar
+  const planta = (m, r) => {
+    const falha = (t) => r.vazias.push(`planta: ${t}`);
+    const cor = (el, k = "fill") => (el ? getComputedStyle(el)[k] : null), face = ".iso-shade,.iso-top,.tb-body";
+    const cores = () => FIG.items.filter((it) => it.el.style.display !== "none").map((it) => cor(it.el.querySelector(face))).join("|");
+    setView("montado"); FIG.t = 0; FIG.apply(true); S.sel = null; FIG.mark();
+    const antes = cores(), legenda = $("#legend").textContent;
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "p", bubbles: true }));
+    if (!document.body.hasAttribute("data-planta") || store.get("planta", 0) !== 1 || $("[data-planta-alterna][aria-pressed=true]") == null) falha("a tecla P não ligou, não guardou ou não marcou o botão");
+    if (cores() === antes) falha("as cores não mudaram");
+    for (const [v, n] of VISTAS) {
+      setView(v); FIG.t = FIG.target; FIG.measure(); FIG.apply(true);
+      const s = $("#selo"); if (s.hidden || !s.textContent.includes(m.nome) || !s.textContent.includes(n) || !s.textContent.includes("sem escala") || /1\s*:\s*\d/.test(s.textContent)) falha(`selo na vista ${n}: ${s.textContent}`);
+    }
+    setView("montado"); FIG.t = 0; FIG.apply(true);
+    const R = roteiroDesmontagem(m), dentro = FIG.items.filter((it) => it.inside && it.el.style.display !== "none");
+    r.planta = { raioX: new Set(dentro.map((it) => it.id)).size };
+    if (dentro.some((it) => !R.sobCasca.has(it.pz) || it.open || it.cutOnly)) falha(`raio X mostra o que não está debaixo da carcaça: ${dentro.map((it) => it.pz)}`);
+    const casca = FIG.items.filter((it) => it.shell && it.el.style.display !== "none"), topo = [...FIG.scene.children];
+    if (dentro.length && casca.length && Math.max(...dentro.map((it) => topo.indexOf(it.el))) > Math.max(...casca.map((it) => topo.indexOf(it.el)))) falha("a peça de dentro é pintada por cima da carcaça");
+    for (const it of casca) { const f = it.el.querySelector(face); if (f && +cor(f, "fillOpacity") > 0.5) falha(`${it.id} é carcaça e não ficou transparente`); }
+    // âmbar: com uma peça escolhida, só nela
+    const amb = getComputedStyle($("#plate")).getPropertyValue("--ativo").trim(), sonda = document.createElement("i"); sonda.style.color = amb; document.body.append(sonda); const ambar = getComputedStyle(sonda).color; sonda.remove();
+    const alvo = m.parts.find((p) => FIG.items.some((it) => it.id === p.id && it.el.style.display !== "none" && it.el.querySelector(".iso-edge")));
+    S.sel = alvo.id; FIG.mark();
+    const linhas = FIG.items.filter((it) => it.el.style.display !== "none").map((it) => [it.id, it.el.querySelector(".iso-edge")]).filter(([, e]) => e);
+    const comAmbar = new Set(linhas.filter(([, e]) => cor(e, "stroke") === ambar).map(([id]) => id));
+    if (comAmbar.size !== 1 || !comAmbar.has(alvo.id)) falha(`âmbar em ${[...comAmbar]}, esperado só em ${alvo.id}`);
+    S.sel = null; FIG.mark();
+    plantaAlternar(false);
+    if (cores() !== antes || $("#legend").textContent !== legenda || !$("#selo").hidden || store.get("planta", 1) !== 0) falha("desligar a Planta não devolveu as cores, a legenda ou o canto da folha");
+    if (dentro.some((it) => it.el.style.display !== "none")) falha("o raio X ficou ligado sem a Planta");
+  };
   for (const m of MACHINES.filter((x) => !filtro.length || filtro.includes(x.id))) {
     const r = { vazias: [], trocas: 0, semDesenho: [], pecasPlaca: 0 };
     pega(`${m.id} abrir`, () => setMachine(m.id, "desenho"));
     for (const [v] of VISTAS) pega(`${m.id} vista ${v}`, () => { setView(v); FIG.t = FIG.target; FIG.measure(); FIG.apply(true); });
     pega(`${m.id} vista montado`, () => { setView("montado"); FIG.t = 0; FIG.apply(true); });
     pega(`${m.id} peças soltas`, () => soltas(m, r));
+    pega(`${m.id} laço de animação`, () => umLaco(m, r));
+    pega(`${m.id} desmontar`, () => desmontar(m, r));
+    pega(`${m.id} planta`, () => planta(m, r));
     for (const az of [0, 90, 180, 270]) for (const el of [8, 30, 80]) pega(`${m.id} câmera ${az}/${el}`, () => { FIG.setCam(az, el); FIG.build(); FIG.measure(); FIG.apply(true); });
     for (const [sec] of SECOES) pega(`${m.id} seção ${sec}`, () => setSec(sec));
     pega(`${m.id} profundidade`, () => { setSec("desenho"); for (let d = 1; d <= 5; d++) setDepth(d); });
@@ -340,6 +453,13 @@ ROTEIRO_APRESENTACAO = r"""
     });
     r.catalogo = document.querySelectorAll("#apr-cat .apr-maq").length === MACHINES.length;
     r.guardou = Object.keys(localStorage).filter((k) => !["atlas:guia"].includes(k));
+    // Planta na apresentação: liga no botão da barra, mostra a legenda da folha com a vista certa e desliga
+    const btPlanta = $("#apr [data-planta-alterna]"), selo = () => ($("#apr-palco .selo").hidden ? "" : $("#apr-palco .selo").textContent), fundo = () => getComputedStyle($("#apr-palco"), "::before").backgroundImage;
+    r.planta = { antes: selo(), fundo0: fundo() };
+    btPlanta.click(); aprQuadro(APR.last + 16);
+    Object.assign(r.planta, { marcado: btPlanta.getAttribute("aria-pressed"), montado: selo(), fundo: fundo(), casca: +getComputedStyle($("#apr-palco .pt[data-casca] .iso-shade")).fillOpacity });
+    await vai("#apr-passo-corte", 0.1); r.planta.corte = selo();
+    btPlanta.click(); aprQuadro(APR.last + 16); r.planta.depois = selo(); localStorage.removeItem("atlas:planta");
     localStorage.removeItem("atlas:guia");
     $('#apr-cat [data-apr-maq="moto"]').click();
     await espera(1500);
@@ -358,19 +478,70 @@ ROTEIRO_APRESENTACAO = r"""
 </script>
 """
 
-FOTO = r"""
+# A vista Desmontar no tempo: tocar até o fim e parar montada, o passeio só para quem liga, a pausa em qualquer toque e com
+# a aba escondida. Roda também com "menos movimento", quando o passeio não existe e a peça não desliza.
+ROTEIRO_DESMONTAR = r"""
 <script>
-(() => {
-  const v = __VISTA__, cam = __CAM__, grande = __GRANDE__;
-  if (__CLARO__) document.documentElement.dataset.theme = "light"; // --claro: o tema claro, para conferir as cores
-  if (cam) { const c = camOf(S.m); c.az = cam[0]; c.el = cam[1]; FIG.build(true); FIG.measure(); FIG.vb = null; FIG.apply(true); }
-  if (v) { setView(v === "espalhado" ? "explodido" : v); FIG.t = FIG.target; FIG.measure(); FIG.vb = null; FIG.apply(true); }
-  if (v === "espalhado") espalharPecas(); // as peças soltas nas bordas, como um quebra-cabeça desmontado
-  if (grande && FIG.host) FIG.host.style.cssText = "position:fixed;inset:0;z-index:9999;background:#111";
+(async () => {
+  const erros = [], r = {};
+  addEventListener("error", (e) => erros.push(String(e.message)));
+  const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const quadro = (n) => { for (let i = 0; i < n; i++) desmQuadro(0.016); };
+  try {
+    r.reduz = REDUZ.matches;
+    setMachine("bldc", "desenho"); setView("desmontar");
+    const N = DESM.r.passos.length, passeio = () => $('[data-ds="passeio"]'), tocar = () => $('#desm-barra [data-ds="tocar"]');
+    r.passeioParado = passeio().getAttribute("aria-pressed") === "false" && passeio().disabled === r.reduz;
+    await espera(DESM_TEMPO.ocioso + 3000);
+    r.surpresa = DESM.tocando || DESM.passo !== 0; // sem pedir, nada começa
+    // a peça desliza (ou, com menos movimento, já aparece no lugar)
+    desmIr(1); const c = DESM.r.passos[0].chaves[0]; quadro(3); r.meio = +desmProgresso(c).toFixed(3); quadro(200); r.fim = desmProgresso(c);
+    desmIr(0); quadro(3); desmIr(1); quadro(1); r.interrompe = desmProgresso(c) > 0.2; desmIr(0); quadro(200);
+    // tocar até o fim: passa por todos os passos, monta de volta e para
+    const vistos = new Set(), ir = desmIr, ler = desmLeitura;
+    desmLeitura = () => 40; desmIr = (k) => { vistos.add(k); return ir(k); };
+    tocar().click(); r.rotulo = tocar().textContent;
+    await espera(40 * (N + 6));
+    r.tocou = { passos: [...vistos].filter((k) => k > 0).length === N, parou: !DESM.tocando && DESM.passo === 0, rotulo: tocar().textContent };
+    desmLeitura = ler; desmIr = ir;
+    // a aba escondida para
+    tocar().click(); Object.defineProperty(document, "hidden", { value: true, configurable: true }); document.dispatchEvent(new Event("visibilitychange"));
+    r.abaEscondida = !DESM.tocando; delete document.hidden; desmIr(0);
+    if (!r.reduz) {
+      passeio().click(); r.ligou = passeio().getAttribute("aria-pressed") === "true" && !DESM.tocando;
+      await espera(DESM_TEMPO.ocioso - 2000); document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); // mexeu: recomeça a contar
+      await espera(4000); r.adiou = !DESM.tocando;
+      await espera(DESM_TEMPO.ocioso - 1500); r.passeou = DESM.tocando && DESM.porPasseio;
+      document.body.dispatchEvent(new WheelEvent("wheel", { bubbles: true })); r.parouNoToque = !DESM.tocando;
+      setView("montado"); await espera(DESM_TEMPO.ocioso + 2000); r.foraDaVista = !DESM.tocando;
+    }
+    r.guardou = Object.keys(localStorage).filter((k) => !["atlas:guia", "atlas:m"].includes(k));
+  } catch (e) { erros.push("roteiro: " + e.stack); }
+  const pre = document.createElement("pre");
+  pre.id = "resultado-desmontar";
+  pre.textContent = JSON.stringify({ erros, r });
+  document.body.appendChild(pre);
 })();
 </script>
 """
-VISTAS_FOTO = ("", "montado", "explodido", "corte", "camadas", "espalhado")
+
+FOTO = r"""
+<script>
+(() => {
+  const v = __VISTA__, passo = __PASSO__, cam = __CAM__, grande = __GRANDE__;
+  if (__CLARO__) document.documentElement.dataset.theme = "light"; // --claro: o tema claro, para conferir as cores
+  if (__PLANTA__) plantaAlternar(true);
+  if (cam) { const c = camOf(S.m); c.az = cam[0]; c.el = cam[1]; FIG.build(true); FIG.measure(); FIG.vb = null; FIG.apply(true); }
+  if (v) { setView(v === "espalhado" ? "explodido" : v); FIG.t = FIG.target; FIG.measure(); FIG.vb = null; FIG.apply(true); }
+  if (v === "espalhado") espalharPecas(); // as peças soltas nas bordas, como um quebra-cabeça desmontado
+  if (passo) { desmIr(passo); for (const p of DESM.pz.values()) p.v = p.alvo; FIG.apply(true); FIG.vb = FIG.vbT.slice(); FIG.setVB(); } // o passo já parado
+  if (grande && FIG.host) { const pl = $("#plate"); pl.className = "plate fig-host"; pl.style.cssText = "position:fixed;inset:0;z-index:9999;padding:0;display:grid;place-items:center" + (S.planta ? "" : ";background:#111"); for (const x of [...pl.children]) if (x.id !== "stage") x.remove(); $("#stage").style.width = "100%"; FIG.svg.style.maxHeight = "100vh"; }
+})();
+</script>
+"""
+VISTAS_FOTO = ("", "montado", "explodido", "desmontar", "corte", "camadas", "espalhado")
+# --celular: a página dentro de um quadro de 390 px (o Edge sem janela não abre janela tão estreita)
+QUADRO_CELULAR = '<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;background:#888"><iframe src="{src}" style="border:0;width:390px;height:{alto}px;display:block"></iframe></body>'
 
 # índice de busca: exporta e roda cada pergunta da avaliação nos três modos (vale para o teste completo e o rápido)
 INDICE_JS = r"""let indice = null, busca = null, conserto = null;
@@ -928,7 +1099,8 @@ def testar_apresentacao() -> int:
     with tempfile.TemporaryDirectory(prefix="atlas-apresentacao-") as t:
         tmp = Path(t)
         pag = pagina_com(tmp, "apresentacao.html", ROTEIRO_APRESENTACAO, apresentacao=True)
-        saida = rodar_edge(["--window-size=1400,900", "--dump-dom", pag.as_uri()], tmp / "perfil", prazo=150, vezes=2)
+        # leva 3 s; perto de uma em cada quatro vezes o Edge trava nesta página (na main também): prazo curto e novas tentativas
+        saida = rodar_edge(["--window-size=1400,900", "--dump-dom", pag.as_uri()], tmp / "perfil", prazo=60, vezes=5)
     m = re.search(r'<pre id="resultado-apresentacao">(.*?)</pre>', saida.stdout, re.S)
     if not m:
         print("  apresentação da abertura: o roteiro não terminou")
@@ -971,6 +1143,11 @@ def testar_apresentacao() -> int:
         prob.append("faltam frases na seção de segurança")
     if not r.get("catalogo"):
         prob.append("o catálogo não tem um botão por máquina")
+    pl = r.get("planta") or {}
+    if pl.get("antes") or pl.get("depois") or pl.get("fundo0") != "none" or "gradient" not in (pl.get("fundo") or "") or pl.get("marcado") != "true" or not (pl.get("casca") or 1) < 0.5:
+        prob.append(f"a Planta na apresentação não ligou ou não desligou direito: {pl}")
+    if "Montado" not in (pl.get("montado") or "") or "Corte" not in (pl.get("corte") or "") or "sem escala" not in (pl.get("corte") or ""):
+        prob.append(f"a legenda da folha na apresentação: {pl.get('montado')!r} e {pl.get('corte')!r}")
     if r.get("guardou"):
         prob.append(f"a apresentação guardou algo no navegador: {r['guardou']}")
     f = r.get("fechou") or {}
@@ -987,6 +1164,36 @@ def testar_apresentacao() -> int:
     for e in prob:
         print(f"      - {e}")
     return len(prob)
+
+
+def testar_desmontar() -> int:
+    """A vista Desmontar no tempo (tocar, passeio, pausas), com o movimento normal e com "menos movimento"."""
+    falhas = 0
+    for reduz in (False, True):
+        with tempfile.TemporaryDirectory(prefix="atlas-desmontar-") as t:
+            tmp = Path(t)
+            pag = pagina_com(tmp, "desmontar.html", ROTEIRO_DESMONTAR)
+            saida = rodar_edge((["--force-prefers-reduced-motion"] if reduz else []) + ["--window-size=1400,900", "--dump-dom", pag.as_uri()], tmp / "perfil", prazo=60, vezes=5)
+        m = re.search(r'<pre id="resultado-desmontar">(.*?)</pre>', saida.stdout, re.S)
+        if not m:
+            print("  desmontar no tempo: o roteiro não terminou")
+            print(sintaxe() or saida.stderr[-1500:])
+            falhas += 1
+            continue
+        d = json.loads(html.unescape(m.group(1)))
+        r, prob = d["r"], [f"erro na página: {e}" for e in d["erros"]]
+        certo = {"reduz": reduz, "passeioParado": True, "surpresa": False, "fim": 1, "interrompe": True, "rotulo": "Pausar", "abaEscondida": True, "guardou": [],
+                 "tocou": {"passos": True, "parou": True, "rotulo": "Tocar"}}
+        if not reduz:
+            certo |= {"ligou": True, "adiou": True, "passeou": True, "parouNoToque": True, "foraDaVista": True}
+        prob += [f"{k}: esperava {v}, veio {r.get(k)}" for k, v in certo.items() if r.get(k) != v]
+        if (r.get("meio") == 1) != reduz or not r.get("meio"):
+            prob.append(f"depois de 3 quadros a peça está em {r.get('meio')} do caminho")
+        print(f"  desmontar no tempo{' (menos movimento)' if reduz else ''}: tocar, passeio e pausas  {'ok' if not prob else f'{len(prob)} problema(s)'}")
+        for e in prob:
+            print(f"      - {e}")
+        falhas += len(prob)
+    return falhas
 
 
 def sintaxe() -> str:
@@ -1056,7 +1263,11 @@ def testar(filtro: list[str], grafos: bool = False) -> int:
         grafo = f"grafo {len(g['nodes']):>2} nós/{len(g['edges']):>2} arestas"
         pz = info.get("soltas") or {}
         soltas = f"  soltas {pz.get('encaixadas', 0):>2}/{pz.get('pecas', 0):>2}"
-        print(f"  {mid:<12} {info['trocas']:>3} trocas de peça{placa:<22}  {grafo}{soltas}  {estado}")
+        ds = f"  {(info.get('desmontar') or {}).get('passos', 0):>2} passos"
+        if not info.get("desmontar") or "planta" not in info:
+            info["vazias"].append("a vista Desmontar ou a Planta não foi testada")
+            estado = f"{len(info['vazias'])} problema(s)"
+        print(f"  {mid:<12} {info['trocas']:>3} trocas de peça{placa:<22}  {grafo}{soltas}{ds}  {estado}")
         if info.get("semDesenho"):
             print(f"      sem desenho próprio na ficha: {', '.join(info['semDesenho'])}")
         for v in info["vazias"][:12]:
@@ -1078,6 +1289,7 @@ def testar(filtro: list[str], grafos: bool = False) -> int:
         print(f"      - {e}")
     falhas += len(prob_guia)
     falhas += testar_apresentacao()
+    falhas += testar_desmontar()
     mt = dados.get("materiais") or {}
     prob_mat = [f"{c['caso']}: achou {c['achado']}" for c in mt.get("casos", []) if not c["ok"]]
     css = mt.get("css") or {}
@@ -1112,15 +1324,15 @@ def testar(filtro: list[str], grafos: bool = False) -> int:
     return 1 if falhas else 0
 
 
-def fotos(pedidos: list[str], grande: bool = False, claro: bool = False) -> int:
+def fotos(pedidos: list[str], grande: bool = False, claro: bool = False, celular: bool = False, planta: bool = False) -> int:
     FOTOS.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="atlas-foto-") as t:
         tmp = Path(t)
         for k, pedido in enumerate(pedidos):
             partes = pedido.split("/")
             mid, sec = partes[0], partes[1] if len(partes) > 1 else "desenho"
-            vista = partes[2] if len(partes) > 2 else ""
-            if vista not in VISTAS_FOTO:
+            vista, _, passo = (partes[2] if len(partes) > 2 else "").partition(":")
+            if vista not in VISTAS_FOTO or passo and (vista != "desmontar" or not passo.isdigit()):
                 print(f"  vista desconhecida em {pedido!r}: use {', '.join(v for v in VISTAS_FOTO if v)}")
                 return 1
             cam = None
@@ -1131,11 +1343,16 @@ def fotos(pedidos: list[str], grande: bool = False, claro: bool = False) -> int:
                     print(f"  câmera inválida em {pedido!r}: use azimute_elevação (ex.: 210_25)")
                     return 1
                 cam = [az, el]
-            script = FOTO.replace("__VISTA__", json.dumps(vista)).replace("__CAM__", json.dumps(cam)).replace("__GRANDE__", json.dumps(grande)).replace("__CLARO__", json.dumps(claro))
+            script = FOTO.replace("__VISTA__", json.dumps(vista)).replace("__PASSO__", passo or "0").replace("__CAM__", json.dumps(cam)).replace("__GRANDE__", json.dumps(grande)).replace("__CLARO__", json.dumps(claro)).replace("__PLANTA__", json.dumps(planta))
             pag = pagina_com(tmp, f"foto{k}.html", script)
-            nome = [mid, sec, vista] + ([f"{cam[0]:g}_{cam[1]:g}"] if cam else []) + (["grande"] if grande else []) + (["claro"] if claro else [])
+            nome = [mid, sec, vista] + ([f"p{passo}"] if passo else []) + ([f"{cam[0]:g}_{cam[1]:g}"] if cam else []) + (["grande"] if grande else []) + (["claro"] if claro else []) + (["planta"] if planta else []) + (["celular"] if celular else [])
             saida = FOTOS / f"{'-'.join(p for p in nome if p)}.png"
-            rodar_edge(["--window-size=1400,900", f"--screenshot={saida}", f"{pag.as_uri()}#{mid}/{sec}"], tmp / f"perfil{k}")
+            url, janela = f"{pag.as_uri()}#{mid}/{sec}", "1400,900"
+            if celular:
+                quadro = tmp / f"quadro{k}.html"
+                quadro.write_text(QUADRO_CELULAR.format(src=url, alto=1700), encoding="utf-8")
+                url, janela = quadro.as_uri(), "520,1700"
+            rodar_edge([f"--window-size={janela}", f"--screenshot={saida}", url], tmp / f"perfil{k}")
             print(f"  foto: {saida.relative_to(RAIZ)}" if saida.exists() else f"  FALHOU a foto {pedido}")
     return 0
 
@@ -1143,9 +1360,11 @@ def fotos(pedidos: list[str], grande: bool = False, claro: bool = False) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--maquinas", default="", help="ids separados por vírgula (padrão: todas)")
-    ap.add_argument("--fotos", default="", help="capturas id/seção[/vista[/azimute_elevação]], separadas por vírgula")
+    ap.add_argument("--fotos", default="", help="capturas id/seção[/vista[/azimute_elevação]], separadas por vírgula; desmontar:3 é o passo 3")
     ap.add_argument("--grande", action="store_true", help="nas capturas, a figura ocupa a janela inteira")
     ap.add_argument("--claro", action="store_true", help="as capturas no tema claro (o padrão do Edge sem janela é o escuro)")
+    ap.add_argument("--planta", action="store_true", help="as capturas com a Planta ligada (o desenho em azul de projeto)")
+    ap.add_argument("--celular", action="store_true", help="as capturas na largura de um celular (390 px)")
     ap.add_argument("--so-fotos", action="store_true", help="só tira as capturas, sem rodar o teste")
     ap.add_argument("--grafos", action="store_true", help="grava o AssemblyGraph de cada máquina em .tmp/grafos/")
     ap.add_argument("--so-indice", action="store_true", help="só o índice de busca e a avaliação (rápido)")
@@ -1159,7 +1378,7 @@ def main() -> int:
         return 1 if testar_conserto() else 0
     codigo = 0 if args.so_fotos else testar([x for x in args.maquinas.split(",") if x], args.grafos)
     if args.fotos:
-        codigo = fotos([x for x in args.fotos.split(",") if x], args.grande, args.claro) or codigo
+        codigo = fotos([x for x in args.fotos.split(",") if x], args.grande, args.claro, args.celular, args.planta) or codigo
     return codigo
 
 

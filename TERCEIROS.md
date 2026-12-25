@@ -41,6 +41,21 @@ SOFTWARE.
   `recursos/letras/OFL-OverpassMono.txt` ("Copyright 2021 The Overpass Project Authors"). **As letras não estão sob
   a MIT do Atlas.**
 
+## teardown e blueprint (ideias, sem código)
+
+A vista **Desmontar** e a **Planta** nasceram de duas skills do Claude Code, as duas sob licença MIT. **Nenhum código delas foi
+copiado, instalado ou rodado:** elas usam three.js, e o Atlas refez o método e o visual com o próprio desenho em SVG
+(`src/pipeline/desmontagem.js`, `src/interface/desmontar.js`, `src/interface/planta.js` e `src/estilo/planta.css`).
+
+- **teardown**, de elvarofficial, <https://github.com/elvarofficial/teardown>, lida no commit
+  `a91262ac1109051e014662d42ecb0b7bc1f113b1` (MIT, © 2026 elvarofficial e whaleyxbt). De lá vieram: um botão por peça,
+  os painéis que leem o mesmo estado que move as peças, o tempo de leitura de cada passo e o passeio que devolve o
+  controle no primeiro toque.
+- **blueprint**, de Neurivex, <https://github.com/Denys01/Blueprint>, lida no commit
+  `d7ac6890d2605aee552134838143e538fbddf077` (MIT, © 2026 Neurivex, Nyxera0x e whaleyxbt). De lá vieram: o estúdio azul em
+  degradê, as peças escuras e foscas, o azul claro no que é transparente, o âmbar só na peça da vez e o quadro
+  próprio de cada peça.
+
 ## Documentação aberta no índice de busca (texto, não código)
 
 `src/dados/docs-abertos.js` é gerado por `ferramentas/docs_abertos.py` com trechos destas páginas, em inglês, como

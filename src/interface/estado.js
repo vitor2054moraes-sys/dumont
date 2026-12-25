@@ -10,7 +10,7 @@ const SECOES = [
   ["projetos", "Projetos"], ["desenho", "Desenho 3D"], ["ligacoes", "Ligações"], ["pecas", "Peças"],
   ["dinamica", "Dinâmica"], ["pcb", "Placa PCB"], ["codigo", "Código"], ["consertar", "Consertar"],
 ];
-const VISTAS = [["montado", "Montado"], ["explodido", "Explodido"], ["corte", "Corte"], ["camadas", "Camadas"]];
+const VISTAS = [["montado", "Montado"], ["explodido", "Explodido"], ["desmontar", "Desmontar"], ["corte", "Corte"], ["camadas", "Camadas"]];
 const FIG_SECS = ["desenho"];
 
 const store = {
@@ -18,15 +18,17 @@ const store = {
   set(k, v) { try { localStorage.setItem("atlas:" + k, JSON.stringify(v)); } catch {} },
 };
 
+const REDUZ = matchMedia("(prefers-reduced-motion: reduce)");
 const S = {
   m: store.get("m", "motor"),
   choice: store.get("choice", {}),
   sec: "projetos",
   view: "montado",
   depth: store.get("depth", 1),
+  planta: !!store.get("planta", 0), // o desenho em azul de projeto (interface/planta.js)
   sel: null,
   off: new Set(),
-  spin: !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  spin: !REDUZ.matches,
   turn: false,
   cam: {},
   soltas: {}, // peças soltas da vista Explodido, por máquina (só na memória)

@@ -12,7 +12,7 @@ const GUIA = [
   { titulo: "Seções", sec: "desenho", alvo: "#secs",
     texto: "Cada seção mostra o projeto aberto de um jeito: Desenho 3D, Ligações (o diagrama), Peças (a lista), Dinâmica (a simulação), Placa PCB, Código e Consertar." },
   { titulo: "Vistas do desenho", sec: "desenho", alvo: "#bar .views",
-    texto: "Montado, Explodido, Corte e Camadas. Na vista Explodido as peças se arrastam como num quebra-cabeça. A tecla E alterna entre montado e explodido." },
+    texto: "Montado, Explodido, Desmontar, Corte e Camadas. Em Explodido as peças se arrastam como num quebra-cabeça; em Desmontar elas saem uma por vez, com a ficha de cada uma. O botão Planta, ao lado, passa o desenho para azul de projeto." },
   { titulo: "A figura", sec: "desenho", alvo: "#stage",
     texto: "Arraste no fundo para girar (ou use as setas do teclado; R volta à vista inicial). Clique numa peça para abrir a ficha dela." },
   { titulo: "Profundidade", sec: "desenho", alvo: "#depth",

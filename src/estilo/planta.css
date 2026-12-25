@@ -1,0 +1,66 @@
+/* Planta: o desenho em azul de projeto (interface/planta.js). O visual vem da skill blueprint (Neurivex, MIT; ver
+   TERCEIROS.md): estúdio azul em degradê, peças escuras e foscas, azul claro frio em tudo o que é transparente e um acento
+   âmbar só na peça da vez. Aqui são outras cores e outro caminho: as variáveis --anatomy-* dos sólidos trocam de valor
+   dentro da folha (a prancha, a ficha da peça e o palco da apresentação), nos dois temas; a cor pelo material fica com 0%. */
+.iso{--planta-fundo:linear-gradient(180deg,#17497d 0%,#103358 52%,#0a1c33 100%)}
+.iso[data-planta] :is(.plate[data-sec="desenho"],.apr-palco,.peca-img[data-peca]){
+  --anatomy-paper:#0e1c30;--anatomy-face:#152a45;--anatomy-top:#1a3352;
+  --anatomy-shade-0:#0a1626;--anatomy-shade-1:#0d1c30;--anatomy-shade-2:#11243c;--anatomy-shade-3:#152c48;
+  --anatomy-lit-top:#244668;--anatomy-lit-shade:#1a3553;
+  --base-paper:var(--anatomy-paper);--base-face:var(--anatomy-face);--base-top:var(--anatomy-top);
+  --base-shade-0:var(--anatomy-shade-0);--base-shade-1:var(--anatomy-shade-1);--base-shade-2:var(--anatomy-shade-2);--base-shade-3:var(--anatomy-shade-3);
+  --base-lit-top:var(--anatomy-lit-top);--base-lit-shade:var(--anatomy-lit-shade);
+  --anatomy-hi:#d3e6fd;--anatomy-mid:#84add8;--anatomy-lo:#517dab;--anatomy-faint:#365c86;--anatomy-lit:#ffffff;
+  --anatomy-red:#b9d4f2;--anatomy-green:#b9d4f2;--anatomy-blue:#b9d4f2;--anatomy-dot:#d3e6fd;
+  --anatomy-halo:#050d18;--anatomy-halo-opacity:.55;
+  --anatomy-page:#103358;--anatomy-card:#12304f;--anatomy-strong:#f0f6fe;--anatomy-text:#c6daf1;--anatomy-muted:#a3c0de;
+  --line:#ffffff24;--soft:#0a1c3399;--ativo:#f4ab3c;--vidro:#9cc9ff;
+  --car-vidro:#9cc9ff;--car-farol:#d3e6fd;--car-lanterna:#84add8;--car-vao:#081424;--car-alerta:#d3e6fd;--m-ndfeb:#84add8;
+  background:var(--planta-fundo);color:var(--anatomy-text);
+}
+/* as camadas em tons frios (o âmbar é só da peça da vez), iguais no desenho e nas legendas ao lado dele */
+.iso[data-planta] :is(.plate[data-sec="desenho"],.apr-palco,.apr-camadas,.legend,.sys-h,.card-h){--c-mec:#7fb2e6;--c-ele:#ffffff;--c-eln:#63e0c4;--c-est:#c0a8ff}
+.iso[data-planta] :is(.apr-camadas i,.legend .key>i:not(.planta-sw),.sys-h i,.card-h i){box-shadow:0 0 0 1px var(--anatomy-mid)}
+.iso[data-planta] :is(.pt[data-mat],.peca-img[data-mat]){--mp:0%}
+.iso[data-planta] :is(.plate,.apr-palco,.peca-img) :is(.car-verde,.car-oleo){fill:#84add8}
+/* transparente: a carcaça e o vidro. Só o contorno do sólido é pintado, e as linhas dele continuam */
+.iso[data-planta] .pt[data-casca] :is(.iso-fill,.iso-shade,.iso-top,.tb-body,.tb-shade,.tb-shine){fill:var(--vidro);fill-opacity:.07;stroke:none}
+.iso[data-planta] .pt[data-casca] .iso-solid[data-seamless]>:is(.iso-shade,.iso-top){stroke:none}
+.iso[data-planta] .pt[data-casca] :is(.iso-edge,.tb-edge){stroke:#b7d7ff}
+.iso[data-planta] .pt[data-casca] .iso-halo{fill-opacity:0}
+.iso[data-planta] :is(.plate,.apr-palco) .car-vidro{fill-opacity:.16}
+.iso[data-planta] :is(.plate,.apr-palco) .car-farol{fill-opacity:.55}
+.iso[data-planta] .fig-host[data-passo] .pt:not([data-atual]):not([data-junto]){opacity:.42}
+/* âmbar: a peça escolhida, a do passo e, sem nenhuma delas, a que está girando */
+.iso[data-planta] :is(.pt[data-sel],.pt[data-atual]){--anatomy-top:#4a3a26;--anatomy-lit-top:#5a4529;--anatomy-lit-shade:#33291f;--anatomy-shade-1:#231e1b;--anatomy-shade-2:#2b241d;--anatomy-shade-3:#3a2f22}
+.iso[data-planta] .pt[data-sel] :is(.iso-edge,.iso-crease,.tb-edge,.iso-line[data-tone="hi"]){stroke:var(--ativo)!important;stroke-width:1.2px}
+.iso[data-planta] .pt[data-casca]:is([data-sel],[data-atual]) :is(.iso-fill,.iso-shade,.iso-top){fill:var(--ativo)}
+.iso[data-planta] .fig-host[data-anima]:not([data-foco]):not([data-view="camadas"]) .pt[data-vivo] :is(.iso-edge,.tb-edge){stroke:var(--ativo)}
+/* camadas: a cor da camada continua mandando nas linhas e no preenchimento */
+.iso[data-planta] .fig-host[data-view="camadas"] .pt[data-casca] :is(.iso-fill,.iso-shade,.iso-top){fill:var(--lc)}
+.iso[data-planta] .plate[data-sec="desenho"]{box-shadow:0 0 0 1px #84add8}
+/* o selo: a legenda da folha, no canto de baixo */
+.selo{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%;margin:14px 0 6px auto;border:1px solid #84add8;font:12px/1.3 var(--anatomy-mono);color:var(--anatomy-strong)}
+.selo[hidden]{display:none}
+.selo>span{padding:6px 12px}
+.selo>span+span{border-left:1px solid #84add8}
+.selo i{font-style:normal;color:var(--anatomy-muted);margin-right:8px}
+.selo-nome{font-weight:600}
+.iso[data-planta] .plate[data-sec="desenho"] #c-title{display:none}
+.plate[data-desmontar]>.selo{grid-area:selo;margin:0 0 0 auto}
+/* na apresentação, o azul vai até a borda da tela */
+.iso[data-planta] .apr-palco{isolation:isolate;background:none}
+.iso[data-planta] .apr-palco::before{content:"";position:absolute;inset:0 -50vw 0 0;z-index:-1;background:var(--planta-fundo)}
+.iso[data-planta] .apr-rot circle{fill:var(--anatomy-strong)}
+.apr-palco>.selo{position:absolute;right:0;bottom:16px;margin:0;font-family:var(--a-mono)}
+.planta-sw{display:inline-block;width:18px;height:10px;flex:none;border:1px solid #84add8;background:#0e1c30}
+.planta-sw[data-t="vidro"]{background:#2d5a8c}
+.planta-sw[data-t="ativo"]{background:#33291f;border-color:#f4ab3c}
+@media (max-width:760px){.selo{width:100%}.selo-nome{flex:1 1 100%}.selo>.selo-nome+span{border-left:0}.selo>span:not(.selo-nome){flex:1;border-top:1px solid #84add8}}
+@media (max-width:860px){
+  .iso[data-planta] .apr-palco{box-shadow:none;align-items:flex-start}
+  .iso[data-planta] .apr-palco::before{inset:0 -50vw}
+  .iso[data-planta] .apr-palco>.apr-svg{height:calc(100% - 62px)}
+  .apr-palco>.selo{left:0;bottom:8px;width:auto;font-size:11px}
+  .apr-palco>.selo>span{padding:4px 8px}
+}

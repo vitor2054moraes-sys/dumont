@@ -54,6 +54,9 @@ mesmas peças escolhidas dá o mesmo JSON.
 | `removal_order.steps` | carcaça primeiro; depois quem mais se afasta na vista explodida, em grupos de mesmo deslocamento | `inferred`, 0,3 |
 | `gaps` | o que os dados ainda não têm: fixação mecânica, parafusos, ferramentas, torque, criticidade, materiais | — |
 
+A vista Desmontar não muda este contrato: `src/pipeline/desmontagem.js` parte de `removal_order` e afina a ordem peça a peça,
+também marcada `inferred` com o método ([estrutura.md](estrutura.md), "Vista Desmontar").
+
 Os `gaps` são o que a Fase 3 (manuais e vistas explodidas reais) precisa preencher.
 
 ## Na página (Fase 4)

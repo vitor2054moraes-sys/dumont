@@ -7,7 +7,7 @@ const FIG = {
     this.svg = $("svg", host); this.scene = $(".scene", this.svg); this.ghosts = $(".fantasmas", this.svg);
     this.t = 0; this.target = 0; this.cut = false; this.clock = 0; this.last = performance.now(); this.lastLive = 0; this.lastBuild = 0;
     this.vb = null; this.vbT = null; this.orbiting = false; this.drag = null;
-    this.svg.addEventListener("click", (e) => { if (this.svg.dataset.dragged) return; const g = e.target.closest("[data-part]"); if (g) selectPart(g.dataset.part); });
+    this.svg.addEventListener("click", (e) => { if (this.svg.dataset.dragged) return; const g = e.target.closest("[data-part]"); if (g) (this.desm ? desmIrParaPeca : selectPart)(g.dataset.part); });
     this.svg.addEventListener("pointerover", (e) => { if (this.svg.classList.contains("dragging")) return; const g = e.target.closest("[data-part]"); if (g) hoverPart(g.dataset.part); });
     this.svg.addEventListener("pointerleave", () => hoverPart(null));
     ligarPecasSoltas(this.svg); // na vista Explodido, arrastar uma peça leva a peça; arrastar o fundo gira
@@ -59,6 +59,8 @@ const FIG = {
       }
       const mat = corAgora(m, it.id);
       if (mat) el.dataset.mat = mat.k; else delete el.dataset.mat;
+      el.toggleAttribute("data-casca", !!parts[it.id]?.shell);
+      el.toggleAttribute("data-vivo", !!it.live);
       el.innerHTML = it.live ? it.live(this.clock) : typeof it.svg === "function" ? it.svg() : it.svg;
       it.el = el; it.i = i; it.shell = !!parts[it.id]?.shell; it.pz = chavePeca(it);
       it.gh = reuse ? this.items[i].gh : null; // o "fantasma": o lugar da peça solta, em traço claro
@@ -91,16 +93,20 @@ const FIG = {
     for (const it of this.items) if (it.ex) ex = Math.max(ex, Math.hypot(...it.ex) * this.g.U);
     this.radius1 = this.radius + ex;
   },
+  // o quanto um item já saiu do lugar: o `t` da figura inteira ou, na vista Desmontar, o do pedaço dele
+  tDe(it) { return this.desm ? desmProgresso(it.pz) : this.t; },
   visibleItem(it) {
+    if (this.desm) return desmVisivel(it);
     const open = this.cut || this.t > 0.002;
     if (it.closed && open) return false;
     if (it.open && !open) return false;
-    if (it.inside && !open) return false;
+    if (it.inside && !open) return plantaRaioX() && !it.open && !it.cutOnly && plantaCoberto(it);
     if (this.cut && (it.shell || it.cutHide)) return false;
     if (it.cutOnly && !this.cut) return false;
     return true;
   },
   frame(t) {
+    if (this.desm) { if (DESM.passo || !this.orbiting) return this.moldura(desmCaixa(), 0); t = 0; } // girando, o quadro segue a peça
     const pad = 0.08, ar = this.W / this.Hh, e = t * t * (3 - 2 * t);
     if (this.orbiting) {
       // enquanto gira: moldura fixa do tamanho da esfera que envolve a máquina (sem "zoom" pulando)
@@ -109,8 +115,12 @@ const FIG = {
       let h = 2 * r, w = h * ar;
       return [c[0] - w / 2, c[1] - h / 2, w, h];
     }
-    const bx = this.box0.map((v, i) => v + (this.box1[i] - v) * e);
-    let [x, y, w, h] = bx; x -= w * pad; y -= h * pad; w *= 1 + 2 * pad; h *= 1 + 2 * pad;
+    return this.moldura(this.box0.map((v, i) => v + (this.box1[i] - v) * e), pad);
+  },
+  // a caixa com folga, na proporção da figura e nunca menor que 42% da largura dela
+  moldura([x, y, w, h], pad) {
+    const ar = this.W / this.Hh;
+    x -= w * pad; y -= h * pad; w *= 1 + 2 * pad; h *= 1 + 2 * pad;
     if (w / h > ar) { const nh = w / ar; y -= (nh - h) / 2; h = nh; } else { const nw = h * ar; x -= (nw - w) / 2; w = nw; }
     const minW = this.W * 0.42; if (w < minW) { x -= (minW - w) / 2; y -= (minW / ar - h) / 2; w = minW; h = minW / ar; }
     return [x, y, w, h];
@@ -124,8 +134,8 @@ const FIG = {
     for (const it of this.items) {
       const show = measuring ? !it.cutOnly && (t > 0 ? !it.closed : !(it.open || it.inside)) : this.visibleItem(it);
       it.el.style.display = show ? "" : "none";
-      const ex = it.ex || [0, 0, 0];
-      const off = [ex[0] * t * U, ex[1] * t * U, ex[2] * t * U];
+      const ex = it.ex || [0, 0, 0], ti = measuring ? t : this.tDe(it);
+      const off = [ex[0] * ti * U, ex[1] * ti * U, ex[2] * ti * U];
       const d = sol && sol[it.pz];
       if (d) {
         const [hx, hy] = axisVector(P, off);
@@ -138,9 +148,15 @@ const FIG = {
       }
       const anc = typeof it.anchor === "function" ? it.anchor(this.clock) : it.anchor;
       // a peça solta fica por cima das montadas, e a que está sendo arrastada por cima de todas
-      const lift = this.drag && this.drag.key === it.pz && t > 0 ? 2e9 : d ? 1e9 : 0;
+      // e, na vista Desmontar, a peça do passo fica por cima das outras depois que saiu do lugar
+      const lift = this.drag && this.drag.key === it.pz && t > 0 ? 2e9 : d ? 1e9 : this.desm && ti > 0.6 && it.el.matches("[data-atual],[data-junto]") ? 5e8 : 0;
       const key = lift + (it.lay || 0) * 1e6 + depthOf([anc[0] * U + off[0], anc[1] * U + off[1], anc[2] * U + off[2]], P) + (it.sub || 0) * 1e-2;
       keyed.push([key, it]);
+    }
+    if (!measuring && plantaRaioX()) {
+      // raio X da Planta: a carcaça transparente é pintada depois do que está debaixo dela
+      const topo = Math.max(...keyed.filter(([, it]) => it.inside && it.el.style.display !== "none").map(([k]) => k));
+      for (const k of keyed) if (k[1].shell && k[0] < topo) k[0] = topo + 1 + k[0] * 1e-7;
     }
     keyed.sort((a, b) => a[0] - b[0]);
     const order = keyed.map((k) => k[1].i).join(",");
@@ -172,6 +188,7 @@ const FIG = {
     this.target = view === "explodido" ? 1 : 0;
     this.cut = view === "corte";
     this.host.dataset.view = view;
+    if (this.desm) this.t = 0; // na vista Desmontar quem anda é cada pedaço (DESM), não a figura inteira
     this.kick();
   },
   kick() { if (!this.raf && this.svg) { this.last = performance.now(); this.raf = requestAnimationFrame((n) => this.tick(n)); } },
@@ -195,6 +212,7 @@ const FIG = {
       if (Math.abs(this.target - this.t) < 0.0015) this.t = this.target;
       moving = true;
     }
+    if (this.desm && desmQuadro(dt)) moving = true;
     const live = S.spin && this.visible && this.items.some((it) => it.live);
     if (live) {
       this.clock += dt;
@@ -207,16 +225,23 @@ const FIG = {
     if (this.vbT && this.vb) {
       const k = 1 - Math.exp(-dt / 0.14);
       let far = false;
+      if (this.desm && REDUZ.matches) this.vb = this.vbT.slice();
       this.vb = this.vb.map((v, i) => { const d = this.vbT[i] - v; if (Math.abs(d) > 0.3) far = true; return Math.abs(d) > 0.3 ? v + d * k : this.vbT[i]; });
       this.setVB();
       if (far) moving = true;
     }
-    if (moving || live) this.raf = requestAnimationFrame((n) => this.tick(n));
+    // o apply() já pode ter pedido o próximo quadro (kick): pedir outro aqui abria mais um laço a cada enquadramento, e com a
+    // animação ligada eles nunca terminavam (sessão 19: o Fusca caía para 2 quadros por segundo)
+    if ((moving || live) && !this.raf) this.raf = requestAnimationFrame((n) => this.tick(n));
   },
   mark() {
     if (!this.items) return;
+    if (this.desm) desmMarcar(this.items);
+    this.host.toggleAttribute("data-anima", S.spin);
+    this.host.toggleAttribute("data-foco", this.desm ? DESM.passo > 0 : !!S.sel);
     for (const it of this.items) {
-      if (S.sel === it.id) it.el.setAttribute("data-sel", ""); else it.el.removeAttribute("data-sel");
+      if (!this.desm) { it.el.removeAttribute("data-atual"); it.el.removeAttribute("data-junto"); }
+      if (S.sel === it.id && !this.desm) it.el.setAttribute("data-sel", ""); else it.el.removeAttribute("data-sel");
       if (S.view === "camadas" && S.off.has(it.el.dataset.layer)) it.el.setAttribute("data-off", ""); else it.el.removeAttribute("data-off");
     }
   },

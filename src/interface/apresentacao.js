@@ -41,8 +41,8 @@ function aprPalco(host, m) {
   const centro = [(a[0] + b[0]) / 2 * U, (a[1] + b[1]) / 2 * U, (a[2] + b[2]) / 2 * U];
   const q = iso(centro, { origin: [0, 0], scale: 1, azimuth: g.az, elevation: g.el });
   const P = { origin: [W / 2 - q[0] * s0, Hh / 2 - q[1] * s0], scale: s0, azimuth: g.az, elevation: g.el };
-  host.innerHTML = `<svg class="iso-svg apr-svg" viewBox="0 0 ${W} ${Hh}" aria-hidden="true" focusable="false"><g class="scene"></g></svg><svg class="apr-rot" aria-hidden="true" focusable="false"></svg>`;
-  const svg = host.firstElementChild, cena = svg.firstElementChild, rot = svg.nextElementSibling;
+  host.innerHTML = `<svg class="iso-svg apr-svg" viewBox="0 0 ${W} ${Hh}" aria-hidden="true" focusable="false"><g class="scene"></g></svg><svg class="apr-rot" aria-hidden="true" focusable="false"></svg><div class="selo" hidden></div>`;
+  const svg = host.firstElementChild, cena = svg.firstElementChild, rot = svg.nextElementSibling, selo = rot.nextElementSibling;
   const pecas = Object.fromEntries(m.parts.map((p) => [p.id, p]));
   const itens = [];
   g.build(mkH(P, U), modelOf(m, {}).sel, (id, anchor, s, o = {}) => itens.push({ id, anchor, svg: s, ...o }));
@@ -53,6 +53,7 @@ function aprPalco(host, m) {
     el.dataset.layer = p?.camada || "mec";
     const cor = p && corDe(m, p, p.opts[0]);
     if (cor) el.dataset.mat = cor.k;
+    el.toggleAttribute("data-casca", !!p?.shell);
     el.innerHTML = it.live ? it.live(0) : typeof it.svg === "function" ? it.svg() : it.svg;
     Object.assign(it, { el, i, shell: !!p?.shell, centro: null });
   });
@@ -155,6 +156,9 @@ function aprPalco(host, m) {
       aplicar(t, vista === "corte", false);
       svg.setAttribute("viewBox", moldura(t).map((v) => v.toFixed(1)).join(" "));
       host.dataset.view = vista;
+      // a legenda da folha, só na Planta (interface/planta.js)
+      const nome = S.planta ? PLANTA_VISTA[vista === "montado" && t > 0.5 ? "explodido" : vista] : "";
+      if (selo.dataset.vista !== nome) { selo.dataset.vista = nome; selo.hidden = !nome; selo.innerHTML = nome ? seloHtml(m, nome) : ""; }
       rotular(t, vista);
       return true;
     },
@@ -329,6 +333,7 @@ $("#apr").addEventListener("click", (e) => {
   if (!b) return;
   if (b.dataset.aprAbrir != null) fecharApresentacao();
   else if (b.dataset.aprMaq) fecharApresentacao(false, b.dataset.aprMaq);
+  else if (b.dataset.plantaAlterna != null) plantaAlternar();
   else if (b.dataset.aprOpcao != null && APR.trocar) APR.trocar(+b.dataset.aprOpcao);
   else if (b.id === "apr-ver") $("#apr-passo-explodido").scrollIntoView({ behavior: APR_REDUZ.matches ? "auto" : "smooth", block: "start" });
 });

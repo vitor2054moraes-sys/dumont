@@ -36,6 +36,7 @@ function cameraOf({ scale, azimuth = AZIMUTH, elevation = ELEVATION }) {
 }
 function iso([x, y, z], projection) {
     const { origin } = projection;
+    if (projection.ver) projection.ver(x, y, z); // quem quer a caixa em 3D de um desenho (pipeline/desmontagem.js)
     const { sinA, cosA, sinE, cosE, k } = cameraOf(projection);
     return [origin[0] + (x * sinA - y * cosA) * k, origin[1] + ((x * cosA + y * sinA) * sinE - z * cosE) * k];
 }
@@ -378,7 +379,7 @@ function radialTicks(cx, cy, radius, count, every, z, lengths, projection, from 
     }
     return { minor: minor.join(""), major: major.join("") };
 }
-const haloOf = (plan, z, height, projection) => slabOf(plan, z, height, projection).fill;
+const haloOf = (plan, z, height, projection) => slabOf(plan, z, height, { ...projection, ver: null }).fill; // a sombra não é peça
 function axisVector(projection, [dx, dy, dz]) {
     const origin = iso([0, 0, 0], projection);
     const moved = iso([dx, dy, dz], projection);
