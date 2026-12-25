@@ -8,6 +8,9 @@ function renderSecs() {
   $("#secs").innerHTML = SECOES.map(([id, n]) => `<button class="sec" role="tab" data-sec="${id}" ${id === S.sec ? 'aria-selected="true"' : ""}>${n}</button>`).join("");
   $("#proj-chip").innerHTML = `<span>${esc(m.grupo)}</span><b>${esc(m.nome)}</b>`;
   $("#proj-chip").toggleAttribute("hidden", S.sec === "projetos");
+  // com nove seções, a fila rola em tela estreita: a aberta fica à vista
+  const fila = $("#secs"), aberta = $("[aria-selected]", fila);
+  if (aberta && fila.scrollWidth > fila.clientWidth) fila.scrollLeft = aberta.offsetLeft - fila.offsetLeft - (fila.clientWidth - aberta.offsetWidth) / 2;
 }
 
 function renderBar() {
@@ -64,6 +67,7 @@ function renderBar() {
 }
 
 function renderDepth() {
+  $("#depth").hidden = S.sec === "treino"; // no treino, as teclas 1 a 4 respondem
   $("#depth").innerHTML = `<span class="lbl">Profundidade</span>` + NIVEIS.map((n, i) => `<button class="dp" data-d="${i + 1}" ${i + 1 === S.depth ? 'aria-current="true"' : ""} title="${n}"><b>${i + 1}</b><span>${n}</span></button>`).join("");
 }
 
@@ -73,7 +77,7 @@ function renderCorners() {
   const sec = S.sec;
   const hint = sec === "desenho"
     ? { montado: "Arraste para girar · clique numa peça", explodido: "Arraste uma peça para soltá-la · o fundo gira", desmontar: "Clique numa peça", corte: "Carenagens removidas · arraste para girar", camadas: "Ligue e desligue as camadas" }[S.view]
-    : { projetos: "Escolha um projeto", ligacoes: "Fios e sinais entre as peças", pecas: "Troque peças no painel", dinamica: "Mexa nos controles", pcb: S.pcb.modo === "3d" ? "Arraste para girar a placa" : "Clique numa trilha ou peça", codigo: "Firmware e configuração", consertar: "Foto, sintoma e causas prováveis" }[sec];
+    : { projetos: "Escolha um projeto", ligacoes: "Fios e sinais entre as peças", pecas: "Troque peças no painel", dinamica: "Mexa nos controles", pcb: S.pcb.modo === "3d" ? "Arraste para girar a placa" : "Clique numa trilha ou peça", codigo: "Firmware e configuração", consertar: "Foto, sintoma e causas prováveis", treino: "Perguntas sobre esta máquina" }[sec];
   let read = "";
   const pid = hoverId || (S.view === "desmontar" && sec === "desenho" ? desmPecaAtual() : S.sel);
   if (pid && FIG.items && sec === "desenho") {
@@ -118,6 +122,7 @@ function renderStage(newMachine) {
     if (S.sec === "pcb") stage.appendChild(pcbView(m));
     if (S.sec === "codigo") stage.appendChild(codeView(m));
     if (S.sec === "consertar") stage.appendChild(consertoView(m));
+    if (S.sec === "treino") { stage.appendChild(treinoView()); treinoDesenhos(stage); }
   }
   renderDesmontar(); renderSelo();
   $("#legend").innerHTML = legendFor();

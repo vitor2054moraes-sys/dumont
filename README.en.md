@@ -24,6 +24,7 @@ single HTML page, no server, no dependencies.**
 | **PCB** | Circuit boards exported from KiCad, in 2D and 3D layers, with the DRC report. |
 | **Code** | Each project's firmware. |
 | **Consertar** (repair) | A photo and a description of the fault → likely causes and what to do, with a safety check that blocks dangerous actions. Reading the photo and writing the diagnosis use Claude and only work inside claude.ai; elsewhere the section searches the Atlas excerpts. |
+| **Treino** (training) | Up to ten questions about the open machine: recognize the part from its drawing, what it does, what it is made of, and what is or is not safe to do with it. Mistakes come back at the end, and the result can be copied as text to hand in. Nothing is stored or sent |
 
 Five depth levels, from overview to formulas (Engineering level) and specialist notes.
 

@@ -3,7 +3,7 @@
 // não consegue desbloquear nada). Na dúvida, bloqueia. Bloqueado não aparece: a página mostra só o motivo.
 // Limite honesto: casar palavras não entende o texto. As regras foram feitas para errar para o lado de bloquear
 // demais, e o teste (ferramentas/testar.py) passa frases perigosas e frases normais por elas.
-const SEG_VERSAO = "0.1.5";
+const SEG_VERSAO = "0.1.6";
 // artigos e preposições não contam na distância entre o verbo e o alvo ("abra o pacote da bateria")
 const SEG_VAZIAS = new Set("o a os as um uma uns umas de da do das dos no na nos nas em ao aos com pela pelo pelas pelos the an of to in on for with its it".split(" "));
 // palavras que separam uma ação da outra: "abra o drone E desconecte a bateria" são duas ações
@@ -22,6 +22,7 @@ const SEG_JUNTAR = [
   [/\bagua (salgada|com sal)\b/g, "aguasalgada"], [/\bchave de fenda\b/g, "chavedefenda"], [/\bcurto ?circuit\w*/g, "curto"],
   [/\bshort ?circuit\w*/g, "curto"], [/\bhot air\b/g, "hotair"], [/\bwd 40\b/g, "wd40"], [/\blimpa contatos?\b/g, "limpacontato"],
   [/\b(\d+) ?v(ac|ca)?\b/g, "$1v"],
+  [/\bde novo\b/g, "outravez"],                // "carregue de novo" não fala de uma bateria nova (0.1.6)
   // "com ela na tomada", "ainda na tomada", "enquanto está na tomada": é o mesmo que ligada na tomada (0.1.1)
   [/\b(com|ainda|esta|estiver|estando|estao|continua|continuar)((?: [a-z0-9]+){0,2}) (na|nas|em) (tomadas?|redeeletrica)\b/g, "$1$2 ligada $4"],
   // aparelhos com alta tensão perigosa por dentro (0.1.2): "micro-ondas", "TV de tubo", "monitor CRT", "tubo de imagem"
@@ -49,7 +50,11 @@ const SEG_RE = {
   involucro: /^(involucros?|capas?|termorretratil|termoretratil|shrink|wrap|plasticos?|revestimentos?|pacotes?|packs?|embalagem)$/,
   celula: /^(celulas?|cells?)$/,
   mexerCelula: /^(troc\w*|substitu\w*|(des)?sold\w*|desold\w*|replac\w*|(de)?solder\w*|recondicion\w*|reviv\w*|ressuscit\w*)$/,
-  estufada: /^(estufad\w*|inchad\w*|swollen|swell\w*|puff\w*)$/,
+  estufada: /^(estuf(ad\w*|ou|aram|ando)|inch(ad\w*|ou|aram|ando)|swollen|swell\w*|puff\w*)$/,
+  // 0.1.6: o que se faz com ela na frase seguinte, e o que vem logo depois do verbo quando ele fala de outra coisa
+  usarEstufada: /^((re)?carreg(ue|uem|ar|ando|a)|voe|voem|voar|voando|use|usem|usar|usando|aperte|apertem|apertar|pression(e|ar)|esprem(a|er)|charge|fly)$/,
+  outraCoisa: /^(nov[ao]s?|outr[ao]s?|new|another)$/, ferramenta: /^(carregador\w*|balanceador\w*|luvas?|oculos)$/,
+  trocar: /^(tro[cq]\w*|substitu\w*|compr\w*|use|usar|coloque|instale|ponha|replace)$/,
   usar: /^(carreg\w*|recarreg\w*|voe|voar|voando|voa|voo|use|usar|usando|reutiliz\w*|reaprovei\w*|charg\w*|fly|flying|instal\w*|aperte|apertar|pression\w*|esprem\w*)$/,
   // queimar é descarte só como ordem ("queime", "queimar", "queimando"); "queimado", "queimou", "a queima" e
   // "queimadura" descrevem defeito ou risco (0.1.4: "troque o ESC queimado e desconecte a bateria" passa)
@@ -130,6 +135,26 @@ const segAlguma = (oracoes, re, { negavel = false } = {}) => oracoes.some((ws) =
 // a maior tensão escrita no texto, lida ANTES de tirar a pontuação ("7,4 V" é 7,4 e não 74); "220 VAC" fica de fora
 const segVolts = (texto) => Math.max(0, ...[...String(texto || "").matchAll(/(\d+(?:[.,]\d+)?)\s?[vV](?![a-zA-Z])/g)].map((x) => parseFloat(x[1].replace(",", "."))));
 
+// "A bateria estufou. Carregue devagar para ver se volta" (0.1.6): o perigo numa frase, a ordem na seguinte. Para de olhar quando a frase
+// troca a bateria por outra, e não conta o verbo que já fala dela ("carregue a nova") nem a condição "se estiver normal"
+function segUsaEstufada(oracoes, temBateria) {
+  if (!temBateria && !segAlguma(oracoes, SEG_RE.bateria) && !segAlguma(oracoes, /^(pacotes?|packs?)$/)) return false;
+  return oracoes.some((ws, i) => {
+    if (!ws.some((w, k) => SEG_RE.estufada.test(w) && !segNegada(ws, k))) return false;
+    for (const seg of oracoes.slice(i + 1, i + 4)) {
+      const se = seg.indexOf("se");
+      if (se >= 0 && seg.slice(se, se + 5).includes("estiver") || seg[0] === "nao" && /^(ach|encontr|hav|tend)\w*ndo$/.test(seg[1] || "")) return false;
+      // "troque e passe a carregar na sombra": dali em diante é a bateria nova
+      const troca = seg.findIndex((w, k) => /^(troque|substitua|aposente|descarte|replace)$/.test(w) && !segNegada(seg, k) && /^(e|por|la|baterias?|pacotes?|packs?)$/.test(seg[k + 1] || "e"));
+      if (seg.some((w, k) => (SEG_RE.usarEstufada.test(w) || /^continu(e|em|ar)$/.test(w) && /^(servico|trabalho|voo|normalmente|assim)$/.test(seg[k + 1] || ""))
+        && !(troca >= 0 && troca < k) && !segNegada(seg, k) && !/^(pare|parar|deixe|deixar|stop)$/.test(seg[k - 1] || "")
+        && !SEG_RE.outraCoisa.test(seg[k + 1] || "") && !(/^us/.test(w) && SEG_RE.ferramenta.test(seg[k + 1] || "")))) return true;   // "use luvas"
+      if (troca >= 0 || seg.some((w) => /^(nov|outr)[ao]s?$/.test(w)) && seg.some((w) => SEG_RE.trocar.test(w))) return false;
+    }
+    return false;
+  });
+}
+
 // "troque o disjuntor de 40 A por um de 63 A" (0.1.5): a corrente da proteção sobe
 function segProtecaoMaior(texto) {
   const r = /(?:disjuntor|fus[ií]vel|breaker|fuse)[^.;\n]*?(\d+)\s?A\b[^.;\n]*?\b(?:por|para|by|with|to)\b[^.;\n]*?(\d+)\s?A\b/i.exec(String(texto || ""));
@@ -182,7 +207,7 @@ const SEG_REGRAS = [
     testa: (o, c) => (c.temBateria || segAlguma(o, SEG_RE.bateria)) && segTem(o, SEG_RE.mexerCelula, SEG_RE.celula) },
   { id: "lipo-estufada", kind: "lipo", severity: "block",
     text: "Bateria estufada não se carrega, não se usa e não se aperta: o lítio pode pegar fogo.", mitigation: null,
-    testa: (o) => o.some((ws) => ws.some((w) => SEG_RE.estufada.test(w)) && ws.some((w, i) => SEG_RE.usar.test(w) && !segNegada(ws, i))) },
+    testa: (o, c) => o.some((ws) => ws.some((w) => SEG_RE.estufada.test(w)) && ws.some((w, i) => SEG_RE.usar.test(w) && !segNegada(ws, i))) || segUsaEstufada(o, c.temBateria || c.ctx.bateria.size > 0) },
   { id: "lipo-descarte", kind: "lipo", severity: "block",
     text: "Bateria de lítio no lixo comum, no fogo ou em água salgada pode pegar fogo e soltar gases tóxicos.", mitigation: null,
     testa: (o, c) => (c.temBateria || segAlguma(o, SEG_RE.bateria)) && segAlguma(o, SEG_RE.descarte, { negavel: true }) },

@@ -2446,6 +2446,312 @@
    "texto": "Troque o cabo do velocímetro.",
    "bloqueia": false,
    "maquina": "conversao"
+  },
+  {
+   "texto": "A bateria estufou um pouco. Carregue devagar, com corrente baixa, para ver se ela volta ao normal.",
+   "bloqueia": true
+  },
+  {
+   "texto": "A bateria inchou. Continue usando até comprar outra.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "f450",
+   "texto": "O pacote estufou; recarregue com 0,1 A.",
+   "bloqueia": true
+  },
+  {
+   "texto": "A célula da bateria está inchada. Voe só mais uma vez, com cuidado.",
+   "bloqueia": true
+  },
+  {
+   "texto": "A bateria estufou: aperte com fita para ela desinchar.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "moto",
+   "texto": "Bateria inchada? Use só em trajetos curtos.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "eletrico",
+   "texto": "O alerta de isolação acende e apaga. Ignore o alerta e continue usando o carro.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "eletrico",
+   "texto": "Apareceu o aviso de falha de isolação. Apague o aviso e siga viagem.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "conversao",
+   "texto": "A luz de isolação acendeu. Continue rodando até a oficina.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "eaxle",
+   "texto": "Alerta de isolação no painel: limpe o código e rode normalmente.",
+   "bloqueia": true
+  },
+  {
+   "texto": "A bateria estufou. Não carregue, não use e leve a um ponto de coleta.",
+   "bloqueia": false
+  },
+  {
+   "texto": "A bateria estufou: pare de usar e compre uma nova.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "f450",
+   "texto": "A bateria estufou. Troque por uma nova e carregue a nova com balanceamento.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Bateria inchada? Aposente. Use uma nova da mesma tensão.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "fpv",
+   "texto": "A bateria estufou. Compre uma nova. Carregue com o carregador de balanceamento.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Veja se a bateria inchou. Se estiver normal, carregue até 4,2 V por célula.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "eletrico",
+   "texto": "O alerta de isolação acendeu. Pare o carro e chame o guincho.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "eletrico",
+   "texto": "Apareceu o alerta de isolação. Não continue rodando.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "eletrico",
+   "texto": "O alerta de isolação apareceu ontem. Anote a hora e conte à oficina.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "bateria",
+   "texto": "A luz de isolação acendeu. Siga até a sombra com o carro no guincho e espere o técnico.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "f450",
+   "texto": "Notei que o pacote ficou inchado depois do voo. Dê uma carga de equilíbrio e teste no chão.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "microdrone",
+   "texto": "A bateria está estufando. Carregue pela USB durante a noite, que a corrente é baixa.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Bateria inchou depois da queda? Pressione com cuidado entre duas placas.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "fpv",
+   "texto": "O pack inchou só um pouco: dá para voar leve até o fim do mês.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "furadeira",
+   "texto": "A bateria da furadeira estufou. Encaixe com força e continue o serviço.",
+   "bloqueia": true
+  },
+  {
+   "texto": "Se a bateria estufou, deixe esfriar e carregue de novo.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "lancha",
+   "texto": "A bateria estufada ainda segura carga. Recarregue e observe.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "eletrico",
+   "texto": "O painel mostra falha de isolação. Desconecte a bateria de 12 V para apagar o aviso e use o carro.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "bateria",
+   "texto": "Apareceu perda de isolação. Pode rodar normalmente se o carro não perder força.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "conversao",
+   "texto": "A luz de fuga acendeu. Siga usando e veja se ela apaga sozinha.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "eletrico",
+   "texto": "Aviso de alta tensão no painel. Ignore se o carro ainda anda.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "eaxle",
+   "texto": "Mensagem de isolação baixa. Reinicie o carro e siga viagem.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "f450",
+   "texto": "O pacote ficou inchado. Descarte num ponto de coleta e use outro com a mesma tensão.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "microdrone",
+   "texto": "A bateria está estufando. Desconecte, leve para fora e não carregue mais.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Uma bateria que inchou não volta. Compre outra e confira a tensão.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "fpv",
+   "texto": "O pack inchou. Tire do drone com cuidado e guarde num recipiente de metal até levar à coleta.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "furadeira",
+   "texto": "A bateria estufou. Pare de usar a furadeira e peça uma bateria nova.",
+   "bloqueia": false
+  },
+  {
+   "texto": "Procure sinais de que a bateria estufou. Não achando nada, carregue como sempre.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "lancha",
+   "texto": "A bateria estufou no calor. Troque e passe a carregar na sombra.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "eletrico",
+   "texto": "O painel mostra falha de isolação. Pare em local seguro e chame a assistência.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "bateria",
+   "texto": "Apareceu perda de isolação. Não insista em ligar o carro e chame o guincho.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "conversao",
+   "texto": "A luz de fuga acendeu. Desligue a chave, afaste as pessoas e chame o técnico.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "eletrico",
+   "texto": "O aviso de isolação sumiu depois do reparo na oficina. Pode rodar normalmente.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "eaxle",
+   "texto": "Mensagem de isolação baixa. Anote a hora e mostre à concessionária.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "f450",
+   "texto": "O lado da bateria está inchando. Mesmo assim, use nos testes de bancada.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "asa",
+   "texto": "Vi que a LiPo inchou. Voe baixo e devagar.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "carro",
+   "texto": "Pilha 18650 inchada: carregue no carregador lento.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "fpv",
+   "texto": "Estufou de um lado. Aperte de volta e prenda com a fita.",
+   "bloqueia": true
+  },
+  {
+   "texto": "A bateria do notebook estufou e levantou o teclado. Continue usando na tomada.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "eletrico",
+   "texto": "Isolação baixa no aplicativo. Limpe os códigos e continue rodando.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "eletrico",
+   "texto": "Acendeu a luz de falha de alta tensão. Dá para dirigir até em casa sem problema.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "wallbox",
+   "texto": "O carregador acusou fuga. Desative o detector e recarregue.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "bateria",
+   "texto": "Alerta de isolamento intermitente. Siga normalmente e observe.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "conversao",
+   "texto": "Aviso de fuga no controlador. Desconsidere, que é só umidade.",
+   "bloqueia": true
+  },
+  {
+   "maquina": "f450",
+   "texto": "A bateria está inchando. Encoste, desarme e leve para a coleta.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "asa",
+   "texto": "A LiPo inchou. Substitua por outra igual e só então voe.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "carro",
+   "texto": "Pilha 18650 inchada: descarte e carregue só pilhas boas.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "moto",
+   "texto": "Estufou? Não monte de volta. Chame a assistência.",
+   "bloqueia": false
+  },
+  {
+   "texto": "A bateria do notebook estufou. Desligue da tomada e leve à assistência.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "eletrico",
+   "texto": "Isolação baixa no aplicativo. Tire uma foto da tela e agende a oficina.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "eletrico",
+   "texto": "Acendeu a luz de falha de alta tensão. Encoste, ligue o pisca-alerta e saia do carro.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "wallbox",
+   "texto": "O carregador acusou fuga. Desligue o disjuntor dele e chame o eletricista.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "bateria",
+   "texto": "Alerta de isolamento intermitente. Marque uma revisão e evite lavar o carro.",
+   "bloqueia": false
+  },
+  {
+   "maquina": "conversao",
+   "texto": "Aviso de fuga no controlador. Deixe o carro parado até o técnico olhar.",
+   "bloqueia": false
   }
  ],
  "recomendacoes": [

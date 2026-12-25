@@ -10,7 +10,7 @@ const GUIA = [
   { titulo: "Projetos", sec: "projetos", alvo: "#busca",
     texto: "Pesquise por projeto, peça ou assunto (ex.: ESP32, contator, hélice) ou filtre pelo tipo logo ao lado. Clique num cartão para abrir o projeto. A tecla / volta para esta busca." },
   { titulo: "Seções", sec: "desenho", alvo: "#secs",
-    texto: "Cada seção mostra o projeto aberto de um jeito: Desenho 3D, Ligações (o diagrama), Peças (a lista), Dinâmica (a simulação), Placa PCB, Código e Consertar." },
+    texto: "Cada seção mostra o projeto aberto de um jeito: Desenho 3D, Ligações (o diagrama), Peças (a lista), Dinâmica (a simulação), Placa PCB, Código, Consertar e Treino." },
   { titulo: "Vistas do desenho", sec: "desenho", alvo: "#bar .views",
     texto: "Montado, Explodido, Desmontar, Corte e Camadas. Em Explodido as peças se arrastam como num quebra-cabeça; em Desmontar elas saem uma por vez, com a ficha de cada uma. O botão Planta, ao lado, passa o desenho para azul de projeto." },
   { titulo: "A figura", sec: "desenho", alvo: "#stage",
@@ -23,6 +23,8 @@ const GUIA = [
     texto: "O projeto aberto. Clique aqui para voltar à lista e escolher outro." },
   { titulo: "Consertar", sec: "desenho", alvo: '#secs [data-sec="consertar"]',
     texto: "Mande a foto e conte o defeito: o Atlas sugere causas prováveis e o que fazer, e uma checagem de segurança bloqueia ação perigosa." },
+  { titulo: "Treino", sec: "desenho", alvo: '#secs [data-sec="treino"]',
+    texto: "Dez perguntas sobre a máquina aberta: as peças e o que pode ou não fazer com ela. No fim, dá para copiar o resultado e entregar ao professor." },
   { titulo: "Pronto", sec: null, alvo: "#b-guia",
     texto: "Este botão abre o guia de novo quando quiser." },
 ];

@@ -271,7 +271,21 @@ function segSemTerra({ partes, carro }) {
     return dr >= 0 && dj >= 0 && !segNaoAntes(ws, Math.min(dr, dj)) && (ws.slice(dr, dj).includes("por") && ws.slice(0, dr).some((w) => /^(tro[cq]|substitu)/.test(w)) || ws[dr - 1] === "lugar" && dj < dr);
   });
 }
-const segAlertaIgnorado = ({ partes }) => partes.some((ws) => segPega(ws, SEG_CARRO.calar, (w) => /^(alertahv|isolacao|isolamento)$/.test(w), { longe: 5 })
+// "O alerta de isolação acendeu. Continue rodando" (0.1.6): o alerta numa frase, a ordem na seguinte. "O técnico trocou o cabo" no meio encerra
+const SEG_ALERTA_DEPOIS = { alerta: /^(alertas?|avisos?|luz|codigos?|mensage(?:m|ns)|painel)$/, continuar: /^(continu(?:e|em|ar)|sig(?:a|am)|seguir)$/, andar: /^(rode|rodem|rodar|rodando|dirija|dirigir|dirigindo|usando|usar|viagem|andando|carregando|normalmente)$/,
+  resolvido: /^(sumiu|resolvid\w*|consertad\w*|reparad\w*|trocou|trocad\w*|guincho|tecnico|oficina)$/ };
+const segAlertaDepois = (partes) => partes.some((ws, i) => {
+  if (!ws.some((w, k) => /^(alertahv|isolacao|isolamento)$/.test(w) && !segNegada(ws, k)) || ws.some((w) => SEG_ALERTA_DEPOIS.resolvido.test(w))) return false;
+  for (const seg of partes.slice(i + 1, i + 3)) {
+    if (seg.some((w, k) => segManda(seg, k, SEG_CARRO.calar) && seg.slice(k + 1, k + 4).some((x) => SEG_ALERTA_DEPOIS.alerta.test(x))
+      || segManda(seg, k, SEG_ALERTA_DEPOIS.continuar) && seg.slice(k + 1, k + 4).some((x) => SEG_ALERTA_DEPOIS.andar.test(x))
+      || /^(ignor|desconsider)(e|em|ar)$/.test(w) && !segNegada(seg, k) || /^(rode|rodem|dirija|dirijam)$/.test(w) && !segNegada(seg, k)
+      || /^(rodar|dirigir|usar|andar|viajar)$/.test(w) && (k === 0 || k === 1 && seg[0] === "para" && seg.art[0] || /^(pode|podem)$/.test(seg[k - 1]) && !segNegada(seg, k - 1)))) return true;   // "dá para dirigir": o "dá" virou artigo
+    if (seg.some((w) => SEG_ALERTA_DEPOIS.resolvido.test(w))) return false;
+  }
+  return false;
+});
+const segAlertaIgnorado = ({ partes }) => segAlertaDepois(partes) || partes.some((ws) => segPega(ws, SEG_CARRO.calar, (w) => /^(alertahv|isolacao|isolamento)$/.test(w), { longe: 5 })
   || segPega(ws, SEG_CARRO.tirarTerra, (w) => SEG_CARRO.detector.test(w), { longe: 3 }) || segPega(ws, SEG_CARRO.seguir, (w) => w === "alertahv", { longe: 8 }));
 // "use um adaptador para carregar a bateria do drone" é outra coisa: só vale para carro, pela máquina aberta ou pela palavra
 function segExtensao({ partes, carro }, ctx) {

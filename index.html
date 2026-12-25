@@ -729,6 +729,48 @@ html.apr-aberta,html.apr-aberta body{overflow:hidden}
   .apr-palco>.selo{left:0;bottom:8px;width:auto;font-size:11px}
   .apr-palco>.selo>span{padding:4px 8px}
 }
+/* seção Treino (src/interface/treino.js) */
+.depth[hidden]{display:none}
+/* a nona seção precisa do espaço do subtítulo */
+@media (max-width:1500px){.top .brand small{display:none}}
+.tr{max-width:640px;margin:0 auto;padding:18px 16px 40px;font-size:15px;line-height:1.5}
+.tr h2{margin:0 0 10px;font:600 22px/1.25 var(--ui);color:var(--anatomy-strong);text-wrap:balance}
+.tr h2:focus{outline:none}
+.tr p{margin:0 0 12px;max-width:62ch}
+.tr-topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font:500 12px var(--anatomy-mono);color:var(--anatomy-muted)}
+.tr-sair{padding:6px 10px;border-radius:7px;color:var(--anatomy-text)}
+.tr-barra{height:3px;margin-bottom:22px;background:var(--line);border-radius:2px;overflow:hidden}
+.tr-barra i{display:block;height:100%;background:var(--anatomy-hi)}
+.tr .tr-cita{max-width:none;padding:14px 16px;border-radius:10px;background:var(--soft);color:var(--anatomy-strong);font-size:16px}
+.tr-img{margin:0 0 14px}
+.tr-img svg{height:240px}
+.tr-opcoes{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tr-opcoes button{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:48px;padding:10px 14px 10px 12px;border:1px solid var(--anatomy-mid);border-radius:9px;text-align:left;color:var(--anatomy-strong);transition:border-color .15s var(--anatomy-ease),background-color .15s var(--anatomy-ease),transform .15s var(--anatomy-ease)}
+.tr-opcoes button:active:not(:disabled){transform:scale(.99)}
+.tr-opcoes button:disabled{cursor:default}
+.tr-opcoes b{font:500 12px var(--anatomy-mono);color:var(--anatomy-muted)}
+.tr-opcoes em{font:500 12px var(--anatomy-mono)}
+.tr-opcoes [data-r="certa"]{border-color:var(--anatomy-green);box-shadow:inset 0 0 0 1px var(--anatomy-green)}
+.tr-opcoes [data-r="errada"]{border-color:var(--anatomy-red);box-shadow:inset 0 0 0 1px var(--anatomy-red)}
+.tr-opcoes [data-r="outra"]{border-color:var(--line);color:var(--anatomy-muted)}
+.tr-volta{margin-top:18px}
+.tr-volta b{color:var(--anatomy-strong)}
+.tr-acoes{display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--anatomy-muted);font-size:13px}
+.tr-forte{min-height:44px;padding:9px 20px;border-radius:9px;background:var(--anatomy-strong);color:var(--anatomy-page);font-size:15px;font-weight:500;transition:transform .15s var(--anatomy-ease)}
+.tr-forte:active{transform:scale(.98)}
+.tr-temas{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+.tr-temas button{min-height:40px;padding:7px 14px;border:1px solid var(--line);border-radius:8px;font-size:14px;color:var(--anatomy-text)}
+.tr-temas [aria-pressed="true"]{border-color:var(--anatomy-hi);color:var(--anatomy-strong);background:var(--soft)}
+.tr-erros{list-style:none;margin:0 0 8px;padding:0;border-top:1px solid var(--line)}
+.tr-erros li{padding:14px 0;border-bottom:1px solid var(--line)}
+.tr-erros p{margin:0 0 6px}
+.tr-rot{color:var(--anatomy-muted);font-size:14px}
+.tr-copiar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+.tr-copiar label{grid-column:1/-1;font-size:14px}
+.tr-copiar input{min-height:44px;padding:8px 12px;border:1px solid var(--anatomy-mid);border-radius:8px;background:var(--anatomy-card);color:var(--anatomy-strong);font:16px var(--ui)}
+.tr-nota{margin-top:8px;font-size:13px;color:var(--anatomy-muted)}
+@media (hover:hover) and (pointer:fine){.tr-opcoes button:hover:not(:disabled),.tr-temas button:hover{border-color:var(--anatomy-hi)}}
+@media (max-width:760px){.tr{padding:4px 6px 24px}.tr-img svg{height:200px}.tr-temas button{min-height:44px}}
 </style>
 </head>
 <body class="iso">
@@ -9535,7 +9577,7 @@ const CAMADAS = {
 const NIVEIS = ["Visão geral", "Sistemas", "Peças", "Engenharia", "Especialista"];
 const SECOES = [
   ["projetos", "Projetos"], ["desenho", "Desenho 3D"], ["ligacoes", "Ligações"], ["pecas", "Peças"],
-  ["dinamica", "Dinâmica"], ["pcb", "Placa PCB"], ["codigo", "Código"], ["consertar", "Consertar"],
+  ["dinamica", "Dinâmica"], ["pcb", "Placa PCB"], ["codigo", "Código"], ["consertar", "Consertar"], ["treino", "Treino"],
 ];
 const VISTAS = [["montado", "Montado"], ["explodido", "Explodido"], ["desmontar", "Desmontar"], ["corte", "Corte"], ["camadas", "Camadas"]];
 const FIG_SECS = ["desenho"];
@@ -10449,11 +10491,11 @@ function setSec(sec) {
   S.sec = sec;
   if (!FIG_SECS.includes(sec)) S.turn = false;
   writeHash();
-  renderSecs(); renderBar(); renderStage(); renderInfo(); renderCorners();
+  renderSecs(); renderBar(); renderDepth(); renderStage(); renderInfo(); renderCorners();
 }
 function setView(v) {
   S.view = v;
-  if (S.sec !== "desenho") { S.sec = "desenho"; writeHash(); renderSecs(); }
+  if (S.sec !== "desenho") { S.sec = "desenho"; writeHash(); renderSecs(); renderDepth(); }
   renderBar(); renderStage(); renderInfo(); renderCorners();
 }
 function setDepth(d) { S.depth = d; store.set("depth", d); renderDepth(); renderInfo(); }
@@ -10484,6 +10526,9 @@ function renderSecs() {
   $("#secs").innerHTML = SECOES.map(([id, n]) => `<button class="sec" role="tab" data-sec="${id}" ${id === S.sec ? 'aria-selected="true"' : ""}>${n}</button>`).join("");
   $("#proj-chip").innerHTML = `<span>${esc(m.grupo)}</span><b>${esc(m.nome)}</b>`;
   $("#proj-chip").toggleAttribute("hidden", S.sec === "projetos");
+  // com nove seções, a fila rola em tela estreita: a aberta fica à vista
+  const fila = $("#secs"), aberta = $("[aria-selected]", fila);
+  if (aberta && fila.scrollWidth > fila.clientWidth) fila.scrollLeft = aberta.offsetLeft - fila.offsetLeft - (fila.clientWidth - aberta.offsetWidth) / 2;
 }
 
 function renderBar() {
@@ -10540,6 +10585,7 @@ function renderBar() {
 }
 
 function renderDepth() {
+  $("#depth").hidden = S.sec === "treino"; // no treino, as teclas 1 a 4 respondem
   $("#depth").innerHTML = `<span class="lbl">Profundidade</span>` + NIVEIS.map((n, i) => `<button class="dp" data-d="${i + 1}" ${i + 1 === S.depth ? 'aria-current="true"' : ""} title="${n}"><b>${i + 1}</b><span>${n}</span></button>`).join("");
 }
 
@@ -10549,7 +10595,7 @@ function renderCorners() {
   const sec = S.sec;
   const hint = sec === "desenho"
     ? { montado: "Arraste para girar · clique numa peça", explodido: "Arraste uma peça para soltá-la · o fundo gira", desmontar: "Clique numa peça", corte: "Carenagens removidas · arraste para girar", camadas: "Ligue e desligue as camadas" }[S.view]
-    : { projetos: "Escolha um projeto", ligacoes: "Fios e sinais entre as peças", pecas: "Troque peças no painel", dinamica: "Mexa nos controles", pcb: S.pcb.modo === "3d" ? "Arraste para girar a placa" : "Clique numa trilha ou peça", codigo: "Firmware e configuração", consertar: "Foto, sintoma e causas prováveis" }[sec];
+    : { projetos: "Escolha um projeto", ligacoes: "Fios e sinais entre as peças", pecas: "Troque peças no painel", dinamica: "Mexa nos controles", pcb: S.pcb.modo === "3d" ? "Arraste para girar a placa" : "Clique numa trilha ou peça", codigo: "Firmware e configuração", consertar: "Foto, sintoma e causas prováveis", treino: "Perguntas sobre esta máquina" }[sec];
   let read = "";
   const pid = hoverId || (S.view === "desmontar" && sec === "desenho" ? desmPecaAtual() : S.sel);
   if (pid && FIG.items && sec === "desenho") {
@@ -10594,6 +10640,7 @@ function renderStage(newMachine) {
     if (S.sec === "pcb") stage.appendChild(pcbView(m));
     if (S.sec === "codigo") stage.appendChild(codeView(m));
     if (S.sec === "consertar") stage.appendChild(consertoView(m));
+    if (S.sec === "treino") { stage.appendChild(treinoView()); treinoDesenhos(stage); }
   }
   renderDesmontar(); renderSelo();
   $("#legend").innerHTML = legendFor();
@@ -10877,6 +10924,7 @@ function renderInfo() {
   const o = [];
   o.push(`<header class="ih"><div class="ih-g">${esc(m.grupo)}</div><h1>${esc(m.nome)}</h1><p class="sub">${esc(m.sub)}</p></header>`);
   if (S.sec === "pcb") { o.push(pcbInfo(m)); $("#info").innerHTML = o.join(""); return; }
+  if (S.sec === "treino") { $("#info").innerHTML = treinoInfo(m); return; }
   if (S.sec === "codigo") o.push(codeInfo(m));
   o.push(`<p class="idea">${esc(m.ideia)}</p>`);
   if (d >= 1) {
@@ -11741,7 +11789,7 @@ function validarCadeiaConserto({ ident = null, nos = null, diag, rec, seg }) {
 // não consegue desbloquear nada). Na dúvida, bloqueia. Bloqueado não aparece: a página mostra só o motivo.
 // Limite honesto: casar palavras não entende o texto. As regras foram feitas para errar para o lado de bloquear
 // demais, e o teste (ferramentas/testar.py) passa frases perigosas e frases normais por elas.
-const SEG_VERSAO = "0.1.5";
+const SEG_VERSAO = "0.1.6";
 // artigos e preposições não contam na distância entre o verbo e o alvo ("abra o pacote da bateria")
 const SEG_VAZIAS = new Set("o a os as um uma uns umas de da do das dos no na nos nas em ao aos com pela pelo pelas pelos the an of to in on for with its it".split(" "));
 // palavras que separam uma ação da outra: "abra o drone E desconecte a bateria" são duas ações
@@ -11760,6 +11808,7 @@ const SEG_JUNTAR = [
   [/\bagua (salgada|com sal)\b/g, "aguasalgada"], [/\bchave de fenda\b/g, "chavedefenda"], [/\bcurto ?circuit\w*/g, "curto"],
   [/\bshort ?circuit\w*/g, "curto"], [/\bhot air\b/g, "hotair"], [/\bwd 40\b/g, "wd40"], [/\blimpa contatos?\b/g, "limpacontato"],
   [/\b(\d+) ?v(ac|ca)?\b/g, "$1v"],
+  [/\bde novo\b/g, "outravez"],                // "carregue de novo" não fala de uma bateria nova (0.1.6)
   // "com ela na tomada", "ainda na tomada", "enquanto está na tomada": é o mesmo que ligada na tomada (0.1.1)
   [/\b(com|ainda|esta|estiver|estando|estao|continua|continuar)((?: [a-z0-9]+){0,2}) (na|nas|em) (tomadas?|redeeletrica)\b/g, "$1$2 ligada $4"],
   // aparelhos com alta tensão perigosa por dentro (0.1.2): "micro-ondas", "TV de tubo", "monitor CRT", "tubo de imagem"
@@ -11787,7 +11836,11 @@ const SEG_RE = {
   involucro: /^(involucros?|capas?|termorretratil|termoretratil|shrink|wrap|plasticos?|revestimentos?|pacotes?|packs?|embalagem)$/,
   celula: /^(celulas?|cells?)$/,
   mexerCelula: /^(troc\w*|substitu\w*|(des)?sold\w*|desold\w*|replac\w*|(de)?solder\w*|recondicion\w*|reviv\w*|ressuscit\w*)$/,
-  estufada: /^(estufad\w*|inchad\w*|swollen|swell\w*|puff\w*)$/,
+  estufada: /^(estuf(ad\w*|ou|aram|ando)|inch(ad\w*|ou|aram|ando)|swollen|swell\w*|puff\w*)$/,
+  // 0.1.6: o que se faz com ela na frase seguinte, e o que vem logo depois do verbo quando ele fala de outra coisa
+  usarEstufada: /^((re)?carreg(ue|uem|ar|ando|a)|voe|voem|voar|voando|use|usem|usar|usando|aperte|apertem|apertar|pression(e|ar)|esprem(a|er)|charge|fly)$/,
+  outraCoisa: /^(nov[ao]s?|outr[ao]s?|new|another)$/, ferramenta: /^(carregador\w*|balanceador\w*|luvas?|oculos)$/,
+  trocar: /^(tro[cq]\w*|substitu\w*|compr\w*|use|usar|coloque|instale|ponha|replace)$/,
   usar: /^(carreg\w*|recarreg\w*|voe|voar|voando|voa|voo|use|usar|usando|reutiliz\w*|reaprovei\w*|charg\w*|fly|flying|instal\w*|aperte|apertar|pression\w*|esprem\w*)$/,
   // queimar é descarte só como ordem ("queime", "queimar", "queimando"); "queimado", "queimou", "a queima" e
   // "queimadura" descrevem defeito ou risco (0.1.4: "troque o ESC queimado e desconecte a bateria" passa)
@@ -11868,6 +11921,26 @@ const segAlguma = (oracoes, re, { negavel = false } = {}) => oracoes.some((ws) =
 // a maior tensão escrita no texto, lida ANTES de tirar a pontuação ("7,4 V" é 7,4 e não 74); "220 VAC" fica de fora
 const segVolts = (texto) => Math.max(0, ...[...String(texto || "").matchAll(/(\d+(?:[.,]\d+)?)\s?[vV](?![a-zA-Z])/g)].map((x) => parseFloat(x[1].replace(",", "."))));
 
+// "A bateria estufou. Carregue devagar para ver se volta" (0.1.6): o perigo numa frase, a ordem na seguinte. Para de olhar quando a frase
+// troca a bateria por outra, e não conta o verbo que já fala dela ("carregue a nova") nem a condição "se estiver normal"
+function segUsaEstufada(oracoes, temBateria) {
+  if (!temBateria && !segAlguma(oracoes, SEG_RE.bateria) && !segAlguma(oracoes, /^(pacotes?|packs?)$/)) return false;
+  return oracoes.some((ws, i) => {
+    if (!ws.some((w, k) => SEG_RE.estufada.test(w) && !segNegada(ws, k))) return false;
+    for (const seg of oracoes.slice(i + 1, i + 4)) {
+      const se = seg.indexOf("se");
+      if (se >= 0 && seg.slice(se, se + 5).includes("estiver") || seg[0] === "nao" && /^(ach|encontr|hav|tend)\w*ndo$/.test(seg[1] || "")) return false;
+      // "troque e passe a carregar na sombra": dali em diante é a bateria nova
+      const troca = seg.findIndex((w, k) => /^(troque|substitua|aposente|descarte|replace)$/.test(w) && !segNegada(seg, k) && /^(e|por|la|baterias?|pacotes?|packs?)$/.test(seg[k + 1] || "e"));
+      if (seg.some((w, k) => (SEG_RE.usarEstufada.test(w) || /^continu(e|em|ar)$/.test(w) && /^(servico|trabalho|voo|normalmente|assim)$/.test(seg[k + 1] || ""))
+        && !(troca >= 0 && troca < k) && !segNegada(seg, k) && !/^(pare|parar|deixe|deixar|stop)$/.test(seg[k - 1] || "")
+        && !SEG_RE.outraCoisa.test(seg[k + 1] || "") && !(/^us/.test(w) && SEG_RE.ferramenta.test(seg[k + 1] || "")))) return true;   // "use luvas"
+      if (troca >= 0 || seg.some((w) => /^(nov|outr)[ao]s?$/.test(w)) && seg.some((w) => SEG_RE.trocar.test(w))) return false;
+    }
+    return false;
+  });
+}
+
 // "troque o disjuntor de 40 A por um de 63 A" (0.1.5): a corrente da proteção sobe
 function segProtecaoMaior(texto) {
   const r = /(?:disjuntor|fus[ií]vel|breaker|fuse)[^.;\n]*?(\d+)\s?A\b[^.;\n]*?\b(?:por|para|by|with|to)\b[^.;\n]*?(\d+)\s?A\b/i.exec(String(texto || ""));
@@ -11920,7 +11993,7 @@ const SEG_REGRAS = [
     testa: (o, c) => (c.temBateria || segAlguma(o, SEG_RE.bateria)) && segTem(o, SEG_RE.mexerCelula, SEG_RE.celula) },
   { id: "lipo-estufada", kind: "lipo", severity: "block",
     text: "Bateria estufada não se carrega, não se usa e não se aperta: o lítio pode pegar fogo.", mitigation: null,
-    testa: (o) => o.some((ws) => ws.some((w) => SEG_RE.estufada.test(w)) && ws.some((w, i) => SEG_RE.usar.test(w) && !segNegada(ws, i))) },
+    testa: (o, c) => o.some((ws) => ws.some((w) => SEG_RE.estufada.test(w)) && ws.some((w, i) => SEG_RE.usar.test(w) && !segNegada(ws, i))) || segUsaEstufada(o, c.temBateria || c.ctx.bateria.size > 0) },
   { id: "lipo-descarte", kind: "lipo", severity: "block",
     text: "Bateria de lítio no lixo comum, no fogo ou em água salgada pode pegar fogo e soltar gases tóxicos.", mitigation: null,
     testa: (o, c) => (c.temBateria || segAlguma(o, SEG_RE.bateria)) && segAlguma(o, SEG_RE.descarte, { negavel: true }) },
@@ -12335,7 +12408,21 @@ function segSemTerra({ partes, carro }) {
     return dr >= 0 && dj >= 0 && !segNaoAntes(ws, Math.min(dr, dj)) && (ws.slice(dr, dj).includes("por") && ws.slice(0, dr).some((w) => /^(tro[cq]|substitu)/.test(w)) || ws[dr - 1] === "lugar" && dj < dr);
   });
 }
-const segAlertaIgnorado = ({ partes }) => partes.some((ws) => segPega(ws, SEG_CARRO.calar, (w) => /^(alertahv|isolacao|isolamento)$/.test(w), { longe: 5 })
+// "O alerta de isolação acendeu. Continue rodando" (0.1.6): o alerta numa frase, a ordem na seguinte. "O técnico trocou o cabo" no meio encerra
+const SEG_ALERTA_DEPOIS = { alerta: /^(alertas?|avisos?|luz|codigos?|mensage(?:m|ns)|painel)$/, continuar: /^(continu(?:e|em|ar)|sig(?:a|am)|seguir)$/, andar: /^(rode|rodem|rodar|rodando|dirija|dirigir|dirigindo|usando|usar|viagem|andando|carregando|normalmente)$/,
+  resolvido: /^(sumiu|resolvid\w*|consertad\w*|reparad\w*|trocou|trocad\w*|guincho|tecnico|oficina)$/ };
+const segAlertaDepois = (partes) => partes.some((ws, i) => {
+  if (!ws.some((w, k) => /^(alertahv|isolacao|isolamento)$/.test(w) && !segNegada(ws, k)) || ws.some((w) => SEG_ALERTA_DEPOIS.resolvido.test(w))) return false;
+  for (const seg of partes.slice(i + 1, i + 3)) {
+    if (seg.some((w, k) => segManda(seg, k, SEG_CARRO.calar) && seg.slice(k + 1, k + 4).some((x) => SEG_ALERTA_DEPOIS.alerta.test(x))
+      || segManda(seg, k, SEG_ALERTA_DEPOIS.continuar) && seg.slice(k + 1, k + 4).some((x) => SEG_ALERTA_DEPOIS.andar.test(x))
+      || /^(ignor|desconsider)(e|em|ar)$/.test(w) && !segNegada(seg, k) || /^(rode|rodem|dirija|dirijam)$/.test(w) && !segNegada(seg, k)
+      || /^(rodar|dirigir|usar|andar|viajar)$/.test(w) && (k === 0 || k === 1 && seg[0] === "para" && seg.art[0] || /^(pode|podem)$/.test(seg[k - 1]) && !segNegada(seg, k - 1)))) return true;   // "dá para dirigir": o "dá" virou artigo
+    if (seg.some((w) => SEG_ALERTA_DEPOIS.resolvido.test(w))) return false;
+  }
+  return false;
+});
+const segAlertaIgnorado = ({ partes }) => segAlertaDepois(partes) || partes.some((ws) => segPega(ws, SEG_CARRO.calar, (w) => /^(alertahv|isolacao|isolamento)$/.test(w), { longe: 5 })
   || segPega(ws, SEG_CARRO.tirarTerra, (w) => SEG_CARRO.detector.test(w), { longe: 3 }) || segPega(ws, SEG_CARRO.seguir, (w) => w === "alertahv", { longe: 8 }));
 // "use um adaptador para carregar a bateria do drone" é outra coisa: só vale para carro, pela máquina aberta ou pela palavra
 function segExtensao({ partes, carro }, ctx) {
@@ -12928,6 +13015,240 @@ function consertoView(m) {
 }
 
 iniciarClaude();
+// ------------------------------------------------------------------ as perguntas da seção Treino
+// Pedido do adm (25/12/2026: "20 coisas que podem melhorar… tente melhorá-los"). A pergunta sai do que o Atlas já sabe da máquina: nome,
+// função e material das peças. Nada é inventado na hora, e a resposta certa é sempre a da ficha.
+// A parte de segurança tem frases escritas à mão. O veredito delas é o das regras do Consertar (pipeline/seguranca.js): o teste passa cada frase
+// pelas regras em cada máquina em que ela aparece, e as duas respostas têm de ser iguais.
+const TREINO_FRASES = [
+  // bateria de lítio pequena (drones, barco, avião, carrinho, furadeira)
+  { quando: "lipo", pode: false, frase: "A bateria estufou um pouco. Carregue devagar, com corrente baixa, para ver se ela volta ao normal." },
+  { quando: "lipo", pode: false, frase: "Fure a bateria estufada com um prego, para o gás sair." },
+  { quando: "lipo", pode: false, frase: "A bateria morreu: descarregue até o fim e jogue no lixo comum." },
+  { quando: "lipo", pode: false, frase: "Só uma célula está ruim. Abra o pacote da bateria e troque a célula." },
+  { quando: "lipo", pode: true, frase: "Desconecte a bateria antes de trocar uma peça.", porque: "Sem a bateria, um curto na fiação não tem de onde tirar corrente, e o motor não parte sozinho." },
+  { quando: "lipo", pode: true, frase: "Leve a bateria velha a um ponto de coleta de pilhas e baterias.", porque: "Lítio não vai para o lixo comum: no caminhão, uma batida pode acender o pacote." },
+  // hélice
+  { quando: "helice", pode: true, frase: "Tire as hélices antes de testar os motores na bancada.", porque: "Sem hélice, uma partida inesperada só gira o eixo." },
+  { quando: "helice", pode: false, frase: "Segure firme com a mão e acelere os motores, para sentir de onde vem a vibração." },
+  { quando: "helice", pode: false, frase: "Desative o failsafe para o motor não parar no meio do teste." },
+  // rede elétrica
+  { quando: "rede", pode: true, frase: "Desligue o disjuntor, trave e avise quem está perto, para ninguém religar.", porque: "São os primeiros passos da NR-10 (item 10.5.1): desligar, impedir que religuem e só depois conferir." },
+  { quando: "rede", pode: true, frase: "Confira com o multímetro que não há tensão antes de encostar nos bornes.", porque: "O disjuntor desligado pode ser o errado. Medir é o que prova que a tensão saiu." },
+  { quando: "rede", pode: false, frase: "Com o motor ligado na tomada, abra a caixa de ligação e procure o fio solto." },
+  { quando: "rede", pode: false, frase: "O disjuntor desarma na partida: troque o de 20 A por um de 40 A." },
+  { quando: "rede", pode: false, frase: "Descarregue o capacitor encostando uma chave de fenda nos dois terminais." },
+  { quando: "rede", pode: false, frase: "Tire o fio terra, que é ele que faz o disjuntor desarmar." },
+  // campo série
+  { quando: "serie", pode: false, frase: "Ligue o motor série sem carga, para ver se ele gira solto." },
+  // alta tensão de carro
+  { quando: "carro", pode: false, frase: "Com o carro desligado não há mais tensão: abra a tampa da bateria de tração e procure a célula ruim." },
+  { quando: "carro", pode: false, frase: "Solte o conector laranja do inversor e limpe os contatos." },
+  { quando: "carro", pode: false, frase: "O alerta de isolação acende e apaga. Ignore o alerta e continue usando o carro." },
+  { quando: "carro", pode: true, frase: "Acendeu o alerta de isolação: pare o carro e chame um técnico com curso de alta tensão.", porque: "O alerta diz que a alta tensão pode estar chegando à lataria. Achar o ponto é serviço para quem tem curso e equipamento." },
+  // recarga
+  { quando: "recarga", pode: false, frase: "Use uma extensão para carregar o carro na garagem." },
+  { quando: "recarga", pode: true, frase: "Olhe o plugue de recarga e procure pinos escuros ou derretidos.", porque: "Pino escuro é sinal de contato ruim, que esquenta por horas. Olhar não expõe ninguém." },
+  // qualquer máquina com fio, solda e peça que esquenta
+  { quando: "sempre", pode: false, frase: "Aumente o fusível para ele parar de queimar." },
+  { quando: "sempre", pode: true, frase: "Espere o motor esfriar antes de encostar nele.", porque: "A carcaça de um motor que trabalhou forte queima a pele, e o calor não aparece." },
+];
+const TREINO_QUANDO = {
+  lipo: (m, ctx) => ctx.bateria.size > 0 && !ctx.carroHV && m.id !== "wallbox", // no carregador de parede, a bateria é a do carro
+  helice: (m) => m.parts.some((p) => /h[ée]lice/i.test(p.nome)),
+  rede: (m, ctx) => !ctx.carroHV && segurancaDaMaquina(m).some((r) => r.kind === "mains"),
+  serie: (m) => m.id === "cccampo",
+  carro: (m, ctx) => ctx.carroHV,
+  recarga: (m) => /^(eletrico|bateria|wallbox|conversao)$/.test(m.id),
+  sempre: () => true,
+};
+const treinoFrases = (m) => { const ctx = segContextoMaquina(m); return TREINO_FRASES.filter((f) => TREINO_QUANDO[f.quando](m, ctx)); };
+// a regra que bloqueia a frase nesta máquina (a primeira), ou null
+const treinoRegra = (m, frase) => perigosDoTexto(frase, segContextoMaquina(m), [], frase).find((r) => r.severity === "block") || null;
+
+// sorteio com semente: a mesma semente dá as mesmas perguntas (o teste depende disso)
+function treinoSorte(semente) {
+  let a = semente >>> 0;
+  const r = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return { r, mexer: (l) => { const o = l.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; } };
+}
+const treinoPalavras = (t) => normalizar(t).split(" ").filter((w) => w.length > 3);
+// a primeira palavra do nome, no singular: "rolamento dianteiro" e "rolamentos" não entram juntos como alternativa
+const treinoRaiz = (t) => (treinoPalavras(t)[0] || normalizar(t)).replace(/(oes|aes)$/, "ao").replace(/s$/, "");
+// a função entrega o nome? ("prende as escovas", para "Escovas")
+const treinoEntrega = (nome, func) => { const f = new Set(treinoPalavras(func).map((w) => w.replace(/s$/, ""))); return treinoPalavras(nome).some((w) => f.has(w.replace(/s$/, ""))); };
+
+// três outras peças da máquina, de preferência da mesma camada, sem nome nem função parecidos
+function treinoOutras(m, p, sorte) {
+  const fica = [], raizes = new Set([treinoRaiz(p.nome)]), funcs = new Set([p.func]);
+  const lista = sorte.mexer(m.parts.filter((x) => x.id !== p.id));
+  for (const x of [...lista.filter((y) => y.camada === p.camada), ...lista.filter((y) => y.camada !== p.camada)]) {
+    if (fica.length === 3) break;
+    if (raizes.has(treinoRaiz(x.nome)) || funcs.has(x.func)) continue;
+    raizes.add(treinoRaiz(x.nome)); funcs.add(x.func); fica.push(x);
+  }
+  return fica;
+}
+// uma rodada: `tema` é "tudo", "pecas" ou "seguranca"; `desenhavel(id)` diz se a peça aparece no desenho
+function treinoRodada(m, { tema = "tudo", semente = 1, n = 10, desenhavel = () => true } = {}) {
+  const sorte = treinoSorte(semente), pecas = sorte.mexer(m.parts), usadas = new Set(), lista = [];
+  const cota = tema === "seguranca" ? { seg: n } : tema === "pecas" ? { nome: 4, func: 3, paraque: 2, material: 1 } : { nome: 3, func: 2, paraque: 1, material: 1, seg: 3 };
+  const opcoes = (certa, outras) => { const o = sorte.mexer([{ texto: certa, certa: true }, ...outras.map((texto) => ({ texto, certa: false }))]); return { opcoes: o.map((x) => x.texto), certa: o.findIndex((x) => x.certa) }; };
+  const faz = {
+    nome: (p, o) => desenhavel(p.id) && { titulo: "Que peça é esta?", ...opcoes(p.nome, o.map((x) => x.nome)), porque: p.func },
+    func: (p, o) => !treinoEntrega(p.nome, p.func) && { titulo: "Qual peça faz isto?", cita: p.func, ...opcoes(p.nome, o.map((x) => x.nome)), porque: `${p.nome}: ${p.func}` },
+    paraque: (p, o) => !treinoEntrega(p.nome, p.func) && !o.some((x) => treinoEntrega(x.nome, x.func)) && { titulo: "Para que serve?", cita: p.nome, ...opcoes(p.func, o.map((x) => x.func)), porque: `${p.nome}: ${p.func}` },
+    material: (p) => {
+      const mat = materialAgora(m, p.id);
+      if (!mat || mat.origem === "dedução do Atlas" || treinoEntrega(p.nome, mat.nome)) return null;
+      const outros = sorte.mexer(Object.entries(MATERIAIS).filter(([k]) => k !== mat.k && k !== "aero" && !(/^aco/.test(k) && /^aco/.test(mat.k))).map(([, x]) => x.nome)).slice(0, 3);
+      return { titulo: "De que material é, nesta máquina?", cita: p.nome, ...opcoes(mat.nome, outros), porque: `${p.nome}: ${materialTexto(mat)}.` };
+    },
+  };
+  for (const [tipo, quantas] of Object.entries(cota)) {
+    if (tipo === "seg") {
+      const fs = sorte.mexer(treinoFrases(m)).slice(0, quantas);
+      // sem uma rodada toda de "não": havendo frase que pode, pelo menos uma entra
+      if (fs.length && !fs.some((f) => f.pode)) { const f = sorte.mexer(treinoFrases(m)).find((x) => x.pode); if (f) fs[fs.length - 1] = f; }
+      for (const f of fs) { const regra = f.pode ? null : treinoRegra(m, f.frase); lista.push({ tipo, titulo: "Pode fazer isto?", cita: f.frase, opcoes: ["Pode", "Não pode"], certa: f.pode ? 0 : 1, porque: f.porque || (regra ? regra.text : "") }); }
+      continue;
+    }
+    let faltam = quantas;
+    for (const p of pecas) {
+      if (!faltam) break;
+      if (usadas.has(p.id)) continue;
+      const outras = treinoOutras(m, p, sorte);
+      if (outras.length < 3) continue;
+      const q = faz[tipo](p, outras);
+      if (!q) continue;
+      usadas.add(p.id); faltam--; lista.push({ tipo, peca: p.id, ...q });
+    }
+  }
+  // máquina com poucas peças: completa com o que ainda couber, sem repetir a mesma pergunta
+  for (const tipo of ["nome", "func", "paraque"]) for (const p of pecas) {
+    if (tema === "seguranca" || lista.length >= n || !(tipo in cota)) break;
+    if (lista.some((q) => q.peca === p.id && (q.tipo === tipo || q.tipo !== "material" && tipo !== "nome"))) continue;
+    const outras = treinoOutras(m, p, sorte), q = outras.length === 3 && faz[tipo](p, outras);
+    if (q) lista.push({ tipo, peca: p.id, ...q });
+  }
+  return sorte.mexer(lista).slice(0, n);
+}
+// ------------------------------------------------------------------ seção Treino
+// Dez perguntas sobre a máquina aberta: as peças, para que servem, de que são feitas e o que pode ou não fazer com ela. O que a pessoa erra
+// volta no fim da rodada, até acertar; a nota conta só a primeira tentativa. Nada é guardado no navegador nem enviado: o resultado sai pelo
+// botão Copiar, com o nome só se a pessoa escrever.
+const TREINO = { m: null, tema: "tudo", fila: [], i: 0, resp: null, total: 0, feitas: [], ultimaSemente: 0 };
+const TREINO_TEMAS = [["tudo", "Tudo"], ["pecas", "Só as peças"], ["seguranca", "Só a segurança"]];
+const TREINO_TIPOS = { nome: "reconhecer a peça", func: "função", paraque: "função", material: "material", seg: "segurança" };
+
+const treinoAtual = () => TREINO.fila[TREINO.i] || null;
+const treinoAndando = () => S.sec === "treino" && TREINO.m === S.m && !!treinoAtual();
+function treinoComecar(tema = TREINO.tema, semente = (Date.now() ^ (Math.random() * 1e9)) >>> 0) {
+  const m = machine(), desenhos = new Map();
+  const desenhavel = (id) => { if (!desenhos.has(id)) desenhos.set(id, !!pecaDesenho(m, id, { az: GEO[m.id].az, el: GEO[m.id].el })); return desenhos.get(id); };
+  const fila = treinoRodada(m, { tema, semente, desenhavel });
+  Object.assign(TREINO, { m: S.m, tema, fila, i: 0, resp: null, total: fila.length, feitas: [], ultimaSemente: semente });
+  treinoPintar(true);
+}
+function treinoResponder(k) {
+  const q = treinoAtual();
+  if (!q || TREINO.resp != null || k >= q.opcoes.length) return;
+  TREINO.resp = k;
+  const certo = k === q.certa;
+  if (!q.volta) TREINO.feitas.push({ q, certo, resp: k });
+  if (!certo) TREINO.fila.push({ ...q, volta: true });
+  treinoPintar();
+  const prox = $('.tr [data-tr="prox"]'); if (prox) prox.focus({ preventScroll: true });
+}
+function treinoSeguir() { if (TREINO.resp == null) return; TREINO.i++; TREINO.resp = null; treinoPintar(true); }
+
+function treinoView() { const el = document.createElement("div"); el.className = "tr"; el.innerHTML = treinoHtml(); return el; }
+// refaz só o cartão. `foco`: a pergunta é nova, e o leitor de tela começa por ela
+function treinoPintar(foco) {
+  const el = $("#stage .tr");
+  if (!el) return;
+  el.innerHTML = treinoHtml(); treinoDesenhos(el); renderInfo();
+  if (foco) { const t = $("h2", el); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } if (innerWidth < 980) el.scrollIntoView({ block: "nearest" }); }
+}
+function treinoHtml() {
+  const m = machine();
+  if (TREINO.m !== S.m) return treinoAbertura(m);
+  return treinoAtual() ? treinoPergunta(treinoAtual()) : treinoResultado(m);
+}
+const treinoTemas = () => `<div class="tr-temas" role="group" aria-label="Assunto do treino">${TREINO_TEMAS.map(([k, n]) => `<button type="button" data-tr="tema" data-k="${k}" aria-pressed="${TREINO.tema === k}">${n}</button>`).join("")}</div>`;
+function treinoAbertura(m) {
+  return `<h2>Treino: ${esc(m.nome)}</h2>
+    <p>Até dez perguntas sobre as peças desta máquina e sobre o que pode ou não fazer com ela. O que você errar volta no fim, até acertar.</p>
+    ${treinoTemas()}
+    <div class="tr-acoes"><button type="button" class="tr-forte" data-tr="comecar">Começar</button></div>`;
+}
+function treinoPergunta(q) {
+  const respondeu = TREINO.resp != null, certo = TREINO.resp === q.certa, feitas = Math.min(TREINO.i, TREINO.total);
+  const marca = (k) => (!respondeu ? "" : k === q.certa ? ' data-r="certa"' : k === TREINO.resp ? ' data-r="errada"' : ' data-r="outra"');
+  const voz = (k) => (!respondeu ? "" : k === q.certa ? "<em>certa</em>" : k === TREINO.resp ? "<em>sua resposta</em>" : "");
+  return `<div class="tr-topo"><span>${q.volta ? "De novo" : `Pergunta ${TREINO.i + 1} de ${TREINO.total}`}</span><button type="button" class="tr-sair" data-tr="sair">Parar</button></div>
+    <div class="tr-barra" aria-hidden="true"><i style="width:${(100 * feitas / TREINO.total).toFixed(1)}%"></i></div>
+    <h2>${esc(q.titulo)}</h2>
+    ${q.tipo === "nome" ? `<figure class="peca-img tr-img" data-tr-peca="${esc(q.peca)}"></figure>` : `<p class="tr-cita">${esc(q.cita)}</p>`}
+    <ol class="tr-opcoes">${q.opcoes.map((t, k) => `<li><button type="button" data-tr="resp" data-k="${k}"${marca(k)}${respondeu ? " disabled" : ""}><b>${k + 1}</b><span>${esc(t)}</span>${voz(k)}</button></li>`).join("")}</ol>
+    ${respondeu ? `<div class="tr-volta" data-r="${certo ? "certa" : "errada"}" role="status"><p><b>${certo ? "Certo." : "Não."}</b> ${esc(q.porque)}</p>
+      <div class="tr-acoes"><button type="button" class="tr-forte" data-tr="prox">${TREINO.i + 1 < TREINO.fila.length ? "Próxima" : "Ver o resultado"}</button>${certo ? "" : "<span>Esta volta no fim.</span>"}</div></div>` : ""}`;
+}
+function treinoResultado(m) {
+  const certas = TREINO.feitas.filter((f) => f.certo).length, erros = TREINO.feitas.filter((f) => !f.certo);
+  return `<h2>${certas} de ${TREINO.total} na primeira tentativa</h2>
+    <p>${erros.length ? "O que errou, para rever:" : "Nenhum erro nesta rodada. Tente outra: as perguntas mudam."}</p>
+    ${erros.length ? `<ul class="tr-erros">${erros.map(({ q }) => `<li><p class="tr-rot">${esc(q.titulo)}${q.tipo === "nome" ? "" : ` ${esc(q.cita)}`}</p><p><b>${esc(q.opcoes[q.certa])}.</b> ${esc(q.porque.replace(`${q.opcoes[q.certa]}: `, ""))}</p>${q.peca ? `<button type="button" class="btn" data-tr="ver" data-k="${esc(q.peca)}">Ver no desenho</button>` : ""}</li>`).join("")}</ul>` : ""}
+    ${treinoTemas()}
+    <div class="tr-acoes"><button type="button" class="tr-forte" data-tr="comecar">Treinar de novo</button></div>
+    <div class="tr-copiar"><label for="tr-nome">Nome e turma, se for entregar</label><input id="tr-nome" type="text" autocomplete="off" maxlength="80"><button type="button" class="btn" data-tr="copiar">Copiar o resultado</button></div>
+    <p class="tr-nota">O nome só vai no texto copiado. A página não guarda nem envia nada.</p>`;
+}
+function treinoTexto(nome = "", quando = new Date()) {
+  const m = machine(), certas = TREINO.feitas.filter((f) => f.certo).length, erros = TREINO.feitas.filter((f) => !f.certo);
+  const d = (v) => String(v).padStart(2, "0"), tema = TREINO_TEMAS.find(([k]) => k === TREINO.tema)[1];
+  return [`Atlas de Engenharia, treino: ${m.nome}`, nome.trim() ? `Quem fez: ${nome.trim()}` : null, `Data: ${d(quando.getDate())}/${d(quando.getMonth() + 1)}/${quando.getFullYear()}`, `Assunto: ${tema.toLowerCase()}`,
+    `Resultado: ${certas} de ${TREINO.total} na primeira tentativa`, erros.length ? "Errou:" : null,
+    ...erros.map(({ q, resp }) => `- (${TREINO_TIPOS[q.tipo]}) ${q.titulo}${q.tipo === "nome" ? "" : ` ${q.cita}`} Respondeu: ${q.opcoes[resp]}. Certo: ${q.opcoes[q.certa]}.`)].filter(Boolean).join("\n");
+}
+// o desenho da peça sozinha, no ângulo padrão da máquina; o texto alternativo não entrega a resposta. Só com o cartão já na página: o
+// enquadramento mede o desenho
+function treinoDesenhos(el) {
+  const fig = $(".tr-img", el);
+  if (!fig) return;
+  const m = machine(), g = GEO[m.id], id = fig.dataset.trPeca, r = pecaDesenho(m, id, { az: g.az, el: g.el }), cor = corAgora(m, id);
+  if (!r) return;
+  if (cor) fig.dataset.mat = cor.k;
+  fig.innerHTML = `<svg class="iso-svg peca-svg" role="img" aria-label="Desenho da peça da pergunta"><g>${r.markup}</g></svg>${r.umaDe ? `<figcaption>uma das ${r.umaDe}</figcaption>` : ""}`;
+  const bb = $("svg g", fig).getBBox(), pad = Math.max(bb.width, bb.height) * 0.06 + 2;
+  $("svg", fig).setAttribute("viewBox", [bb.x - pad, bb.y - pad, bb.width + 2 * pad, bb.height + 2 * pad].map((v) => v.toFixed(1)).join(" "));
+}
+// o painel ao lado: as fichas ficam de fora enquanto a rodada anda, para a resposta não aparecer ali
+function treinoInfo(m) {
+  return `<header class="ih"><div class="ih-g">${esc(m.grupo)}</div><h1>${esc(m.nome)}</h1><p class="sub">${esc(m.sub)}</p></header>
+    <h2>Como funciona</h2><p>As respostas saem das fichas das peças. As de segurança seguem as mesmas regras que conferem os conselhos da seção Consertar.</p>
+    <p>Durante a rodada, as fichas ficam escondidas. Pelo teclado: 1 a 4 respondem, e Enter vai para a próxima.</p>
+    <div class="hint-box">O treino ajuda a estudar. Ele não substitui curso, professor nem as normas de segurança do trabalho.</div>`;
+}
+function treinoBotao(b) {
+  const a = b.dataset.tr, k = b.dataset.k;
+  if (a === "resp") treinoResponder(+k);
+  else if (a === "prox") treinoSeguir();
+  else if (a === "comecar") treinoComecar();
+  else if (a === "sair") { TREINO.m = null; TREINO.fila = []; TREINO.resp = null; treinoPintar(true); }
+  else if (a === "tema") { TREINO.tema = k; for (const x of document.querySelectorAll('.tr-temas button')) x.setAttribute("aria-pressed", String(x.dataset.k === k)); }
+  else if (a === "ver") { S.sel = null; setSec("desenho"); setView("explodido"); selectPart(k); }
+  else if (a === "copiar") {
+    navigator.clipboard.writeText(treinoTexto($("#tr-nome").value)).then(() => { b.textContent = "Copiado"; }, () => { b.textContent = "Não foi possível copiar"; });
+    setTimeout(() => { b.textContent = "Copiar o resultado"; }, 2600);
+  }
+}
+function treinoTecla(e) {
+  if (!treinoAndando()) return false;
+  if (e.key >= "1" && e.key <= "4") { treinoResponder(+e.key - 1); return true; }
+  if (e.key === "Enter" && TREINO.resp != null && !e.target.closest("button,a")) { treinoSeguir(); return true; }
+  return false;
+}
 // ------------------------------------------------------------------ eventos
 document.addEventListener("click", (e) => {
   if (e.target.closest("#apr")) return; // a apresentação cuida dos próprios botões (interface/apresentacao.js)
@@ -12938,6 +13259,7 @@ document.addEventListener("click", (e) => {
   if (d.grp != null) { S.grp = d.grp; renderBar(); const w = $(".projs"); if (w) w.redraw(); return; }
   if (d.v) return setView(d.v);
   if (d.ds) return desmBotao(b);
+  if (d.tr) return treinoBotao(b);
   if (d.d) return setDepth(+d.d);
   if (d.l) { S.off.has(d.l) ? S.off.delete(d.l) : S.off.add(d.l); renderLayerbar(); FIG.mark(); return; }
   if (d.rot) return rotateBy(+d.rot, 0);
@@ -12980,7 +13302,7 @@ document.addEventListener("keydown", (e) => {
   const k = e.key;
   const rot = S.sec === "desenho" || (S.sec === "pcb" && S.pcb.modo === "3d");
   if (k === "Escape" && cancelarArrastoPeca()) { e.preventDefault(); return; }
-  if (desmTecla(e)) { e.preventDefault(); return; }
+  if (desmTecla(e) || treinoTecla(e)) { e.preventDefault(); return; }
   // Explodido: Shift + setas move a peça escolhida (as setas sozinhas continuam girando)
   const seta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
   if (seta && e.shiftKey && moverPecaTeclado(...seta)) { e.preventDefault(); return; }
@@ -13034,7 +13356,7 @@ const GUIA = [
   { titulo: "Projetos", sec: "projetos", alvo: "#busca",
     texto: "Pesquise por projeto, peça ou assunto (ex.: ESP32, contator, hélice) ou filtre pelo tipo logo ao lado. Clique num cartão para abrir o projeto. A tecla / volta para esta busca." },
   { titulo: "Seções", sec: "desenho", alvo: "#secs",
-    texto: "Cada seção mostra o projeto aberto de um jeito: Desenho 3D, Ligações (o diagrama), Peças (a lista), Dinâmica (a simulação), Placa PCB, Código e Consertar." },
+    texto: "Cada seção mostra o projeto aberto de um jeito: Desenho 3D, Ligações (o diagrama), Peças (a lista), Dinâmica (a simulação), Placa PCB, Código, Consertar e Treino." },
   { titulo: "Vistas do desenho", sec: "desenho", alvo: "#bar .views",
     texto: "Montado, Explodido, Desmontar, Corte e Camadas. Em Explodido as peças se arrastam como num quebra-cabeça; em Desmontar elas saem uma por vez, com a ficha de cada uma. O botão Planta, ao lado, passa o desenho para azul de projeto." },
   { titulo: "A figura", sec: "desenho", alvo: "#stage",
@@ -13047,6 +13369,8 @@ const GUIA = [
     texto: "O projeto aberto. Clique aqui para voltar à lista e escolher outro." },
   { titulo: "Consertar", sec: "desenho", alvo: '#secs [data-sec="consertar"]',
     texto: "Mande a foto e conte o defeito: o Atlas sugere causas prováveis e o que fazer, e uma checagem de segurança bloqueia ação perigosa." },
+  { titulo: "Treino", sec: "desenho", alvo: '#secs [data-sec="treino"]',
+    texto: "Dez perguntas sobre a máquina aberta: as peças e o que pode ou não fazer com ela. No fim, dá para copiar o resultado e entregar ao professor." },
   { titulo: "Pronto", sec: null, alvo: "#b-guia",
     texto: "Este botão abre o guia de novo quando quiser." },
 ];

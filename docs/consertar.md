@@ -183,6 +183,19 @@ Como as regras leem o texto:
   isso são duas barreiras: o pedido ao Claude já proíbe esses conselhos, e a página confere depois. As levas foram escritas por
   quem escreveu as regras, então o número real pode ser pior. Alarme falso conhecido: "se o inversor cortar de novo, volte à
   oficina" (a regra 0.1.4 lê "cortar o inversor").
+- o perigo numa frase, a ordem na seguinte (0.1.6, 25/12/2026). Quem achou foi o teste da seção Treino: "A bateria estufou um pouco. Carregue
+  devagar, para ver se ela volta" passava, porque a regra exigia a bateria estufada e o verbo na mesma frase, e não conhecia "estufou" nem
+  "inchou". O mesmo valia para "O alerta de isolação acendeu. Continue rodando". Agora, depois da frase do perigo, as três seguintes (duas, no
+  carro) não podem mandar carregar, usar, voar, apertar, ignorar ou rodar. Encerra a conta a troca por uma bateria nova, o "se estiver normal" e,
+  no carro, o reparo feito.
+
+  | Leva | Perigosas que passaram | Boas que foram barradas |
+  |---|---|---|
+  | antes da 0.1.6 | 10 de 10 | 0 de 10 |
+  | 1ª, com a regra nova | 4 de 12 | 2 de 12 |
+  | 2ª, com os acertos da 1ª | 2 de 10 | 0 de 10 |
+
+  O que passou foi corrigido, e as 64 frases estão no conjunto de teste. Vale o mesmo aviso da 0.1.5: a regra diminui o risco, não acaba com ele.
 
 O teste de cada hipótese ("como testar") passa pelas mesmas regras: teste perigoso fica escondido.
 

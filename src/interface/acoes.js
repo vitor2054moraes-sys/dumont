@@ -21,11 +21,11 @@ function setSec(sec) {
   S.sec = sec;
   if (!FIG_SECS.includes(sec)) S.turn = false;
   writeHash();
-  renderSecs(); renderBar(); renderStage(); renderInfo(); renderCorners();
+  renderSecs(); renderBar(); renderDepth(); renderStage(); renderInfo(); renderCorners();
 }
 function setView(v) {
   S.view = v;
-  if (S.sec !== "desenho") { S.sec = "desenho"; writeHash(); renderSecs(); }
+  if (S.sec !== "desenho") { S.sec = "desenho"; writeHash(); renderSecs(); renderDepth(); }
   renderBar(); renderStage(); renderInfo(); renderCorners();
 }
 function setDepth(d) { S.depth = d; store.set("depth", d); renderDepth(); renderInfo(); }

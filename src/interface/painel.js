@@ -5,6 +5,7 @@ function renderInfo() {
   const o = [];
   o.push(`<header class="ih"><div class="ih-g">${esc(m.grupo)}</div><h1>${esc(m.nome)}</h1><p class="sub">${esc(m.sub)}</p></header>`);
   if (S.sec === "pcb") { o.push(pcbInfo(m)); $("#info").innerHTML = o.join(""); return; }
+  if (S.sec === "treino") { $("#info").innerHTML = treinoInfo(m); return; }
   if (S.sec === "codigo") o.push(codeInfo(m));
   o.push(`<p class="idea">${esc(m.ideia)}</p>`);
   if (d >= 1) {

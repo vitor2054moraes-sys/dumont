@@ -24,6 +24,7 @@ Trocar uma peça recalcula o modelo físico e a simulação. Uma página HTML ú
 | **Placa PCB** | Placas de circuito exportadas do KiCad, em camadas 2D e 3D, com o relatório de DRC. |
 | **Código** | O firmware de cada projeto. |
 | **Consertar** | Foto e relato do defeito → causas prováveis e o que fazer, com checagem de segurança que bloqueia ação perigosa. A leitura da foto e o diagnóstico escrito usam o Claude e só funcionam dentro do claude.ai; fora dele, a seção busca nos trechos do Atlas. |
+| **Treino** | Até dez perguntas sobre a máquina aberta: reconhecer a peça pelo desenho, para que serve, de que material é e o que pode ou não fazer com ela. O erro volta no fim, e o resultado sai num texto para entregar. Nada é guardado nem enviado |
 
 Cinco níveis de profundidade: da visão geral às fórmulas (nível Engenharia) e às notas de especialista.
 

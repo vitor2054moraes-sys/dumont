@@ -525,6 +525,69 @@ ROTEIRO_DESMONTAR = r"""
 </script>
 """
 
+ROTEIRO_TREINO = r"""
+<script>
+(() => {
+  const erros = [], r = { maquinas: {}, tela: {} };
+  addEventListener("error", (e) => erros.push(String(e.message)));
+  const tecla = (key) => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  try {
+    for (const m of MACHINES) {
+      const x = (r.maquinas[m.id] = { prob: [], frases: 0, perguntas: 0, menor: 99, exemplos: [] });
+      setMachine(m.id, "treino");
+      const fs = treinoFrases(m); x.frases = fs.length; x.pode = fs.filter((f) => f.pode).length;
+      for (const f of fs) {
+        const regra = treinoRegra(m, f.frase);
+        if (!!regra === f.pode) x.prob.push(`frase ${f.frase} | resposta: ${f.pode ? "pode" : "não pode"} | regra: ${regra ? regra.id : "nenhuma"}`);
+        if (f.pode && !f.porque) x.prob.push(`sem explicação: ${f.frase}`);
+      }
+      const des = new Map(), desenhavel = (id) => { if (!des.has(id)) des.set(id, !!pecaDesenho(m, id, { az: GEO[m.id].az, el: GEO[m.id].el })); return des.get(id); };
+      for (const [tema] of TREINO_TEMAS) for (let k = 1; k <= 12; k++) {
+        const l = treinoRodada(m, { tema, semente: k * 7919, desenhavel });
+        if (tema !== "seguranca") x.menor = Math.min(x.menor, l.length);
+        if (new Set(l.map((q) => `${q.tipo} ${q.peca || q.cita}`)).size !== l.length) x.prob.push(`${tema}/${k}: pergunta repetida`);
+        if (tema === "tudo" && k === 1) x.exemplos = l;
+        for (const q of l) {
+          x.perguntas++;
+          const p = q.peca && partOf(m, q.peca), certo = { nome: () => p.nome, func: () => p.nome, paraque: () => p.func, material: () => materialAgora(m, p.id).nome, seg: () => (fs.find((f) => f.frase === q.cita).pode ? "Pode" : "Não pode") }[q.tipo]();
+          if (q.opcoes[q.certa] !== certo) x.prob.push(`${q.tipo} ${q.peca}: marcou certa ${q.opcoes[q.certa]}, a ficha diz ${certo}`);
+          if (new Set(q.opcoes).size !== q.opcoes.length || q.opcoes.length !== (q.tipo === "seg" ? 2 : 4)) x.prob.push(`${q.tipo} ${q.peca}: opções ${q.opcoes.join(" / ")}`);
+          if (!q.porque) x.prob.push(`${q.tipo} ${q.peca || q.cita}: sem explicação`);
+          if (q.tipo === "func" && treinoEntrega(p.nome, q.cita)) x.prob.push(`a função entrega o nome: ${p.nome}`);
+        }
+      }
+    }
+    // a tela: erra a primeira, acerta o resto pelo teclado
+    const antes = JSON.stringify(Object.keys(localStorage).sort());
+    setMachine("bldc", "treino"); const t = r.tela;
+    t.abre = !!$('.tr [data-tr="comecar"]') && $("#depth").hidden;
+    treinoComecar("tudo", 4242);
+    t.total = TREINO.total; t.fichaFora = !$("#info #part-card") && !$("#info .systems");
+    let desenhos = 0, vazios = 0, voltas = 0;
+    const total = TREINO.total;
+    for (let k = 0; k < 40 && treinoAtual(); k++) {
+      const q = treinoAtual(); if (q.volta) voltas++;
+      if (q.tipo === "nome") { const g = $(".tr-img svg g"); desenhos++; const bb = g && g.getBBox(); if (!bb || bb.width < 1 || bb.height < 1) vazios++; }
+      tecla(String((k === 0 ? (q.certa + 1) % q.opcoes.length : q.certa) + 1));
+      if (k === 0) { t.errada = !!$('.tr [data-r="errada"]') && $(".tr-volta").textContent.includes("Não."); t.travou = [...document.querySelectorAll(".tr-opcoes button")].every((b) => b.disabled); }
+      t.foco = document.activeElement && document.activeElement.dataset.tr === "prox";
+      document.activeElement.click();
+    }
+    t.desenhos = desenhos; t.vazios = vazios; t.voltas = voltas;
+    t.nota = $(".tr h2").textContent; t.certas = TREINO.feitas.filter((f) => f.certo).length;
+    t.texto = treinoTexto("Turma 3B", new Date(2026, 11, 5)); t.errosNaTela = document.querySelectorAll(".tr-erros li").length;
+    t.guardou = JSON.stringify(Object.keys(localStorage).filter((k) => k !== "atlas:m").sort()) === JSON.stringify(JSON.parse(antes).filter((k) => k !== "atlas:m"));
+    setMachine("f450", "treino"); t.outraMaquina = !!$('.tr [data-tr="comecar"]') && $(".tr h2").textContent.startsWith("Treino:");
+    treinoComecar("seguranca", 9); t.soSeguranca = TREINO.fila.every((q) => q.tipo === "seg") && TREINO.total > 3;
+    setSec("desenho"); t.profundidadeVolta = !$("#depth").hidden; tecla("2"); t.teclaDaProfundidade = S.depth === 2;
+  } catch (e) { erros.push("roteiro: " + e.stack); }
+  const pre = document.createElement("pre");
+  pre.id = "resultado-treino";
+  pre.textContent = JSON.stringify({ erros, r });
+  document.body.appendChild(pre);
+})();
+</script>
+"""
 FOTO = r"""
 <script>
 (() => {
@@ -1198,6 +1261,47 @@ def testar_desmontar() -> int:
     return falhas
 
 
+def testar_treino(mostrar: bool = False) -> int:
+    """A seção Treino: a resposta certa é a da ficha, a de segurança é a das regras do Consertar, e a tela anda do começo ao resultado."""
+    with tempfile.TemporaryDirectory(prefix="atlas-treino-") as t:
+        tmp = Path(t)
+        saida = rodar_edge(["--window-size=1400,900", "--dump-dom", pagina_com(tmp, "treino.html", ROTEIRO_TREINO).as_uri()], tmp / "perfil", prazo=120, vezes=3)
+    m = re.search(r'<pre id="resultado-treino">(.*?)</pre>', saida.stdout, re.S)
+    if not m:
+        print("  treino: o roteiro não terminou")
+        print(sintaxe() or saida.stderr[-1500:])
+        return 1
+    d = json.loads(html.unescape(m.group(1)))
+    r, prob = d["r"], [f"erro na página: {e}" for e in d["erros"]]
+    ms = r["maquinas"]
+    if len(ms) != len(ids_das_maquinas()):
+        prob.append(f"só {len(ms)} máquinas passaram pelo treino")
+    for mid, x in ms.items():
+        prob += [f"{mid}: {p}" for p in dict.fromkeys(x["prob"])]
+        if x["menor"] < 8:
+            prob.append(f"{mid}: uma rodada ficou com {x['menor']} perguntas (o mínimo é 8)")
+        if not x["frases"] or not 0 < x["pode"] < x["frases"]:
+            prob.append(f"{mid}: precisa de frase que pode e de frase que não pode ({x['pode']} de {x['frases']})")
+        if mostrar:
+            print(f"\n== {mid}: {x['frases']} frases, menor rodada {x['menor']}")
+            for q in x["exemplos"]:
+                print(f"   [{q['tipo']}] {q['titulo']} {q.get('cita') or q.get('peca')}\n       {' | '.join(('*' if i == q['certa'] else '') + o for i, o in enumerate(q['opcoes']))}\n       -> {q['porque']}")
+    t = r["tela"]
+    certo = {"abre": True, "fichaFora": True, "errada": True, "travou": True, "foco": True, "vazios": 0, "voltas": 1, "errosNaTela": 1, "guardou": True,
+             "outraMaquina": True, "soSeguranca": True, "profundidadeVolta": True, "teclaDaProfundidade": True, "total": 10, "certas": 9, "nota": "9 de 10 na primeira tentativa"}
+    prob += [f"tela, {k}: esperava {v}, veio {t.get(k)}" for k, v in certo.items() if t.get(k) != v]
+    if not t.get("desenhos"):
+        prob.append("a rodada da tela não teve pergunta com desenho")
+    for trecho in ("Quem fez: Turma 3B", "Data: 05/12/2026", "Resultado: 9 de 10", "Respondeu:"):
+        if trecho not in (t.get("texto") or ""):
+            prob.append(f"o texto copiado não tem {trecho!r}")
+    print(f"  treino: {sum(x['perguntas'] for x in ms.values())} perguntas em {len(ms)} máquinas, {sum(x['frases'] for x in ms.values())} frases de segurança pelas regras"
+          f"  {'ok' if not prob else f'{len(prob)} problema(s)'}")
+    for e in prob[:40]:
+        print(f"      - {e}")
+    return len(prob)
+
+
 def sintaxe() -> str:
     """Confere a sintaxe do script da página com o node, se ele existir no computador."""
     node = shutil.which("node")
@@ -1292,6 +1396,7 @@ def testar(filtro: list[str], grafos: bool = False) -> int:
     falhas += len(prob_guia)
     falhas += testar_apresentacao()
     falhas += testar_desmontar()
+    falhas += testar_treino()
     mt = dados.get("materiais") or {}
     prob_mat = [f"{c['caso']}: achou {c['achado']}" for c in mt.get("casos", []) if not c["ok"]]
     css = mt.get("css") or {}
@@ -1371,6 +1476,7 @@ def main() -> int:
     ap.add_argument("--grafos", action="store_true", help="grava o AssemblyGraph de cada máquina em .tmp/grafos/")
     ap.add_argument("--so-indice", action="store_true", help="só o índice de busca e a avaliação (rápido)")
     ap.add_argument("--so-conserto", action="store_true", help="só a seção Consertar: contratos, segurança, limitador e o Claude simulado (rápido)")
+    ap.add_argument("--so-treino", action="store_true", help="só a seção Treino, com uma rodada de cada máquina na tela para ler (rápido)")
     args = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -1378,6 +1484,8 @@ def main() -> int:
         return so_indice()
     if args.so_conserto:
         return 1 if testar_conserto() else 0
+    if args.so_treino:
+        return 1 if testar_treino(mostrar=True) else 0
     codigo = 0 if args.so_fotos else testar([x for x in args.maquinas.split(",") if x], args.grafos)
     if args.fotos:
         codigo = fotos([x for x in args.fotos.split(",") if x], args.grande, args.claro, args.celular, args.planta) or codigo

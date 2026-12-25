@@ -8,6 +8,7 @@ document.addEventListener("click", (e) => {
   if (d.grp != null) { S.grp = d.grp; renderBar(); const w = $(".projs"); if (w) w.redraw(); return; }
   if (d.v) return setView(d.v);
   if (d.ds) return desmBotao(b);
+  if (d.tr) return treinoBotao(b);
   if (d.d) return setDepth(+d.d);
   if (d.l) { S.off.has(d.l) ? S.off.delete(d.l) : S.off.add(d.l); renderLayerbar(); FIG.mark(); return; }
   if (d.rot) return rotateBy(+d.rot, 0);
@@ -50,7 +51,7 @@ document.addEventListener("keydown", (e) => {
   const k = e.key;
   const rot = S.sec === "desenho" || (S.sec === "pcb" && S.pcb.modo === "3d");
   if (k === "Escape" && cancelarArrastoPeca()) { e.preventDefault(); return; }
-  if (desmTecla(e)) { e.preventDefault(); return; }
+  if (desmTecla(e) || treinoTecla(e)) { e.preventDefault(); return; }
   // Explodido: Shift + setas move a peça escolhida (as setas sozinhas continuam girando)
   const seta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
   if (seta && e.shiftKey && moverPecaTeclado(...seta)) { e.preventDefault(); return; }
