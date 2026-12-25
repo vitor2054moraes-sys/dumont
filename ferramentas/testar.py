@@ -1173,7 +1173,9 @@ def testar_desmontar() -> int:
         with tempfile.TemporaryDirectory(prefix="atlas-desmontar-") as t:
             tmp = Path(t)
             pag = pagina_com(tmp, "desmontar.html", ROTEIRO_DESMONTAR)
-            saida = rodar_edge((["--force-prefers-reduced-motion"] if reduz else []) + ["--window-size=1400,900", "--dump-dom", pag.as_uri()], tmp / "perfil", prazo=60, vezes=5)
+            # as duas rodadas dizem o que querem: o computador do GitHub vem com "menos movimento" ligado no Windows
+            movimento = "--force-prefers-reduced-motion" if reduz else "--force-prefers-no-reduced-motion"
+            saida = rodar_edge([movimento] + ["--window-size=1400,900", "--dump-dom", pag.as_uri()], tmp / "perfil", prazo=60, vezes=5)
         m = re.search(r'<pre id="resultado-desmontar">(.*?)</pre>', saida.stdout, re.S)
         if not m:
             print("  desmontar no tempo: o roteiro não terminou")
